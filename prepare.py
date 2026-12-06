@@ -65,6 +65,7 @@ CONFIG = {
     "confirm_skip_z": 0.0,          # skip the confirm re-run of a light change > this many sigma over best; 0 = off
     "eval_stderr_handle": False,    # a cut scorer-stderr excerpt names the file that holds all of it
     "audit_every_keep": False,      # `kl try` asks for an Auditor verdict on every keep (headless always audits)
+    "cross_vendor_audit": False,    # the Auditor must be another model family than the Engineer, never a fallback
 }
 
 # `loop.profile: NAME` presets (run.project_config: CONFIG < profile < explicit loop: keys).

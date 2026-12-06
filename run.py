@@ -1035,6 +1035,18 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
     except vendors.VendorUnavailable as exc:
         print(f"run: {exc}")
         return 1
+    if loop_cfg["cross_vendor_audit"] and not mock:  # opt-in: refuse before any cycle, never fall back
+        custom = team["vendors"] if isinstance(team.get("vendors"), dict) else None
+
+        def can_answer(name):
+            try:
+                return vendors.get_vendor(name, timeout_s=loop_cfg["vendor_timeout_s"],
+                                          **({"custom": custom} if custom else {})).available()
+            except vendors.VendorUnavailable:
+                return False
+        if problems := vendors.audit_route_problems(roles_cfg, custom, can_answer):
+            print("run: loop.cross_vendor_audit: " + "; ".join(problems))
+            return 1
     vendor_objs = {}
     for role in ROLES:
         vendor_objs[role] = build(role, roles_cfg.get(role, {}).get("model"))

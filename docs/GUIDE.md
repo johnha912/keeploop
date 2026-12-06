@@ -208,6 +208,25 @@ next line is what the loop itself spends per cycle (an estimate from the prompt
 and reply size, for headless runs), so you can set what it won next to what it
 cost. Both come from the ledger; nothing extra runs.
 
+### Another model family reads every diff (opt-in)
+
+A model grading its own family's work tends to be lenient. To make the Auditor a
+different family from the Engineer, name it and switch the rule on:
+
+```yaml
+roles:
+  engineer:
+    vendor: claude-cli
+  auditor:
+    vendor: codex-cli       # or gemini-cli, or your own CLI with `family:` under vendors:
+loop:
+  cross_vendor_audit: true
+```
+
+With it on, keeploop refuses to start rather than quietly falling back to another
+auditor when the one you named is not installed, and `kl doctor` says so. It costs
+no extra call: the Auditor still runs only on changes that beat the keep bar.
+
 ### A second number that must not get worse: the guard
 
 One metric decides, but a change should not buy its gain with a hidden loss

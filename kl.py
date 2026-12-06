@@ -504,6 +504,12 @@ def cmd_audit(c, a) -> int:
         if metric is None:
             raise Refuse(f"evaluation crashed: {error}")
     extra = {"custom": c.team["vendors"]} if isinstance(c.team.get("vendors"), dict) else {}
+    if c.loop_cfg["cross_vendor_audit"]:
+        eng = vendors.role_names(c.roles, "engineer")
+        mine = vendors.family(a.vendor, _custom(c))
+        if mine is None or mine in {vendors.family(n, _custom(c)) for n in eng}:
+            raise Refuse(f"loop.cross_vendor_audit: {a.vendor} ({mine or 'unknown family'}) is not "
+                         f"another model family than the engineer ({', '.join(eng)})")
     try:
         v = vendors.get_vendor(a.vendor, timeout_s=c.loop_cfg["vendor_timeout_s"], model=a.model, **extra)
         if not v.available():
@@ -931,6 +937,11 @@ def _try_open(c, a) -> int:
               f"{_short(c, c.workspace)} diff`, metric {metric:.6f} and `DIFF: {tag}`; save its reply outside "
               f"this repo, then `{kl()} try --audit-verdict FILE` (no repo access: "
               f"`{kl()} handoff --audit`; another vendor: `{kl()} audit --vendor NAME`)")
+        if c.loop_cfg["cross_vendor_audit"]:  # opt-in: name the other-family auditor to use
+            aud = vendors.role_names(c.roles, "auditor")
+            print(f"cross-vendor audit is on: the verdict must come from {', '.join(aud)}, not a "
+                  f"subagent of your own model: `{kl()} audit --vendor {aud[0]} > FILE`, then "
+                  f"`{kl()} try --audit-verdict FILE`")
         return EXIT_WAIT
     try:
         cmd_keep(c, SimpleNamespace(card=None, audit_verdict=a.audit_verdict, tokens=a.tokens,
@@ -1702,10 +1713,38 @@ def cmd_doctor(c, a) -> int:
     best = R._read_json(c.state / "best.json")
     print("\n".join(unmeasured_loop(best, c.loop_cfg, statistics.stdev(runs))))
     problems, lines = guard_doctor(guards, best, c.loop_cfg)
+    p2, l2 = audit_doctor(c)
+    problems, lines = problems + p2, lines + l2
     if problems + lines:
         print("\n".join(problems + lines))
     print("nothing was logged: kl doctor only measures (the baseline is `" + kl() + " begin`)")
     return 1 if problems else 0
+
+
+def _custom(c) -> dict | None:
+    return c.team["vendors"] if isinstance(c.team.get("vendors"), dict) else None
+
+
+def _vendor_answers(c, name: str) -> bool:
+    try:
+        return vendors.get_vendor(name, timeout_s=c.loop_cfg["vendor_timeout_s"],
+                                  **({"custom": _custom(c)} if _custom(c) else {})).available()
+    except vendors.VendorUnavailable:
+        return False
+
+
+def audit_doctor(c) -> tuple[list[str], list[str]]:
+    """kl doctor on loop.cross_vendor_audit -> (configuration errors, information).
+    Silent when the switch is off (the default)."""
+    if not c.loop_cfg["cross_vendor_audit"]:
+        return [], []
+    roles, custom = c.roles, _custom(c)
+    if problems := vendors.audit_route_problems(roles, custom, lambda n: _vendor_answers(c, n)):
+        return ["CONFIG ERROR: loop.cross_vendor_audit: " + p for p in problems], []
+    fam = lambda role: ", ".join(f"{n} ({vendors.family(n, custom)})"  # noqa: E731
+                                 for n in vendors.role_names(roles, role))
+    return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: "
+                "another model family reads every diff"]
 
 
 def guard_doctor(guards: list, best: dict, loop_cfg: dict) -> tuple[list[str], list[str]]:
