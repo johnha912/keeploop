@@ -198,6 +198,16 @@ is scored once before and once after the run; the agents never see it, and
 a holdout gain far below the eval gain prints a warning that the keeps may
 be fitting the evaluation rather than the problem.
 
+### Is the gain real? The noise readout
+
+`kl report` ends with one line a non-statistician can read: the best's gain over
+the baseline divided by the noise the baseline measured. "3.1x the noise: likely
+real" means the gain is more than twice the noise; "0.7x: inside the noise" means
+it may be luck, and more cycles or a less noisy `evaluate.py` would tell. The
+next line is what the loop itself spends per cycle (an estimate from the prompt
+and reply size, for headless runs), so you can set what it won next to what it
+cost. Both come from the ledger; nothing extra runs.
+
 ### A second number that must not get worse: the guard
 
 One metric decides, but a change should not buy its gain with a hidden loss

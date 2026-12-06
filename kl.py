@@ -668,6 +668,7 @@ def report_text(c) -> str:
     qs = c.state / "questions.md"
     out.append(f"open questions: {len(qs.read_text(encoding='utf-8').splitlines()) if qs.exists() else 0}")
     out.append(f"tokens recorded: {sum(int(r['tokens'] or 0) for r in cyc)}")
+    out += report.noise_readout(rows, best)
     rows_t = _timings(c)
     if rows_t:
         sums = _phase_sums(rows_t)
