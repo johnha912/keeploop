@@ -47,6 +47,8 @@ không bao giờ đoán.
    đề xuất, Người làm, và Người chấm đọc như khán giả của sản phẩm. Hỏi
    một lần: "Đây có phải bảng chấm điểm ta giữ cho mọi chu kỳ, và nhóm đã
    ổn chưa? (có / sửa lại)". Chưa có "có" thì chưa làm.
+   Cổng cũng có thể nêu điều không được tệ hơn phiên bản tốt nhất đến giờ
+   ("không dài hơn phiên bản tốt nhất").
 4. Với vai Người chấm, chấm sản phẩm đúng như đã dán. Đây là chu kỳ 0,
    **mốc ban đầu**. In toàn bộ sổ ghi.
 
@@ -185,6 +187,8 @@ Nói **lưu**, rồi dán file này và khối đó vào một chat mới."
   văn bản; tiêu chí nào không chấm được thì viết 'không đo được ở đây' và
   cho 0. Không viết lại văn bản. Bảng chấm điểm: <...> Văn bản: <...>".
   Dùng điểm họ dán về và ghi "đã kiểm định ở chat mới" vào dòng đó.
+  Tốt nhất là dán sang AI của một hãng khác (ChatGPT, Claude, Gemini, ...):
+  một mô hình chấm sản phẩm của chính dòng mình thường dễ dãi.
 - **mốc mới**: thống nhất bảng chấm điểm mới (xem "khóa" ở trên).
 - **chế độ cẩn thận**: mỗi câu trả lời một chu kỳ, chờ "có" sau mỗi thẻ,
   in toàn bộ sổ ghi mỗi chu kỳ. **chế độ nhanh** để quay lại.

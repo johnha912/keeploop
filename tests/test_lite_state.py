@@ -30,31 +30,36 @@ LANG = {
            "save": "**save**: print the state block", "save_mini": "**save**: the state block only",
            "six": "About every 6 cycles", "cap": "300 words", "best_line": "Best so far: cycle 3,",
            "ledger_head": "KEEPLOOP-LITE LEDGER", "ledger_best": "Best version (cycle 3):",
-           "pass": "PASS", "fail": "FAIL"},
+           "pass": "PASS", "fail": "FAIL",
+           "other_ai": "an AI from another company", "no_worse": "must not get worse than the best"},
     "vi": {"head": "TRẠNG THÁI KEEPLOOP-LITE", "after": "(sau chu kỳ {n})",
            "fields": ["Điểm (khóa từ chu kỳ 0", "Tốt nhất đến giờ:", "Phiên bản tốt nhất:", "Đã bỏ:", "Bài học:"],
            "save": "**lưu**: chỉ in khối trạng thái", "save_mini": "**lưu**: chỉ in khối trạng thái",
            "six": "hoảng mỗi 6 chu kỳ", "cap": "300 từ", "best_line": "Tốt nhất đến giờ: chu kỳ 3,",
            "ledger_head": "SỔ GHI KEEPLOOP-LITE", "ledger_best": "Phiên bản tốt nhất (chu kỳ 3):",
-           "pass": "ĐẠT", "fail": "TRƯỢT"},
+           "pass": "ĐẠT", "fail": "TRƯỢT",
+           "other_ai": "AI của một hãng khác", "no_worse": "không được tệ hơn phiên bản tốt nhất"},
     "es": {"head": "ESTADO KEEPLOOP-LITE", "after": "(después del ciclo {n})",
            "fields": ["Puntuación (fija desde el ciclo 0", "Lo mejor hasta ahora:", "Mejor versión:", "Descartados:", "Lecciones:"],
            "save": "**guardar**: imprime el bloque de estado", "save_mini": "**guardar**: solo el bloque de estado",
            "six": "cada 6 ciclos", "cap": "300 palabras", "best_line": "Lo mejor hasta ahora: ciclo 3,",
            "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Mejor versión (ciclo 3):",
-           "pass": "PASA", "fail": "NO PASA"},
+           "pass": "PASA", "fail": "NO PASA",
+           "other_ai": "IA de otra empresa", "no_worse": "no puede empeorar frente a la mejor"},
     "pt-BR": {"head": "ESTADO KEEPLOOP-LITE", "after": "(depois do ciclo {n})",
               "fields": ["Pontuação (travada desde o ciclo 0", "Melhor até agora:", "Melhor versão:", "Descartados:", "Lições:"],
               "save": "**salvar**: mostre o bloco de estado", "save_mini": "**salvar**: só o bloco de estado",
               "six": "cada 6 ciclos", "cap": "300 palavras", "best_line": "Melhor até agora: ciclo 3,",
               "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Melhor versão (ciclo 3):",
-              "pass": "PASSA", "fail": "NÃO PASSA"},
+              "pass": "PASSA", "fail": "NÃO PASSA",
+           "other_ai": "IA de outra empresa", "no_worse": "não pode piorar em relação à melhor"},
     "id": {"head": "STATUS KEEPLOOP-LITE", "after": "(setelah siklus {n})",
            "fields": ["Skor (dikunci sejak siklus 0", "Terbaik sejauh ini:", "Versi terbaik:", "Dibuang:", "Pelajaran:"],
            "save": "**simpan**: tampilkan blok status", "save_mini": "**simpan**: hanya blok status",
            "six": "setiap 6 siklus", "cap": "300 kata", "best_line": "Terbaik sejauh ini: siklus 3,",
            "ledger_head": "CATATAN KEEPLOOP-LITE", "ledger_best": "Versi terbaik (siklus 3):",
-           "pass": "LOLOS", "fail": "GAGAL"},
+           "pass": "LOLOS", "fail": "GAGAL",
+           "other_ai": "AI dari perusahaan lain", "no_worse": "tidak boleh lebih buruk daripada versi terbaik"},
 }
 
 
@@ -146,6 +151,9 @@ class TestStateBlockInEverySkill(unittest.TestCase):
                     self.assertIn(L["cap"], text)
                     self.assertIn(L["six"], text)
                     self.assertIn(save, text)
+                    # 0.3.5: audit in another company's AI; a gate may hold what must not get worse
+                    self.assertIn(L["other_ai"], fold(text))
+                    self.assertIn(L["no_worse"], fold(text))
 
 
 class TestExampleRestart(unittest.TestCase):

@@ -112,6 +112,8 @@ c. **Biến điều đó thành một bảng chấm điểm cố định (rubric
    ngày", "dưới 150 chữ", "không giảm giá"), viết nó thành một **cổng**:
    đạt hoặc không đạt, không tính điểm. Phiên bản không qua cổng thì không
    bao giờ được giữ. Một cổng chỉ trượt khi văn bản phá nó một cách thấy rõ.
+   Cổng cũng có thể nêu điều không được tệ hơn phiên bản tốt nhất đến giờ
+   ("không dài hơn phiên bản tốt nhất"): điểm tăng ở chỗ khác không che được nó.
    Đưa bảng chấm điểm cùng với nhóm (bước d) trong một tin nhắn và hỏi một
    lần: "Đây có phải bảng chấm điểm ta giữ cho mọi chu kỳ, và nhóm đã ổn
    chưa? (có / sửa lại)". Chưa có "có" thì không đi tiếp.
@@ -373,6 +375,8 @@ chat mới." Gợi ý một lần cho mỗi 6 chu kỳ; người dùng quyết �
   cuộc trò chuyện *mới*, chỉ gồm bảng chấm điểm, phiên bản cần chấm, và
   chỉ dẫn bên dưới. Khi họ dán điểm về, dùng điểm đó cho phán quyết, và ghi
   "đã kiểm định ở chat mới" vào dòng trong sổ ghi.
+  Tốt nhất là dán sang AI của một hãng khác (ChatGPT, Claude, Gemini, ...):
+  một mô hình chấm sản phẩm của chính dòng mình thường dễ dãi.
 
 ```
 Chấm văn bản này theo bảng chấm điểm bên dưới. Với mỗi tiêu chí, cho điểm

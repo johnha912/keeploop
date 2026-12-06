@@ -111,6 +111,8 @@ c. **Turn that into a fixed scorecard (the rubric).** Write 3 to 5
    most", "under 150 words", "no discount"), write it as a **gate**: pass
    or fail, not points. A version that fails a gate is never kept. A gate
    fails only when the text visibly breaks it.
+   A gate may also name what must not get worse than the best version so
+   far ("no longer than the best version"): a gain elsewhere cannot hide it.
    Show the scorecard together with the team (step d) in one message and
    ask once: "Is this the scorecard we keep for every cycle, and is the
    team OK? (yes / change it)". Do not move on without a yes.
@@ -375,6 +377,8 @@ the person decides.
   conversation, containing only the scorecard, the version to score, and
   the instruction below. When they paste the scores back, use those scores
   for the verdict, and note "audited in a new chat" in the ledger row.
+  Best is an AI from another company than this one (ChatGPT, Claude,
+  Gemini, ...): a model judging its own family's work tends to be lenient.
 
 ```
 Score this text against the scorecard below. For each criterion give a

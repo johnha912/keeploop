@@ -49,6 +49,8 @@ nunca adivines.
    público. Pregunta una vez: "¿Esta es la rúbrica que usamos en todos los
    ciclos, y te parece bien el equipo? (sí / cámbiala)". Sin sí, no hay
    trabajo.
+   Un requisito también puede decir qué no puede empeorar frente a la mejor
+   versión hasta ahora ("no más larga que la mejor versión").
 4. Como el Revisor, califica el artefacto tal como se pegó. Este es el
    ciclo 0, la **base**. Imprime el registro completo.
 
@@ -197,6 +199,8 @@ archivo y el bloque en un chat nuevo."
   aquí' y pon 0. No reescribas el texto. Rúbrica: <...> Texto: <...>".
   Usa los puntos que te peguen de vuelta; anota "auditado en un chat
   nuevo" en la fila.
+  Mejor aún en una IA de otra empresa que esta (ChatGPT, Claude, Gemini,
+  ...): un modelo que juzga el trabajo de su propia familia suele ser blando.
 - **nueva base**: acuerda una rúbrica nueva (ver "fija" arriba).
 - **modo cuidadoso**: un ciclo por respuesta, espera un sí después de cada
   tarjeta, registro completo en cada ciclo. **modo rápido** lo regresa.
