@@ -337,7 +337,7 @@ def main(argv: list[str]) -> int:
             mp4 = a.out / "keeploop-x.mp4"
             shutil.copyfile(frames / "f00090.png", a.out / "keeploop-x.png")  # the opening line, at 3 s
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(frames / "f%05d.png"),
-                            "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+                            "-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", "26", "-pix_fmt", "yuv420p",
                             "-movflags", "+faststart", str(mp4)], check=True)
             print(f"wrote {mp4} ({mp4.stat().st_size / 1e6:.2f} MB, {total} s)")
     return 0
