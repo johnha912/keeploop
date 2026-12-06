@@ -208,13 +208,19 @@ def _next_cycle(c) -> int:
     return max((int(r["cycle"]) for r in ledger.read_rows(c.state)), default=0) + 1
 
 
-def _row(c, n, status, metric, lesson_id, desc, tokens=0, best=None) -> None:
+def _row(c, n, status, metric, lesson_id, desc, tokens=0, best=None, guard=None) -> None:
     best = best or R._read_json(c.state / "best.json")
     ledger.append_row(c.state, {
         "cycle": n, "ts": R._now(), "role_vendors": "interactive",
         "metric": f"{metric:.6f}" if metric is not None else "",
         "best_metric": f"{best['metric']:.6f}", "status": status, "tokens": tokens,
-        "lesson_id": lesson_id, "description": " ".join(desc.split())[:240]})
+        "lesson_id": lesson_id, "description": " ".join(desc.split())[:240],
+        **({"guard": f"{guard:.6f}"} if guard is not None else {})})
+
+
+def _guard_now(c):
+    """evaluate.py's guard from the evaluation just run, if this loop has a guard."""
+    return R.LAST_GUARD[0] if c.loop_cfg["guard_direction"] else None
 
 
 def _learn(c, lesson, n) -> str:
@@ -455,10 +461,14 @@ def cmd_eval(c, a) -> int:
         _put(c, fail=["crash", f"evaluation crashed: {error}", list(R.eval_crash_lesson(error))])
         print(f"FAIL evaluation crashed: {error}")
         return 1
-    _put(c, metric=metric)
+    guard = _guard_now(c)
+    _put(c, metric=metric, guard=guard)
     bar = _bar(c, best)
     print(f"metric {metric:.6f}  keep-bar {bar:.6f}  best {best['metric']:.6f}  -> "
           + ("beats the bar" if metric > bar else "does not beat the bar (noise or worse)"))
+    if c.loop_cfg["guard_direction"] and best.get("guard") is not None:
+        print(f"guard {'none printed' if guard is None else format(guard, '.6f')}  best guard "
+              f"{best['guard']:.6f}  -> " + (R.guard_broken(guard, best, c.loop_cfg) or "holds"))
     return 0
 
 
@@ -532,16 +542,19 @@ def cmd_keep(c, a) -> int:
               "not blocking, the metric and the audit still decide")
     pre = getattr(a, "evaluated", None)  # `kl try`: (diff id, metric) it measured a moment ago
     if pre and pre[0] == _tag(diff):
-        metric = pre[1]
+        metric, guard = pre[1], cy.get("guard")
     else:
         metric, error = _timed(c, "eval_s", lambda: _evaluate(c))
         if metric is None:
             _stop_on_fail(c, ("crash", f"evaluation crashed: {error}", R.eval_crash_lesson(error)))
+        guard = _guard_now(c)
     bar = _bar(c, best)
-    _put(c, metric=metric)
+    _put(c, metric=metric, guard=guard)
     if not metric > bar:
         raise Refuse(f"metric {metric:.6f} does not beat the keep bar {bar:.6f} "
                      f"(best {best['metric']:.6f}, sigma {best.get('sigma') or 0:.6f})")
+    if broke := R.guard_broken(guard, best, c.loop_cfg):
+        raise Refuse(broke)
     rscore = None
     if a.audit_verdict:
         text = Path(a.audit_verdict).read_text(encoding="utf-8")
@@ -564,6 +577,12 @@ def cmd_keep(c, a) -> int:
             raise Refuse("unconfirmed: the re-run " + (f"failed: {error}" if metric2 is None
                                                        else f"gave {metric2:.6f}, below the bar"))
         metric = min(metric, metric2)
+        if c.loop_cfg["guard_direction"]:
+            g2 = _guard_now(c)
+            guard = R.guard_worse(guard, g2, c.loop_cfg["guard_direction"]) if g2 is not None else None
+            _put(c, guard=guard)
+            if broke := R.guard_broken(guard, best, c.loop_cfg):
+                raise Refuse("re-run: " + broke)
     if c.loop_cfg["replay_on_keep"]:
         failures = R.guarded(c.root, c.workspace, "replay",
                              lambda: lessons.replay(c.state, c.workspace, c.loop_cfg))
@@ -573,12 +592,12 @@ def cmd_keep(c, a) -> int:
             raise Refuse("lesson replay failed: " + "; ".join(f"{i}: {m}" for i, m in failures))
     card1 = " ".join(parsed["hypothesis"].split())
     before = best["metric"]  # commit_keep updates `best` in place
-    R.commit_keep(c.workspace, c.state, best, n, card1, metric, rscore)
+    R.commit_keep(c.workspace, c.state, best, n, card1, metric, rscore, guard=guard)
     _reseal(c)
     R.record_hypothesis(c.state, n, parsed, "supported", metric, before, confirm_metric=metric2)
     _log_time(c, n)
     _row(c, n, "keep", metric, "", f"card: {card1[:90]} | verdict: supported | tier: "
-         f"{'heavy' if heavy else 'light'}", a.tokens, best)
+         f"{'heavy' if heavy else 'light'}", a.tokens, best, guard=guard)
     _clear(c)
     print(f"KEPT cycle {n}: metric {metric:.6f} (bar {bar:.6f}); best is now {best['metric']:.6f}")
     return 0
@@ -612,7 +631,7 @@ def cmd_discard(c, a) -> int:
         R.record_hypothesis(c.state, n, cy["parsed"], verdict, metric, best["metric"],
                             confirm_metric=cy.get("confirm_metric"))
     _log_time(c, n)
-    _row(c, n, status, metric, lid, " | ".join(notes), a.tokens, best)
+    _row(c, n, status, metric, lid, " | ".join(notes), a.tokens, best, guard=cy.get("guard"))
     _clear(c)
     print(f"discarded cycle {n} ({status}); workspace back at best {best['metric']:.6f}"
           + (f"; lesson {lid}" if lid else ""))
@@ -900,6 +919,8 @@ def _try_open(c, a) -> int:
         return _try_discard(c, a, f"measurement: metric {metric:.6f}, keep-bar {bar:.6f}")
     if not metric > bar:
         return _try_discard(c, a, "metric did not beat the keep bar")
+    if broke := R.guard_broken(cy.get("guard"), best, c.loop_cfg):  # before any audit is asked for
+        return _try_discard(c, a, broke)
     heavy, tag = cy["gate"]["heavy"], cy["gate"]["diff"]
     why = "heavy change" if heavy else (
         "this project audits every keep (loop.audit_every_keep)" if c.loop_cfg.get("audit_every_keep")
@@ -1669,16 +1690,43 @@ def cmd_level(c, a) -> int:
 def cmd_doctor(c, a) -> int:
     if problem := R.workspace_error(c.root, c.workspace):
         raise Refuse(problem)
-    runs, start = [], time.monotonic()
+    runs, guards, start = [], [], time.monotonic()
     for i in range(max(3, a.runs)):
         metric, error = _evaluate(c)
         if metric is None:
             raise Refuse(f"evaluate.py failed on run {i + 1}: {error}")
         runs.append(metric)
+        guards.append(R.LAST_GUARD[0])
     print("\n".join(doctor_text(runs, c.loop_cfg, a.want, (time.monotonic() - start) / len(runs))))
-    print("\n".join(unmeasured_loop(R._read_json(c.state / "best.json"), c.loop_cfg, statistics.stdev(runs))))
+    best = R._read_json(c.state / "best.json")
+    print("\n".join(unmeasured_loop(best, c.loop_cfg, statistics.stdev(runs))))
+    problems, lines = guard_doctor(guards, best, c.loop_cfg)
+    print("\n".join(problems + lines))
     print("nothing was logged: kl doctor only measures (the baseline is `" + kl() + " begin`)")
-    return 0
+    return 1 if problems else 0
+
+
+def guard_doctor(guards: list, best: dict, loop_cfg: dict) -> tuple[list[str], list[str]]:
+    """kl doctor on the guard metric -> (configuration errors, information). A guard line
+    with no declared direction is an error, never a guess; so is the reverse."""
+    direction, printed = loop_cfg.get("guard_direction"), [g for g in guards if g is not None]
+    if printed and not direction:
+        return [f"CONFIG ERROR: evaluate.py prints a `guard:` line ({len(printed)} of {len(guards)} "
+                "runs) but team.yaml declares no loop.guard_direction. keeploop will not guess "
+                "whether lower or higher is better: set `guard_direction: lower` or `higher` under "
+                "loop:, or remove the guard line."], []
+    if direction and len(printed) < len(guards):
+        return [f"CONFIG ERROR: loop.guard_direction is {direction} but evaluate.py printed a "
+                f"`guard: <number>` line in only {len(printed)} of {len(guards)} runs."], []
+    if not direction:
+        return [], []
+    gs = statistics.stdev(printed) if len(printed) > 1 else 0.0
+    lines = [f"guard ({direction} is better), {len(printed)} runs: mean {statistics.fmean(printed):.6f}  "
+             f"sigma {gs:.6f} (sample stdev). A keep may move it the bad way by at most "
+             f"{float(loop_cfg['noise_z']) * gs:.6f} (noise_z x sigma) past the best's guard."]
+    if best.get("metric") is not None and best.get("guard") is None:
+        lines.append("WARNING: " + R.GUARD_NO_BASELINE)
+    return [], lines
 
 
 def cmd_quickstart(argv: list[str]) -> int:

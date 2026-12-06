@@ -109,8 +109,19 @@ Headless (`run.py`, `cycle()`); the interactive mapping follows.
               Repairable (empty diff, evaluation crash): up to engineer_repairs
               more Engineer calls with the error. Still failing -> crash +
               lesson. Repaired -> the first failure still gets its lesson.
+              Optional guard (0.3.5): a line `guard: <number>` anywhere in
+              stdout is the guard metric; the metric is then the last other
+              line. A loop without that line parses exactly as before.
 5. DECIDE 1   bar = best + max(abs(best) * keep_threshold, noise_z * sigma).
               metric <= bar -> discard now. No Auditor call is spent.
+              Guard (loop.guard_direction set, baseline recorded a guard):
+              lower is better -> guard > best_guard + noise_z * guard_sigma,
+              higher is better -> guard < best_guard - noise_z * guard_sigma
+              -> discard now, "won the metric, broke the guard: ..." in the
+              ledger description. guard_sigma is the pstdev of the guard over
+              the same baseline runs that measure sigma: no extra evaluation.
+              The confirm re-run checks the worse of the two guard readings.
+              A guarded loop does not use eval_cache (the cache holds no guard).
 6. AUDIT      One Auditor call (heavy_model for a heavy change) returns the
               verdict, and in the same reply the rubric scores (pack rubric)
               and, on heavy changes only, the pack's specialist checklists.
@@ -208,6 +219,7 @@ or the evaluation runner, so a `loop:` entry has no effect on them.
 | `noise_z` | 2.0 | yes | A keep must beat best by `noise_z * sigma` |
 | `metric_max` | none | yes | Top of `evaluate.py`'s scale, if it has one. A keep bar at or above it prints a "baseline at ceiling" warning in `kl begin`, `kl status` and `run.py`; with no value, a best of exactly 1.0 prints a hint |
 | `target` | none | yes | Good enough. When best is at or above it, `kl status` prints `STOP:`, `kl card` refuses a new card and `run.py` stops before the next cycle. Only a human raises it |
+| `guard_direction` | none | yes | `lower` or `higher`: which way `evaluate.py`'s optional `guard: <number>` line is better. A keep may not move the guard the bad way by more than `noise_z` × its baseline sigma (section 4, DECIDE 1). A guard line without this key, or this key without a guard line, is a configuration error `kl doctor` reports (exit 1); the baseline refuses the second. Any other value is a startup error |
 | `stall_cycles` | 0 (off) | yes | That many ledger cycles in a row without a keep trigger the same brake as `target` |
 | `max_run_tokens` | 2,000,000 | yes | Estimated tokens per run; reached -> stop |
 | `duplicate_jaccard` | 0.8 | yes | Card vs a rejected one at or above this: no Engineer call |
@@ -281,7 +293,10 @@ chars max) holds the card, gate notes, `verdict: <v>`, `tier: light|heavy`,
 the audit line, `rubric: N`, `critic: proceed|revise`, and
 `audit: fresh-context (same vendor)` when the Auditor and Engineer were
 served by the same vendor. A secret is described by kind and file, never by
-value.
+value. A loop with `loop.guard_direction` appends one trailing column, `guard`
+(the cycle's guard reading, 6 decimals; empty when there was none): the header
+gains it at the baseline, readers that know only `ledger.FIELDS` ignore it, and
+a loop without a guard writes exactly the 0.3.4 columns.
 
 ### `hypotheses.jsonl` (append-only)
 ```json
@@ -322,7 +337,9 @@ from vendor or web output. Derived standing (`kl lesson review`): `enforced`
 `guardrails.md` is regenerated from active lessons without a check.
 
 ### `best.json`
-`{"metric": float, "sigma": float, "rubric": float | null, "commit": "<sha>"}`.
+`{"metric": float, "sigma": float, "rubric": float | null, "commit": "<sha>"}`,
+plus `"guard": float, "guard_sigma": float` in a loop with `loop.guard_direction`
+(the kept change's guard reading becomes `guard`; `guard_sigma` is the baseline's).
 In interactive mode `fence.json` stores its sha256; a change made outside
 `kl` is refused until a human runs `kl begin --accept-changes`. A `run.py`
 run that ends normally writes `fence.json` too, but only if there was none or

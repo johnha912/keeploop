@@ -198,6 +198,30 @@ is scored once before and once after the run; the agents never see it, and
 a holdout gain far below the eval gain prints a warning that the keeps may
 be fitting the evaluation rather than the problem.
 
+### A second number that must not get worse: the guard
+
+One metric decides, but a change should not buy its gain with a hidden loss
+(a faster build that uses twice the memory, a better score that doubles the
+latency). Print that second number on its own line in `evaluate.py`, next to the
+metric, and say which way is better:
+
+```python
+print(f"guard: {peak_memory_mb}")   # any line; the metric stays the last other line
+print(score)
+```
+
+```yaml
+loop:
+  guard_direction: lower   # or higher
+```
+
+The guard's noise is measured by the same baseline runs as the metric's, so it
+costs no extra evaluation. A change that beats the metric's bar but moves the
+guard the bad way by more than 2σ of the guard is discarded, and the ledger says
+so in plain words: "won the metric, broke the guard". `kl doctor` refuses to
+guess: a guard line without `guard_direction` (or the reverse) is reported as a
+configuration error. A loop that prints no guard line behaves exactly as before.
+
 ### When to stop: measuring is not improving
 
 A loop that can always propose one more card will, so the stop has to be set

@@ -11,6 +11,11 @@ from pathlib import Path
 FIELDS = ["cycle", "ts", "role_vendors", "metric", "best_metric",
           "status", "tokens", "lesson_id", "description"]
 
+# Optional trailing columns, written only by a loop that uses them (0.3.5: `guard`, the
+# guard metric's value). A ledger without them is byte-for-byte the 0.3.4 format, and a
+# reader that knows only FIELDS ignores them.
+EXTRA_FIELDS = ["guard"]
+
 STATUSES = ("keep", "discard", "crash")
 
 
@@ -20,11 +25,21 @@ def append_row(state_dir: Path, row: dict) -> None:
         raise ValueError(f"invalid ledger status: {row.get('status')!r}")
     path = state_dir / "results.tsv"
     is_new = not path.exists() or path.stat().st_size == 0
+    if is_new:  # the header is fixed by the first row: extra columns only if it has them
+        fields = FIELDS + [k for k in EXTRA_FIELDS if row.get(k) not in (None, "")]
+    else:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        header = lines[0].split("\t")
+        fields = FIELDS + [k for k in header[len(FIELDS):] if k in EXTRA_FIELDS]
+        wanted = [k for k in EXTRA_FIELDS if row.get(k) not in (None, "") and k not in fields]
+        if len(lines) == 1 and wanted:  # header only (prepare.py wrote it): widen it, no row exists
+            fields += wanted
+            path.write_text("\t".join(fields) + "\n", encoding="utf-8")
     with path.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS, delimiter="\t")
+        writer = csv.DictWriter(f, fieldnames=fields, delimiter="\t")
         if is_new:
             writer.writeheader()
-        writer.writerow({k: row.get(k, "") for k in FIELDS})
+        writer.writerow({k: row.get(k, "") for k in fields})
 
 
 def read_rows(state_dir: Path) -> list[dict]:
