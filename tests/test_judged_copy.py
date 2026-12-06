@@ -23,8 +23,8 @@ def scorer_with_judge(tmp: Path, judge_src: str) -> Path:
     """A copy of evaluate.py whose JUDGE_CMD runs judge_src instead of the stub."""
     (tmp / "judge.py").write_text(judge_src, encoding="utf-8")
     text = (EX / "evaluate.py").read_text(encoding="utf-8")
-    text = re.sub(r"^JUDGE_CMD = .*$", f"JUDGE_CMD = [sys.executable, {str(tmp / 'judge.py')!r}]", text,
-                  count=1, flags=re.M)
+    line = f"JUDGE_CMD = [sys.executable, {str(tmp / 'judge.py')!r}]"  # a function: no escape processing,
+    text = re.sub(r"^JUDGE_CMD = .*$", lambda _: line, text, count=1, flags=re.M)  # so a Windows path survives
     (tmp / "evaluate.py").write_text(text, encoding="utf-8")
     (tmp / "ws").mkdir()
     shutil.copy(EX / "config.json", tmp / "ws" / "config.json")
