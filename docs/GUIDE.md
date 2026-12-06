@@ -198,6 +198,59 @@ is scored once before and once after the run; the agents never see it, and
 a holdout gain far below the eval gain prints a warning that the keeps may
 be fitting the evaluation rather than the problem.
 
+### Is the gain real? The noise readout
+
+`kl report` ends with one line a non-statistician can read: the best's gain over
+the baseline divided by the noise the baseline measured. "3.1x the noise: likely
+real" means the gain is more than twice the noise; "0.7x: inside the noise" means
+it may be luck, and more cycles or a less noisy `evaluate.py` would tell. The
+next line is what the loop itself spends per cycle (an estimate from the prompt
+and reply size, for headless runs), so you can set what it won next to what it
+cost. Both come from the ledger; nothing extra runs.
+
+### Another model family reads every diff (opt-in)
+
+A model grading its own family's work tends to be lenient. To make the Auditor a
+different family from the Engineer, name it and switch the rule on:
+
+```yaml
+roles:
+  engineer:
+    vendor: claude-cli
+  auditor:
+    vendor: codex-cli       # or gemini-cli, or your own CLI with `family:` under vendors:
+loop:
+  cross_vendor_audit: true
+```
+
+With it on, keeploop refuses to start rather than quietly falling back to another
+auditor when the one you named is not installed, and `kl doctor` says so. It costs
+no extra call: the Auditor still runs only on changes that beat the keep bar.
+
+### A second number that must not get worse: the guard
+
+One metric decides, but a change should not buy its gain with a hidden loss
+(a faster build that uses twice the memory, a better score that doubles the
+latency). Print that second number on its own line in `evaluate.py`, next to the
+metric, and say which way is better:
+
+```python
+print(f"guard: {peak_memory_mb}")   # any line; the metric stays the last other line
+print(score)
+```
+
+```yaml
+loop:
+  guard_direction: lower   # or higher
+```
+
+The guard's noise is measured by the same baseline runs as the metric's, so it
+costs no extra evaluation. A change that beats the metric's bar but moves the
+guard the bad way by more than 2σ of the guard is discarded, and the ledger says
+so in plain words: "won the metric, broke the guard". `kl doctor` refuses to
+guess: a guard line without `guard_direction` (or the reverse) is reported as a
+configuration error. A loop that prints no guard line behaves exactly as before.
+
 ### When to stop: measuring is not improving
 
 A loop that can always propose one more card will, so the stop has to be set

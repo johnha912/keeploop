@@ -49,6 +49,8 @@ nova base; nunca chute.
    público. Pergunte uma vez: "São estes os critérios que vamos manter em
    todos os ciclos, e a equipe está boa? (sim / mude)". Sem sim, sem
    trabalho.
+   Um requisito também pode dizer o que não pode piorar em relação à melhor
+   versão até agora ("não mais longa que a melhor versão").
 4. Como Conferente, dê nota ao artefato como foi colado. Este é o ciclo 0,
    a **base**. Mostre o registro completo.
 
@@ -196,6 +198,8 @@ cole este arquivo e o bloco num chat novo."
   'não dá para medir aqui' e dê 0. Não reescreva o texto. Critérios: <...>
   Texto: <...>". Use as notas coladas de volta; anote "auditado num chat
   novo" na linha.
+  Melhor ainda numa IA de outra empresa (ChatGPT, Claude, Gemini, ...):
+  um modelo avaliando o trabalho da própria família costuma ser brando.
 - **nova base**: combine novos critérios (veja "travados" acima).
 - **modo cuidadoso**: um ciclo por resposta, espere um sim depois de cada
   cartão, registro completo a cada ciclo. **modo rápido** volta.

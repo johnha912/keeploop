@@ -119,6 +119,9 @@ c. **Transforme isso numa tabela de critérios fixa.** Escreva de 3 a 5
    escreva-o como **requisito**: passa ou não passa, sem pontos. Uma
    versão que não passa num requisito nunca fica. Um requisito só não
    passa quando o texto o quebra de forma visível.
+   Um requisito também pode dizer o que não pode piorar em relação à melhor
+   versão até agora ("não mais longa que a melhor versão"): um ganho em outro
+   ponto não esconde isso.
    Mostre os critérios junto com a equipe (passo d) numa mensagem só e
    pergunte uma vez: "São estes os critérios que vamos manter em todos os
    ciclos, e a equipe está boa? (sim / mude)". Não siga sem um sim.
@@ -399,6 +402,8 @@ Sugira uma vez a cada 6 ciclos; quem decide é a pessoa.
   conversa *nova*, contendo só os critérios, a versão para receber nota e
   a instrução abaixo. Quando ela colar as notas de volta, use essas notas
   no veredito e anote "auditado num chat novo" na linha do registro.
+  Melhor ainda numa IA de outra empresa (ChatGPT, Claude, Gemini, ...):
+  um modelo avaliando o trabalho da própria família costuma ser brando.
 
 ```
 Dê nota a este texto com os critérios abaixo. Para cada critério, dê uma

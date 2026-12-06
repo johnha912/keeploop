@@ -21,6 +21,53 @@ release. The one-time PyPI setup and the steps are in
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-06
+
+### Added
+
+- **Guard metric: a win may not hide a regression.** `evaluate.py` may print a second
+  line, `guard: <number>` (latency, memory, size...), and `team.yaml` says which way is
+  better (`loop.guard_direction: lower|higher`). The guard's sigma comes from the same
+  baseline runs as the metric's: no extra evaluation. A change that beats the metric's
+  bar but moves the guard the bad way by more than `noise_z` x the guard's sigma is
+  discarded before any audit, with "won the metric, broke the guard" in the ledger.
+  `kl doctor` reports a guard line without a direction, or the reverse, as a
+  configuration error (exit 1) and never guesses.
+- **`kl report` says whether the gain beats the noise.** One plain-words line: the
+  best's gain over the baseline divided by the baseline's sigma, to one decimal, with
+  a band (>= 2.0x likely real, 1.0-2.0x uncertain, < 1.0x inside the noise). Then the
+  loop's own cost per cycle: the ledger's token estimate for headless cycles (labelled
+  an estimate), "not measured" for cycles an agent drove. Report time only.
+- **`examples/judged-copy/`**: a score from an AI judge (3 samples x 6 yes/no
+  questions about product copy), made usable by the existing keep law. An offline,
+  seedable stub judge stands in for yours; the README quotes one stub run (no lucky
+  draw kept, two real gains lost to the judge's noise) and what it costs (every judge
+  call is made by `evaluate.py`; keeploop adds none).
+- **Opt-in cross-vendor Auditor** (`loop.cross_vendor_audit`, default off). Every vendor
+  the auditor lists must be installed and of another model family than the engineer's
+  (claude-cli, codex-cli, gemini-cli; a custom CLI states `family:`). `run.py` refuses
+  before the first cycle instead of falling back, `kl doctor` reports it, `kl audit
+  --vendor` refuses a same-family vendor, and `kl try` names the auditor CLI to call.
+- **keeploop-lite, for chat apps** (all five languages, full and MINI): **audit this** is
+  best pasted into an AI from another company than the one running the loop, and a gate
+  may name what must not get worse than the best version so far.
+
+### Changed
+
+- **Lighter repository.** The two guide GIFs are now 860 px (the width the READMEs show
+  them at) and 8 fps: 5.2 MB -> 2.3 MB each, same frames' meaning and running time. The
+  three 1080p MP4s are re-encoded (-36% to -39%, SSIM >= 0.996 on every frame), the
+  marketing-research PDF's images are at 220 dpi (4.0 MB -> 2.0 MB), its chart PNGs are
+  re-compressed losslessly, and an unreferenced thumbnail is gone. A shallow clone drops
+  from 29.72 MiB (0.3.4) to 18.52 MiB (measured on this release's branch); a full
+  clone still carries the older media in its history. The render tools encode at these settings.
+
+The formats: a loop with `loop.guard_direction` writes one more trailing column in
+`results.tsv`, `guard`, and two more fields in `best.json`, `guard` and `guard_sigma`;
+readers that know only the old columns ignore them. A loop without a guard line writes
+exactly the 0.3.4 files. The `evaluate.py` contract and `team.yaml` semantics are
+otherwise unchanged; every new key is optional and off by default.
+
 ## [0.3.4] - 2026-11-26
 
 ### Removed

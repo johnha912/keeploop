@@ -38,6 +38,7 @@ workspace: .keeploop/workspace
 #     edit_args: --allow-edits    # added for the engineer only
 #     model_flag: --model
 #     env_keep: MYVENDOR_
+#     family: mistral             # its model family, for loop.cross_vendor_audit
 
 # Staffing (used only by `kl staff --apply`; delete to forbid auto-edits). It may
 # set roles.<name>.model / heavy_model from allow_models and token_budget up to
@@ -82,6 +83,11 @@ loop:
   # metric_max: 1.0      # top of evaluate.py's scale: warns when the keep bar is above it
   # target: 0.9          # good enough: once best reaches it, no new card and run.py stops
   # stall_cycles: 5      # this many cycles in a row without a keep: the same brake (0 = off)
+  # cross_vendor_audit: true  # the Auditor must be another model family than the Engineer
+                         # (e.g. engineer claude-cli, auditor codex-cli); refuses, never falls back
+  # guard_direction: lower  # evaluate.py may also print `guard: <number>` (latency, memory,
+                         # size...): a change that wins the metric but moves the guard the
+                         # bad way by more than 2 sigma is discarded. lower|higher; `kl doctor` checks
   # noise_runs: 5        # baseline evaluations that measure sigma, once per loop (default 5; `kl doctor` advises)
   # eval_cache: true     # reuse a score for identical files + evaluate.py; only when sigma is 0
   # profile: fast       # fewer AI calls and tokens: the engineer writes the card itself

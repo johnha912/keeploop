@@ -44,6 +44,8 @@ baseline; never guess.
    Name 3 roles as that field would: Proposer, Maker, and a Checker who
    reads like the audience. Ask once: "Is this the scorecard we keep
    for every cycle, and is the team OK? (yes / change it)". No yes, no work.
+   A gate may also say what must not get worse than the best so far ("no
+   longer than the best version").
 4. As the Checker, score the artifact as pasted. This is cycle 0, the
    **baseline**. Print the full ledger.
 
@@ -180,6 +182,8 @@ again. Say **save**, then paste this file and the block into a new chat."
   text; if a criterion can't be judged, write 'can't measure this here'
   and score 0. Do not rewrite the text. Scorecard: <...> Text: <...>".
   Use the scores pasted back; note "audited in a new chat" in the row.
+  Best is an AI from another company than this one (ChatGPT, Claude,
+  Gemini, ...): a model judging its own family's work tends to be lenient.
 - **new baseline**: agree a new scorecard (see "locked" above).
 - **careful mode**: one cycle per reply, wait for a yes after each card,
   full ledger every cycle. **fast mode** switches back.

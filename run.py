@@ -495,6 +495,37 @@ def keep_bar(best: float, keep_threshold: float, noise_z: float, sigma: float) -
     return best + max(abs(best) * keep_threshold, noise_z * sigma)
 
 
+def guard_limit(best_guard: float, guard_sigma: float, noise_z: float, direction: str) -> float:
+    """The worst guard value a keep may have: best guard, moved noise_z sigma the bad way."""
+    margin = noise_z * guard_sigma
+    return best_guard + margin if direction == "lower" else best_guard - margin
+
+
+def guard_worse(a: float | None, b: float | None, direction: str) -> float | None:
+    """The worse of two guard readings (the first and the confirm re-run)."""
+    if a is None or b is None:
+        return None
+    return max(a, b) if direction == "lower" else min(a, b)
+
+
+def guard_broken(value: float | None, best: dict, loop_cfg: dict) -> str | None:
+    """None if the guard holds, or the loop has none; else the reason in plain words.
+    A guard is only enforced when team.yaml declares loop.guard_direction AND the baseline
+    recorded a guard (best.json "guard")."""
+    direction = loop_cfg.get("guard_direction")
+    if not direction or best.get("guard") is None:
+        return None
+    if value is None:
+        return "evaluate.py printed no `guard: <number>` line (loop.guard_direction is set)"
+    z, gs = float(loop_cfg["noise_z"]), float(best.get("guard_sigma") or 0.0)
+    limit = guard_limit(float(best["guard"]), gs, z, direction)
+    if (value > limit) if direction == "lower" else (value < limit):
+        how = f"best {'+' if direction == 'lower' else '-'} {z:g}σ, σ {gs:.6f}" if gs else "best (σ 0)"
+        return (f"won the metric, broke the guard: guard {value:.6f} vs best {float(best['guard']):.6f} "
+                f"({direction} is better; limit {limit:.6f} = {how})")
+    return None
+
+
 def ceiling_warning(best: float, bar: float, metric_max) -> str | None:
     """A warning when no score can beat the keep bar (a keep needs metric > bar): the
     bar is at or above the top of the metric's scale (loop.metric_max). Without
@@ -535,6 +566,8 @@ def brake(best: float, loop_cfg: dict, rows: list[dict]) -> str | None:
 
 
 LAST_STDERR = [""]  # evaluate.py's stderr from its last run in this process; never holdout.py's
+LAST_GUARD: list = [None]  # evaluate.py's `guard:` value from its last run, None if it printed none
+GUARD_RX = re.compile(r"^guard:\s*(\S+)\s*$")
 
 
 def save_scorer_notes(state: Path, commit: str) -> None:
@@ -573,6 +606,8 @@ def evaluate_workspace(root: Path, workspace: Path, script: str = "evaluate.py",
     `eval_cmd` (team.yaml, callers pass the merged value) replaces evaluate.py only:
     shlex-split argv, no shell, cwd = workspace; holdout.py is never replaced."""
     timeout = timeout or CONFIG["eval_timeout_s"]  # callers pass the project's merged value
+    if script == "evaluate.py":
+        LAST_GUARD[0] = None
     argv, cwd = [sys.executable, str(root / script), str(workspace)], None
     if eval_cmd and script == "evaluate.py":
         try:
@@ -595,8 +630,18 @@ def evaluate_workspace(root: Path, workspace: Path, script: str = "evaluate.py",
     if proc.returncode != 0:
         err = (proc.stderr.strip().splitlines() or ["evaluation crashed"])[-1]
         return None, re.sub(CONTROL_RX, " ", err)
+    lines = proc.stdout.strip().splitlines()
+    guard_lines = [m.group(1) for m in map(GUARD_RX.match, lines) if m]
+    if guard_lines:  # the optional `guard: <number>` line; the metric is the last other line
+        lines = [ln for ln in lines if not GUARD_RX.match(ln)]
+        try:
+            guard_value = float(guard_lines[-1])
+        except ValueError:
+            return None, f"evaluation printed a guard line that is not a number: {guard_lines[-1][:40]!r}"
+        if script == "evaluate.py":
+            LAST_GUARD[0] = guard_value
     try:
-        return float(proc.stdout.strip().splitlines()[-1]), ""
+        return float(lines[-1]), ""
     except (ValueError, IndexError):
         return None, f"evaluation printed no metric: {proc.stdout[:80]!r}"
 
@@ -636,6 +681,8 @@ def project_config(root: Path) -> dict:
     protect = parse_protect(str(team.get("protect") or ""))
     raw = team["heavy"] if "heavy" in team else DEFAULT_HEAVY  # `heavy:` alone = size only
     loop = {k: v for k, v in team.get("loop", {}).items() if k in CONFIG}
+    if loop.get("guard_direction") not in (None, "lower", "higher"):
+        raise ValueError(f"loop.guard_direction: {loop['guard_direction']!r} is not lower or higher")
     if loop.get("profile") is not None and loop["profile"] not in PROFILES:
         raise ValueError(f"loop.profile: unknown profile {loop['profile']!r} "
                          f"(known: {', '.join(PROFILES)})")
@@ -811,14 +858,22 @@ def take_baseline(state: Path, loop_cfg: dict, evaluate, has_holdout: bool,
                   role_vendors: str, best: dict, workspace: Path) -> tuple[str, str]:
     """Score the untouched workspace noise_runs times, record best.json (+ the
     hidden holdout baseline) and ledger row 0. Returns (summary, error)."""
-    runs = []
+    runs, guards = [], []
     n_runs = max(1, int(loop_cfg["noise_runs"]))
     for _ in range(n_runs):  # repeats measure the noise (baseline only, never per cycle)
         metric, error = evaluate()
         if metric is None:
             return "", f"baseline evaluation failed: {error}"
         runs.append(metric)
+        guards.append(LAST_GUARD[0])  # the guard comes from the same runs: no extra evaluation
     metric, sigma = statistics.fmean(runs), statistics.pstdev(runs)
+    direction, guard_row, guard_text = loop_cfg.get("guard_direction"), {}, ""
+    if direction and any(g is None for g in guards):
+        return "", ("baseline: loop.guard_direction is set but evaluate.py printed no "
+                    "`guard: <number>` line")
+    if not direction and any(g is not None for g in guards):
+        guard_text = ("\nWARNING: evaluate.py prints a `guard:` line but team.yaml declares no "
+                      "loop.guard_direction (lower|higher): the guard is ignored. See `kl doctor`.")
     if has_holdout:
         held, error = evaluate("holdout.py")
         if held is None:
@@ -826,6 +881,12 @@ def take_baseline(state: Path, loop_cfg: dict, evaluate, has_holdout: bool,
         _write_json(state / "holdout.json", {"baseline": held, "eval_baseline": metric})
     best.update(metric=metric, sigma=sigma, noise_runs=n_runs,
                 commit=git(workspace, "rev-parse", "HEAD").strip())
+    if direction:
+        g_mean, g_sigma = statistics.fmean(guards), statistics.pstdev(guards)
+        best.update(guard=g_mean, guard_sigma=g_sigma)
+        guard_row = {"guard": f"{g_mean:.6f}"}
+        guard_text = (f"\nguard = {g_mean:.6f}  sigma = {g_sigma:.6f} ({direction} is better; a keep "
+                      f"may not move it past {guard_limit(g_mean, g_sigma, float(loop_cfg['noise_z']), direction):.6f})")
     _write_json(state / "best.json", best)
     save_scorer_notes(state, best["commit"])
     ledger.append_row(state, {
@@ -834,11 +895,15 @@ def take_baseline(state: Path, loop_cfg: dict, evaluate, has_holdout: bool,
         "status": "keep", "tokens": 0, "lesson_id": "",
         "description": "baseline: untouched workspace"
                        + ("; WARNING sigma not measured (noise_runs 1): the keep bar is the best"
-                          if n_runs < 2 else "")})
+                          if n_runs < 2 else ""), **guard_row})
     return (f"baseline metric = {metric:.6f}  sigma = {sigma:.6f} ({len(runs)} runs)"
             + ("  holdout baseline recorded" if has_holdout else "")
-            + ("\n" + UNMEASURED if n_runs < 2 else "")), ""
+            + ("\n" + UNMEASURED if n_runs < 2 else "") + guard_text), ""
 
+
+GUARD_NO_BASELINE = ("loop.guard_direction is set but this loop's baseline recorded no guard, so "
+                     "the guard is not enforced yet: a human takes a new baseline (`kl begin`) to "
+                     "measure it")
 
 # loop.noise_runs below 2 measures no noise: said loudly at the baseline, by kl level and
 # kl doctor, and in the ledger's baseline row, never silently
@@ -848,10 +913,12 @@ UNMEASURED = ("WARNING: sigma is NOT measured (loop.noise_runs is 1): the keep b
 
 
 def commit_keep(workspace: Path, state: Path, best: dict, n: int, card1: str,
-                metric: float, rubric_score: float | None) -> None:
+                metric: float, rubric_score: float | None, guard: float | None = None) -> None:
     git(workspace, *GIT_AUTHOR, "commit", "-q", "-m", f"keeploop cycle {n}: {card1[:60]}")
     best.update(metric=metric, commit=git(workspace, "rev-parse", "HEAD").strip(),
                 rubric=rubric_score if rubric_score is not None else best.get("rubric"))
+    if guard is not None and best.get("guard") is not None:  # the kept change's guard is the new best
+        best["guard"] = guard
     _write_json(state / "best.json", best)
     save_scorer_notes(state, best["commit"])
 
@@ -968,6 +1035,18 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
     except vendors.VendorUnavailable as exc:
         print(f"run: {exc}")
         return 1
+    if loop_cfg["cross_vendor_audit"] and not mock:  # opt-in: refuse before any cycle, never fall back
+        custom = team["vendors"] if isinstance(team.get("vendors"), dict) else None
+
+        def can_answer(name):
+            try:
+                return vendors.get_vendor(name, timeout_s=loop_cfg["vendor_timeout_s"],
+                                          **({"custom": custom} if custom else {})).available()
+            except vendors.VendorUnavailable:
+                return False
+        if problems := vendors.audit_route_problems(roles_cfg, custom, can_answer):
+            print("run: loop.cross_vendor_audit: " + "; ".join(problems))
+            return 1
     vendor_objs = {}
     for role in ROLES:
         vendor_objs[role] = build(role, roles_cfg.get(role, {}).get("model"))
@@ -1025,7 +1104,8 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
     def evaluate(script="evaluate.py", part=None):
         key = None
         if (loop_cfg["eval_cache"] and script == "evaluate.py" and best.get("metric") is not None
-                and not best.get("sigma")):  # never for a noisy evaluation
+                and not best.get("sigma")  # never for a noisy evaluation
+                and not loop_cfg["guard_direction"]):  # nor a guarded one: the cache holds no guard
             key = eval_cache_key(root, workspace, team.get("eval_cmd"))
             if (hit := cache.get(key)) is not None:
                 notes.append("eval: cached (same files, same evaluate.py)")
@@ -1075,6 +1155,8 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
     except Tampered as exc:
         return halt(exc)
     sigma = best.get("sigma") or 0.0
+    if loop_cfg["guard_direction"] and best.get("guard") is None:
+        print(f"run: warning: {GUARD_NO_BASELINE}")
 
     def bar(b):
         return keep_bar(b, loop_cfg["keep_threshold"], loop_cfg["noise_z"], sigma)
@@ -1243,6 +1325,11 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             say("DISCARD", (f"+{metric - b:.6f} over best, inside the noise band -> git reset"
                             if metric > b else "not above best -> git reset"))
             return "discard", metric, lesson_id
+        guard_now = forced["guard"] = LAST_GUARD[0] if loop_cfg["guard_direction"] else None
+        if broke := guard_broken(guard_now, best, loop_cfg):  # before the Auditor: no call spent
+            notes.insert(1, broke)  # early: the ledger cuts the description at 240
+            say("DISCARD", f"{broke} -> git reset")
+            return "discard", metric, lesson_id
 
         # 5. AUDIT: one call gives the verdict and, when a pack has a rubric, the scores
         res = call("auditor", audit_prompt(
@@ -1272,6 +1359,13 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
         elif needs_confirm(heavy, loop_cfg, sigma):
             metric2, error = evaluate(part="u")
             forced["confirm_metric"] = metric2
+            if metric2 is not None and loop_cfg["guard_direction"]:
+                guard_now = forced["guard"] = guard_worse(
+                    guard_now, LAST_GUARD[0], loop_cfg["guard_direction"]) if LAST_GUARD[0] is not None else None
+                if broke := guard_broken(guard_now, best, loop_cfg):
+                    notes.insert(1, broke)
+                    say("DISCARD", f"re-run: {broke} -> git reset")
+                    return "discard", metric, lesson_id
             if metric2 is None or not beats(min(metric, metric2)):
                 notes.insert(1, unconfirmed_note(metric2, error))  # early: the ledger cuts at 240
                 say("confirm", (f"re-run {metric2:.6f}: below the bar" if metric2 is not None
@@ -1288,7 +1382,7 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             notes.append("replay failed: " + "; ".join(f"{i}: {m}" for i, m in failures))
             return "discard", metric, failures[0][0]
 
-        commit_keep(workspace, state, best, n, card1, metric, rubric_score)
+        commit_keep(workspace, state, best, n, card1, metric, rubric_score, guard=guard_now)
         say("KEEP", f"{metric:.6f} clears the bar -> git commit {best['commit'][:7]}")
         return "keep", metric, lesson_id
 
@@ -1350,7 +1444,8 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             "metric": f"{metric:.6f}" if metric is not None else "",
             "best_metric": f"{best['metric']:.6f}",
             "status": status, "tokens": tokens[0], "lesson_id": lesson_id,
-            "description": description[:240 - len(suffix)] + suffix})
+            "description": description[:240 - len(suffix)] + suffix,
+            **({"guard": f"{forced['guard']:.6f}"} if forced.get("guard") is not None else {})})
         with (state / "timing.jsonl").open("a", encoding="utf-8") as f:  # kl report / kl slow
             f.write(json.dumps({"cycle": n, **{name: round(sec, 2) for name, sec in (
                 ("analyst", timing["a"]), ("critic", sub["c"]), ("engineer", timing["e"]),

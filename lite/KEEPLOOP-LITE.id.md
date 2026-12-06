@@ -117,6 +117,9 @@ c. **Ubah itu menjadi rubrik tetap.** Tulis 3 sampai 5 kriteria dari
    **syarat**: lolos atau gagal, bukan poin. Versi yang gagal di satu syarat
    tidak pernah dipertahankan. Syarat hanya gagal kalau teksnya jelas
    terlihat melanggarnya.
+   Syarat juga bisa menyebut hal yang tidak boleh lebih buruk daripada versi
+   terbaik sejauh ini ("tidak lebih panjang dari versi terbaik"): kenaikan di
+   tempat lain tidak bisa menutupinya.
    Tampilkan rubrik bersama tim (langkah d) dalam satu pesan dan tanyakan
    sekali: "Apakah ini rubrik yang kita pakai untuk setiap siklus, dan
    timnya sudah oke? (ya / ubah)". Jangan lanjut tanpa jawaban ya.
@@ -403,6 +406,8 @@ sekali setiap 6 siklus; orang itu yang memutuskan.
   yang berisi hanya rubrik, versi yang akan dinilai, dan instruksi di bawah.
   Saat dia menempel skornya kembali, pakai skor itu untuk putusan, dan beri
   tanda "diaudit di chat baru" di baris catatannya.
+  Paling baik di AI dari perusahaan lain (ChatGPT, Claude, Gemini, ...):
+  model yang menilai karya keluarganya sendiri cenderung lunak.
 
 ```
 Nilai teks ini dengan rubrik di bawah. Untuk setiap kriteria beri skor

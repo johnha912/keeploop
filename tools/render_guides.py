@@ -156,19 +156,21 @@ def encode(name: str, tmp: Path, out: Path, fps: int, total: float, poster_at: f
     mp4, gif, png = out / f"{stem}.mp4", out / f"{stem}.gif", out / f"{stem}.png"
     pat = str(tmp / "f%05d.png")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", pat,
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", "26", "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart", str(mp4)], check=True)
     poster = tmp / f"f{round(poster_at * fps):05d}.png"
     shutil.copyfile(poster, png)
-    # the GIF: 1280 wide, one shared palette, no dither; area scaling adds no ringing, which
-    # keeps the palette small. Take the smoothest setting that stays under 8 MB.
-    for gfps, colors in ((12, 64), (12, 48), (10, 48), (8, 48), (8, 32), (6, 32)):
+    # the GIF: 860 wide, the width the READMEs show it at (0.3.5: it was 1280 and 5 MB),
+    # one shared palette, no dither; area scaling adds no ringing, which keeps the palette
+    # small. Take the smoothest setting that stays under 3 MB: the first thing a visitor's
+    # clone and PyPI page pay for. The full-size video is the MP4 (docs/GUIDE.md).
+    for gfps, colors in ((8, 64), (8, 48), (6, 48), (6, 32)):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", pat,
-                        "-vf", f"fps={gfps},scale=1280:-1:flags=area,split[a][b];"
+                        "-vf", f"fps={gfps},scale=860:-1:flags=area,split[a][b];"
                         f"[a]palettegen=max_colors={colors}:stats_mode=full[p];"
                         "[b][p]paletteuse=dither=none:diff_mode=rectangle",
                         "-loop", "0", str(gif)], check=True)
-        if gif.stat().st_size < 8e6:
+        if gif.stat().st_size < 3e6:
             break
     for f in (mp4, gif, png):
         print(f"wrote {f.relative_to(REPO) if f.is_relative_to(REPO) else f} ({f.stat().st_size / 1e6:.2f} MB)")

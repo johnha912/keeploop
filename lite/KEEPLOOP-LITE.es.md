@@ -121,6 +121,9 @@ c. **Conviértelo en una rúbrica fija.** Escribe de 3 a 5 criterios a
    **requisito**: pasa o no pasa, sin puntos. Una versión que no pasa un
    requisito nunca se conserva. Un requisito solo falla cuando el texto lo
    rompe a la vista.
+   Un requisito también puede decir qué no puede empeorar frente a la mejor
+   versión hasta ahora ("no más larga que la mejor versión"): una mejora en
+   otro lado no lo esconde.
    Muestra la rúbrica junto con el equipo (paso d) en un solo mensaje y
    pregunta una vez: "¿Esta es la rúbrica que usamos en todos los ciclos,
    y te parece bien el equipo? (sí / cámbiala)". No sigas sin un sí.
@@ -408,6 +411,8 @@ nuevo." Sugiérelo una vez cada 6 ciclos; la persona decide.
   calificar y la instrucción de abajo. Cuando pegue los puntos de vuelta,
   usa esos puntos para el veredicto, y anota "auditado en un chat nuevo"
   en la fila del registro.
+  Mejor aún en una IA de otra empresa que esta (ChatGPT, Claude, Gemini,
+  ...): un modelo que juzga el trabajo de su propia familia suele ser blando.
 
 ```
 Califica este texto con la rúbrica de abajo. Para cada criterio da una

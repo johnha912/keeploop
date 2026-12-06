@@ -76,6 +76,57 @@ def _f(x) -> float | None:
         return None
 
 
+# The verdict bands of the noise readout (best improvement / sigma). 2.0 is the keep
+# law's own noise_z default: a gain under it would not have cleared one keep bar.
+REAL_X, UNSURE_X = 2.0, 1.0
+
+
+def noise_readout(rows: list[dict], best: dict) -> list[str]:
+    """`kl report`'s plain-words block: is the best's gain bigger than the noise the
+    baseline measured, and what the loop itself spent. From the ledger and best.json
+    only; nothing is measured here. Never raises on an empty or partial ledger."""
+    base = next((r for r in rows if str(r.get("cycle")) == "0"), None)
+    b0, b, s = (_f(base.get("metric")) if base else None), _f(best.get("metric")), _f(best.get("sigma"))
+    runs = best.get("noise_runs")
+    out = []
+    if b0 is None or b is None:
+        out.append("signal vs noise: no baseline yet (`kl begin` measures it)")
+    else:
+        gain = b - b0
+        head = f"signal vs noise: best {b:.6f}, baseline {b0:.6f}, gain {gain:+.6f}"
+        if runs is not None and int(runs) < 2:
+            out.append(f"{head}; noise not measured (noise_runs {runs}): no verdict is possible")
+        elif not s:
+            out.append(f"{head}; the evaluation did not move over {runs or 'the'} baseline runs "
+                       "(sigma 0): " + ("the gain is real for this evaluation; it says nothing "
+                                        "about data the evaluation does not cover" if gain > 0
+                                        else "no gain yet"))
+        elif gain <= 0:
+            out.append(f"{head}; sigma {s:.6f}: no gain over the baseline yet")
+        else:
+            x = gain / s
+            verdict = ("likely real: more than twice the noise" if x >= REAL_X else
+                       "uncertain: above the noise, but less than twice it" if x >= UNSURE_X else
+                       "inside the noise: it may be luck")
+            out.append(f"{head}; sigma {s:.6f}{f' ({runs} runs)' if runs else ''}: the gain is {x:.1f}x the noise "
+                       f"-> {verdict}")
+    if best.get("guard") is not None:
+        g0 = _f(base.get("guard")) if base else None
+        out.append(f"guard: best {float(best['guard']):.6f}"
+                   + (f", baseline {g0:.6f}" if g0 is not None else "")
+                   + f", sigma {float(best.get('guard_sigma') or 0):.6f}")
+    cyc = [r for r in rows if (_f(r.get("cycle")) or 0) >= 1]
+    head = [r for r in cyc if r.get("role_vendors") != "interactive"]
+    if head:
+        per = sum(int(_f(r.get("tokens")) or 0) for r in head) / len(head)
+        out.append(f"loop cost: about {per:.0f} tokens per cycle over {len(head)} headless "
+                   "cycles (an estimate: prompt + reply characters / 4, not a bill)")
+    elif cyc:
+        out.append("loop cost: not measured: an agent drove these cycles through kl and only "
+                   "it saw the prompts (headless run.py records an estimate)")
+    return out
+
+
 def summary(run: dict) -> str:
     rows = run["rows"]
     base = next((r for r in rows if int(r["cycle"]) == 0), None)

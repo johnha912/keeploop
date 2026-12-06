@@ -1,0 +1,35 @@
+# team.yaml - judged-copy example: an LLM-judged (stochastic) score, kept honest.
+# Set up (seconds): kl init --example judged-copy DEST   (or python tools/make_sandbox.py)
+# then: cd DEST/kl && kl doctor && kl begin && kl run --mock --iterations 6
+# sandbox root: evaluate.py, judge_stub.py, team.yaml, program.md, mock_script.json
+# sandbox workspace: config.json
+# evaluate.py asks a judge 3 times (SAMPLES) x 6 yes/no questions (CRITERIA) and prints
+# the share of YES answers. The judge is judge_stub.py, offline, with deliberate noise:
+# replace JUDGE_CMD in evaluate.py with your own judge command.
+
+pack: software
+
+workspace: ../copy-workspace
+
+# The offline demo runs every role on the mock vendor, whose engineer applies the
+# next entry of mock_script.json to config.json. With a real team, name a judge
+# from a different model family than the engineer (evaluate.py's JUDGE_CMD) and an
+# auditor from a different family too (roles.auditor.vendor).
+roles:
+  analyst:
+    vendor: mock
+  engineer:
+    vendor: mock
+  auditor:
+    vendor: mock
+
+# A judged score is noisy: measure the noise once (noise_runs baseline measurements,
+# each one SAMPLES judge calls), keep a change only if it beats best + 2 sigma, and
+# re-run the measurement once before a keep (confirm_keep).
+loop:
+  max_iterations: 6
+  keep_threshold: 0.0
+  noise_runs: 5
+  noise_z: 2.0
+  confirm_keep: true
+  metric_max: 1.0

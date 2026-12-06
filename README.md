@@ -214,6 +214,7 @@ discarded hollow, the running best and its noise band. Example:
 | Offline demo | Toy config | 3 keeps, 1 discard, 1 crash that became lesson L-001; no AI | [Transcript](docs/DEMO-OUTPUT.txt) |
 | Marketing research | Consumer insight report | 1 real cycle: 0.970000 to 1.000000, audit APPROVED, kept | [Read](examples/marketing-research/) |
 | Prompt optimization | AI/LLM prompt | 8 headless cycles, 2 kept, 6 discarded (a 0.915 refused on re-run). Dev 0.873333 to 0.900000; holdout 0.835 to 0.855 | [Read](examples/prompt-optimization/) |
+| Judged copy | Product copy scored by an AI judge (3 samples x 6 yes/no questions) | Offline stub judge, seeded: 6 cycles, 2 kept, 0 lucky draws kept, 2 real gains lost to the judge's noise; 45 judge calls | [Read](examples/judged-copy/) |
 
 Set up any example as a sandbox with `kl init --example <name> <new short folder>`
 (installed `kl`) or `python tools/make_sandbox.py examples/<name> <new short folder>`

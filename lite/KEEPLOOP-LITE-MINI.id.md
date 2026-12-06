@@ -47,6 +47,8 @@ nilai ulang versi terbaik sebagai patokan baru; jangan pernah menebak.
    menyebutnya: Pengusul, Pelaksana, dan Penilai yang membaca seperti
    pembacanya. Tanyakan sekali: "Apakah ini rubrik yang kita pakai untuk
    setiap siklus, dan timnya sudah oke? (ya / ubah)". Tanpa ya, tanpa kerja.
+   Syarat juga bisa menyebut hal yang tidak boleh lebih buruk daripada versi
+   terbaik sejauh ini ("tidak lebih panjang dari versi terbaik").
 4. Sebagai Penilai, nilai artefak seperti yang ditempel. Ini siklus 0,
    **patokan**. Cetak catatan lengkap.
 
@@ -197,6 +199,8 @@ file ini dan bloknya ke chat baru."
   beri skor 0. Jangan menulis ulang teksnya. Rubrik: <...> Teks: <...>".
   Pakai skor yang ditempel kembali; beri tanda "diaudit di chat baru" di
   barisnya.
+  Paling baik di AI dari perusahaan lain (ChatGPT, Claude, Gemini, ...):
+  model yang menilai karya keluarganya sendiri cenderung lunak.
 - **patokan baru**: sepakati rubrik baru (lihat "dikunci" di atas).
 - **mode hati-hati**: satu siklus per balasan, tunggu jawaban ya setelah
   setiap kartu, catatan lengkap setiap siklus. **mode cepat** untuk kembali.

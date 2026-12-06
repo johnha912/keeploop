@@ -327,6 +327,44 @@ ENV_KEEP = {  # each CLI keeps only its own vendor's variables
 }
 
 
+# Model family of each built-in vendor. A custom CLI (`vendors:` in team.yaml) states its
+# own with `family: <name>`. loop.cross_vendor_audit uses it: the Auditor must come from
+# another family than the Engineer, since a model grading its own family's work is lenient.
+FAMILY = {"mock": "mock", "claude-cli": "anthropic", "codex-cli": "openai", "gemini-cli": "google"}
+
+
+def family(name: str, custom: dict | None = None) -> str | None:
+    if custom and isinstance(custom.get(name), dict):
+        return str(custom[name].get("family") or "").strip().lower() or None
+    return FAMILY.get(name)
+
+
+def role_names(roles: dict, role: str) -> list[str]:
+    spec = (roles.get(role) or {}).get("vendor", "mock") if isinstance(roles.get(role), dict) else "mock"
+    return [n.strip() for n in str(spec).split(",") if n.strip()]
+
+
+def audit_route_problems(roles: dict, custom: dict | None, available) -> list[str]:
+    """Why a cross-vendor audit (loop.cross_vendor_audit) cannot run as configured; []
+    when it can. `available(name)` says whether that vendor can answer. Every vendor the
+    auditor lists must be installed and of another family than every engineer vendor:
+    the audit never falls back to a vendor that was not asked for."""
+    aud, eng = role_names(roles, "auditor"), role_names(roles, "engineer")
+    eng_fam = {family(n, custom) for n in eng}
+    out = []
+    for n in aud:
+        f = family(n, custom)
+        if f is None:
+            out.append(f"auditor vendor {n}: unknown model family; give it `family: <name>` under vendors:")
+        elif f in eng_fam:
+            out.append(f"auditor vendor {n} is the same model family ({f}) as the engineer "
+                       f"({', '.join(eng)}): name an auditor from another family")
+        elif not available(n):
+            out.append(f"auditor vendor {n} is not available (CLI not installed or not on PATH): "
+                       "the audit will not fall back to another vendor")
+    return out
+
+
 def check_model(model) -> str | None:
     """A model name goes into argv (no shell), but stays strict anyway."""
     if model is not None and not re.fullmatch(r"[A-Za-z0-9._:/-]{1,80}", str(model)):

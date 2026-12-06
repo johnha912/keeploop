@@ -1,0 +1,8 @@
+[
+  {"hypothesis": "A headline under 10 words is read more often.", "set": {"headline": "Handmade ceramic coffee mugs"}},
+  {"hypothesis": "Removing hype words makes the copy more credible.", "set": {"body": "Each mug is made with love and care, and it feels good in your hands every morning."}},
+  {"hypothesis": "One clear call to action makes ordering easier.", "set": {"cta": "Order by replying to this post."}},
+  {"hypothesis": "Stating the price removes the first question buyers ask.", "set": {"body": "Each mug is made with love and care, and it feels good in your hands every morning. $24 each."}},
+  {"hypothesis": "An exclamation in the headline adds energy.", "set": {"headline": "Handmade ceramic coffee mugs, finally here!"}},
+  {"hypothesis": "A concrete detail (size, kiln) shows the mugs are handmade.", "set": {"body": "Thrown by hand and fired twice in our kiln, each 350 ml mug feels good every morning. $24 each."}}
+]
