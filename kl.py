@@ -1702,7 +1702,8 @@ def cmd_doctor(c, a) -> int:
     best = R._read_json(c.state / "best.json")
     print("\n".join(unmeasured_loop(best, c.loop_cfg, statistics.stdev(runs))))
     problems, lines = guard_doctor(guards, best, c.loop_cfg)
-    print("\n".join(problems + lines))
+    if problems + lines:
+        print("\n".join(problems + lines))
     print("nothing was logged: kl doctor only measures (the baseline is `" + kl() + " begin`)")
     return 1 if problems else 0
 
