@@ -50,7 +50,8 @@ na conversa atual:
   <a href="README.md#examples">Exemplos (inglês)</a> ·
   <a href="README.md#how-it-works">Como funciona (inglês)</a> ·
   <a href="README.md#faq">FAQ (inglês)</a> ·
-  <a href="docs/GUIDE.md">Guia completo (inglês)</a>
+  <a href="docs/GUIDE.md">Guia completo (inglês)</a> ·
+  <a href="https://github.com/johnha912/keeploop/discussions">Perguntas e ideias: Discussions</a>
 </p>
 
 <p align="center"><img src="docs/assets/keeploop-team.gif" alt="O keeploop como um quadro de equipe. Você e o CEO, que é a sua IA: ele pergunta o que deve melhorar, como medir e que nota basta, e depois propõe um evaluate.py para você aprovar. Ele monta a equipe: um Analyst num modelo barato e rápido escreve um cartão de hipótese, um Engineer no seu modelo principal faz uma mudança pequena, um Auditor no modelo mais forte lê o diff real num contexto novo. A mudança passa pelo evaluate.py e pela barreira de manter, best + 2σ: uma é mantida e vira commit, a seguinte é desfeita com uma lição. Dois comandos por ciclo, kl next e kl try. Com profile: fast, menos chamadas de IA e menos tokens por ciclo." width="860"></p>

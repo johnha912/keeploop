@@ -21,6 +21,11 @@ release. The one-time PyPI setup and the steps are in
 
 ## [Unreleased]
 
+### Changed
+
+- Every README links GitHub Discussions in its top navigation row: questions and ideas
+  have a place to go; bugs still go to Issues.
+
 ## [0.3.5] - 2026-12-06
 
 ### Added

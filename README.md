@@ -48,7 +48,8 @@ in the current conversation:
   <a href="#examples">Examples</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#faq">FAQ</a> ·
-  <a href="docs/GUIDE.md">Full guide</a>
+  <a href="docs/GUIDE.md">Full guide</a> ·
+  <a href="https://github.com/johnha912/keeploop/discussions">Questions &amp; ideas: Discussions</a>
 </p>
 
 <p align="center"><img src="docs/assets/keeploop-team.gif" alt="keeploop as a team board. You and the CEO, your AI: it asks what should get better, how to measure it and what score is good enough, then proposes evaluate.py for you to approve. It staffs a team: an Analyst on a cheap fast model writes one hypothesis card, an Engineer on your main model makes one small change, an Auditor on the strongest model reads the real diff in a fresh context. A change runs through evaluate.py and the keep gate, best + 2σ: one is kept and committed, the next is reset with a lesson. Two commands a cycle, kl next and kl try. With profile: fast, fewer AI calls and tokens per cycle." width="860"></p>

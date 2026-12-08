@@ -50,7 +50,8 @@ lakukan di percakapan ini:
   <a href="README.md#examples">Contoh</a> ·
   <a href="README.md#how-it-works">Cara kerjanya</a> ·
   <a href="README.md#faq">FAQ</a> ·
-  <a href="docs/GUIDE.md">Panduan lengkap</a>
+  <a href="docs/GUIDE.md">Panduan lengkap</a> ·
+  <a href="https://github.com/johnha912/keeploop/discussions">Tanya &amp; ide: Discussions</a>
 </p>
 
 <p align="center"><img src="docs/assets/keeploop-team.gif" alt="keeploop sebagai papan tim. Kamu dan CEO, yaitu AI-mu: dia bertanya apa yang harus jadi lebih baik, bagaimana mengukurnya dan skor berapa yang cukup, lalu mengusulkan evaluate.py untuk kamu setujui. Dia menyusun tim: Analyst di model murah dan cepat menulis satu kartu hipotesis, Engineer di model utamamu membuat satu perubahan kecil, Auditor di model terkuat membaca diff yang sebenarnya dengan konteks baru. Perubahan dijalankan lewat evaluate.py dan gerbang keep, best + 2σ: satu dipertahankan dan di-commit, yang berikutnya di-reset dengan sebuah pelajaran. Dua perintah per siklus, kl next dan kl try. Dengan profile: fast, lebih sedikit panggilan AI dan token per siklus." width="860"></p>
