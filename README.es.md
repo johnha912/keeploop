@@ -50,7 +50,8 @@ hacer en la conversación actual:
   <a href="README.md#examples">Ejemplos (inglés)</a> ·
   <a href="README.md#how-it-works">Cómo funciona (inglés)</a> ·
   <a href="README.md#faq">FAQ (inglés)</a> ·
-  <a href="docs/GUIDE.md">Guía completa (inglés)</a>
+  <a href="docs/GUIDE.md">Guía completa (inglés)</a> ·
+  <a href="https://github.com/johnha912/keeploop/discussions">Preguntas e ideas: Discussions</a>
 </p>
 
 <p align="center"><img src="docs/assets/keeploop-team.gif" alt="keeploop como un tablero de equipo. Tú y el CEO, tu IA: pregunta qué debe mejorar, cómo medirlo y qué puntuación basta, y luego propone evaluate.py para que lo apruebes. Arma un equipo: un Analista en un modelo barato y rápido escribe una tarjeta de hipótesis, un Ingeniero en tu modelo principal hace un cambio pequeño, un Auditor en el modelo más fuerte lee el diff real en un contexto nuevo. Cada cambio pasa por evaluate.py y la barra para conservar, mejor + 2σ: uno se conserva y se hace commit, el siguiente se revierte con una lección. Dos órdenes por ciclo, kl next y kl try. Con profile: fast, menos llamadas a la IA y menos tokens por ciclo." width="860"></p>

@@ -48,7 +48,8 @@ gì trong cuộc trò chuyện hiện tại:
   <a href="#ví-dụ-thực-tế">Ví dụ</a> ·
   <a href="#cách-hoạt-động">Cách hoạt động</a> ·
   <a href="#faq">FAQ</a> ·
-  <a href="docs/GUIDE.md">Hướng dẫn đầy đủ (tiếng Anh)</a>
+  <a href="docs/GUIDE.md">Hướng dẫn đầy đủ (tiếng Anh)</a> ·
+  <a href="https://github.com/johnha912/keeploop/discussions">Hỏi đáp &amp; góp ý: Discussions</a>
 </p>
 
 <p align="center"><img src="docs/assets/keeploop-team.gif" alt="keeploop dưới dạng bảng đội ngũ. Bạn và CEO, tức AI của bạn: nó hỏi điều gì cần tốt hơn, đo bằng gì và điểm bao nhiêu là đủ, rồi đề xuất evaluate.py để bạn duyệt. Nó lập đội: Analyst trên model rẻ, nhanh viết một thẻ giả thuyết; Engineer trên model chính của bạn làm một thay đổi nhỏ; Auditor trên model mạnh nhất đọc diff thật trong ngữ cảnh mới. Thay đổi đi qua evaluate.py và cổng giữ best + 2σ: một cái được giữ và commit, cái sau bị reset kèm bài học. Hai lệnh mỗi chu kỳ, kl next và kl try. Với profile: fast, ít lượt gọi AI và ít token hơn mỗi chu kỳ." width="860"></p>

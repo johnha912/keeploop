@@ -275,6 +275,8 @@ class TestEveryReadmeNamesEveryLanguage(unittest.TestCase):
                     self.assertIn(f"(lite/KEEPLOOP-LITE{other}.md)", box, f"{path.name}: lite box misses {other or 'en'}")
                 self.assertIn(f"(lite/EXAMPLE{sfx}.md)", box)
                 self.assertIn(f"(lite/KEEPLOOP-LITE-MINI{sfx}.md)", box)
+                # early users have somewhere to talk, from the nav row of every README
+                self.assertIn('href="https://github.com/johnha912/keeploop/discussions"', text)
                 # and the order of the top: language bar, AI note, lite box and guide, quick start
                 marks = [text.index(bar), text.index(ai), text.index("keeploop-guide-chat.gif"),
                          text.index("\n## ")]
