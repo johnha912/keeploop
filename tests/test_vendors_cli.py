@@ -208,7 +208,7 @@ class TestKlUsesTheConfiguredModel(unittest.TestCase):
         team = p.work / "team.yaml"
         team.write_text(re.sub(r"(?m)^workspace: .*$", lambda m: f"workspace: {other.as_posix()}",
                                team.read_text(encoding="utf-8")), encoding="utf-8")
-        self.assertEqual(p.kl("begin", "--accept-changes"), 1)
+        self.assertEqual(p.kl("begin"), 1)
         self.assertIn("belongs to another workspace", p.out)
 
 

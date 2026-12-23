@@ -49,7 +49,9 @@ A git repository the team may change, set by `workspace:` (default
 contains it, is not a git repository, or has uncommitted changes. Each cycle
 starts at the last kept commit and ends there: a keep is a commit, everything
 else is `git reset --hard <base>` + `git clean -fd` (never `-x`, so ignored
-files survive).
+files survive). `run.py` also deletes the ignored files that a discarded or crashed
+cycle created, by comparing the list before and after it: a cached answer left there
+would score as a gain later. An ignored file changed in place is not noticed.
 
 ## 3. One cycle
 
@@ -125,9 +127,12 @@ Headless (`run.py`, `cycle()`); the interactive mapping follows.
 6. AUDIT      One Auditor call (heavy_model for a heavy change) returns the
               verdict, and in the same reply the rubric scores (pack rubric)
               and, on heavy changes only, the pack's specialist checklists.
-              Input: card, diff (8000 chars), metric, standards, checklist:
+              Input: card, diff (8000 chars; a longer one says it is cut and that
+              the Auditor must read the files or refuse), metric, standards, checklist:
               hypothesis tested, scope, no evaluation gaming, guardrails,
-              security, craft. Approved only if the reply starts with APPROVED.
+              security, craft. Approved only if the reply starts with a plain
+              APPROVED ("APPROVED? No." is a no). An Auditor that changed the
+              workspace -> crash.
 7. DECIDE 2   audit not approved                    -> discard + lesson
               rubric < best_rubric - 5              -> discard
               confirm: re-run the evaluation; not beats(min of both) -> discard.
@@ -168,7 +173,7 @@ the fence snapshot; every later command refuses (exit 2) if it changed.
 
 | Step | `kl` command | Notes |
 |---|---|---|
-| 0 Baseline | `begin` | Same `take_baseline` as `run.py`; also writes `fence.json` with the `best.json` seal. `--accept-changes` is for a human after a legitimate change. |
+| 0 Baseline | `begin` | Same `take_baseline` as `run.py`; also writes `fence.json` with the `best.json` seal. `--accept-changes` is for a human after a legitimate change; if `evaluate.py`, `eval_cmd` or the workspace is another one than the baseline's, it moves the run's files to `.keeploop/runs/NNN/` and starts a new run (lessons and questions stay). |
 | - Memory | `status`, `recall QUERY`, `map [--query NAME]` | Open lessons, questions, recently rejected, next human hypothesis; BM25 over memory; defs and importers. |
 | 1 Propose, 1b | `card FILE\|-` | Parse, falsifiable check, duplicate precheck. Failures are logged as crash (with lesson) or discard (duplicate) and refused. Prints `heavy card` if heavy. |
 | 1c Challenge | `debate ID --critic FILE` / `--reply FILE` | One critique (must end `VERDICT: proceed\|revise`), one reply; append-only `debate/<id>.md`. |
@@ -253,7 +258,9 @@ with sigma 0 gives `light`, anything else `fast`; `--apply` writes it into `team
 the fence, the gates and the brakes are the same at every level. `kl doctor --ai [NAMES]` tests AI CLIs instead (section 6). `kl doctor [--runs N] [--want GAIN]` runs
 `evaluate.py` N times (default 5, at least 3) and reports sigma and the smallest gain the
 keep bar lets through; `kl quickstart TEMPLATE` and `kl import-lite LEDGER` write a
-control folder. `kl report --html FILE | --svg FILE` draws the ledger (no model call).
+control folder. `quickstart` gives a main checkout a worktree of its own
+(`<repo>-loop`, branch `keeploop`; `--in-place` does not), and from a clone the control
+folder gets a small `kl.py`, `run.py` and `lessons.py` that call the clone. `kl report --html FILE | --svg FILE` draws the ledger (no model call).
 
 No key of the earlier spec was removed. `keep_threshold` now feeds the bar
 `max(abs(best) * keep_threshold, noise_z * sigma)`.
@@ -264,7 +271,7 @@ No key of the earlier spec was removed. `keep_threshold` now feeds the bar
 |---|---|
 | `pack` | Pack name under `packs/` (default `software`) |
 | `workspace` | The git repo the team edits (default `.keeploop/workspace`) |
-| `protect` | Comma-separated globs inside the workspace no change may touch; case-insensitive, no absolute path or `..` (startup error) |
+| `protect` | Comma-separated globs inside the workspace no change may touch; case-insensitive, no absolute path or `..` (startup error). `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.mcp.json`, `.claude`, `.gemini`, `.codex`, `.cursor` and `.agents` are always in it; `!CLAUDE.md` takes one out |
 | `heavy` | Globs that make a change heavy. Absent = `DEFAULT_HEAVY` (manifests, lockfiles, Dockerfile, `migrations/*`, `.github/*`); `heavy:` with no value = size only |
 | `roles.<analyst\|engineer\|auditor>.vendor` | Vendor name or ordered fallback list `a, b` |
 | `roles.<role>.token_budget` | `max_tokens` for that role |
@@ -341,6 +348,8 @@ from vendor or web output. Derived standing (`kl lesson review`): `enforced`
 `{"metric": float, "sigma": float, "rubric": float | null, "commit": "<sha>"}`,
 plus `"guard": float, "guard_sigma": float` in a loop with `loop.guard_direction`
 (the kept change's guard reading becomes `guard`; `guard_sigma` is the baseline's).
+`"scorer"` (a hash of `evaluate.py` and `eval_cmd`) and `"workspace"` say what the
+number was measured with: `run.py` and `kl begin` refuse to compare it with anything else.
 In interactive mode `fence.json` stores its sha256; a change made outside
 `kl` is refused until a human runs `kl begin --accept-changes`. A `run.py`
 run that ends normally writes `fence.json` too, but only if there was none or
@@ -465,7 +474,7 @@ the vendor is refused. Check your CLI's own docs for its flags.
 
 **Environment scrubbing.** `safe_env` drops every variable whose name
 contains TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL, API_KEY, APIKEY,
-PRIVATE_KEY or ACCESS_KEY, except those under the vendor's own prefixes. The
+PRIVATE_KEY, ACCESS_KEY or DATABASE_URL, or ends in _KEY, _PAT or _DSN, except those under the vendor's own prefixes. The
 same scrub applies to the evaluation, the holdout and lesson checks (which
 also get `PYTHONDONTWRITEBYTECODE=1` where run by `run.py`).
 

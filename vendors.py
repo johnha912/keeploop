@@ -32,7 +32,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SECRET_WORDS = ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "API_KEY",
-                "APIKEY", "PRIVATE_KEY", "ACCESS_KEY")
+                "APIKEY", "PRIVATE_KEY", "ACCESS_KEY", "DATABASE_URL")
+SECRET_ENDS = ("_KEY", "_PAT", "_DSN")
 
 
 def safe_env(keep_prefixes=(), allow=None) -> dict:
@@ -47,7 +48,7 @@ def safe_env(keep_prefixes=(), allow=None) -> dict:
     out = {}
     for k, v in os.environ.items():
         u = k.upper()
-        secret = any(w in u for w in SECRET_WORDS)
+        secret = any(w in u for w in SECRET_WORDS) or u.endswith(SECRET_ENDS)
         if (u in (allow or ())) or (not secret) or (allow is None and u.startswith(keep)):
             out[k] = v
     return out

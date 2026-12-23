@@ -59,7 +59,10 @@ only what `kl` prints.
 Out of the box the workspace is the demo `.keeploop/workspace`. To improve
 the user's own project, these changes come before `kl begin`. Draft each one, show it,
 and write it only after the human approves that exact text; from `kl begin` on you never
-touch these files (see Hard rules). Use a fresh keeploop folder per project:
+touch these files (see Hard rules). Use a fresh keeploop folder per project. For a test suite,
+a prompt, a build or a command that prints a number, `python kl.py quickstart
+tests|testtime|prompt|buildtime|command --workspace <their repo>` writes steps 1 to 3 into a
+new folder beside it: show the human its `evaluate.py`, then work in that folder.
 
 1. A separate git worktree of their project for the loop, so a reset never
    touches their working copy: `git -C <their repo> worktree add <path> -b keeploop`.
@@ -68,7 +71,8 @@ touch these files (see Hard rules). Use a fresh keeploop folder per project:
    or absolute), `protect:` for what no change may touch (for example
    `tests`), and the `pack:` that fits.
 3. `evaluate.py` replaced: it gets the workspace path as its only argument
-   and prints one number, higher is better. Delete or replace the demo
+   and prints one number, higher is better (a time: `-math.log10(seconds)`,
+   never `-seconds`, whose noise shrinks with it). Delete or replace the demo
    `holdout.py` too: it scores the demo config and `kl begin` refuses
    while it fails.
 4. The mission in `program.md`.
@@ -76,7 +80,8 @@ touch these files (see Hard rules). Use a fresh keeploop folder per project:
 Then run `python kl.py level --stakes ... --apply` with the user's answer about
 what a wrong change costs, and `python kl.py doctor`: it runs `evaluate.py` a few
 times and says how noisy it is and the smallest gain the keep bar lets through.
-Show its warnings to the human before going on. Then run `python kl.py begin`. Every keep is a commit
+Show its warnings to the human before going on. Then run `python kl.py begin` (it refuses if the
+demo already ran here: the human runs `python kl.py begin --accept-changes`, which starts a new run). Every keep is a commit
 on the `keeploop` branch of that worktree; the human merges the ones they want.
 
 To run a worked example instead: `python tools/make_sandbox.py examples/<name> <new short folder>`

@@ -30,7 +30,6 @@ files you edit are copied into your folder, never read from the install):
 pip install .                 # from a clone; pipx works the same way
 mkdir my-loop && cd my-loop
 kl init                       # AGENTS.md, program.md, team.yaml, demo evaluate.py, packs/, .claude/, .agents/
-kl begin                      # the demo baseline
 ```
 
 `kl init` never overwrites a file; it lists what it kept and warns when the
@@ -129,25 +128,27 @@ cat .keeploop/results.tsv                  # one row per cycle; kl only appends
 python kl.py recall "crash"                # L-001: what crashed, and the rule it left behind
 ```
 
-## Use it with a chat AI (no install)
+## Improve a code project from a chat app
 
-Consumer chat apps (the Gemini app, ChatGPT and similar) cannot open a
-GitHub link, read your files or run a terminal. For them, keeploop ships
-[`BOOTSTRAP.md`](../BOOTSTRAP.md): one self-contained file that says what
-keeploop does, when it triggers, carries `AGENTS.md` verbatim and adds
-chat-mode rules.
+For a post, a CV or a plan you need none of this: use
+[keeploop-lite](../lite/APPS.md), one file and no install.
 
-1. Open `BOOTSTRAP.md`, copy the whole file and paste it into a new chat.
-2. The AI summarises the cycle and the hard rules, then asks what you want
-   to improve.
-3. You stay in the loop: the AI cannot run anything, so it gives you one
-   `python kl.py ...` command at a time. You run it in a clone of this repo
-   and paste the output back. It never invents a command or a number; what
-   it does not know goes under `MISSING:` for you to answer.
+For code, a chat app (ChatGPT, the Gemini app and similar) cannot run a terminal
+on your computer, so you run two commands and carry the text both ways. You need
+Python 3.10+, git and a clone of this repo that is [set up for your
+project](#use-it-on-your-own-repo).
 
-This needs Python 3.10+ and git on your machine for the commands, but no
-AI tool with file access. `BOOTSTRAP.md` is regenerated whenever
-`AGENTS.md` changes (the steps are at the bottom of that file).
+1. Open [`BOOTSTRAP.md`](../BOOTSTRAP.md), copy the whole file and paste it into a
+   new chat. It holds `AGENTS.md` and the rules for a chat without a terminal. The
+   AI says how it works, then asks what you want to improve.
+2. Each cycle, run `python kl.py handoff` and paste what it prints: the goal, the
+   scores and the files.
+3. Save the AI's reply to a file and run `python kl.py apply reply.md`. It checks,
+   scores and keeps or discards the change, and says what to do next.
+
+The AI never invents a command or a number: what it does not know goes under
+`MISSING:` for you to answer. `BOOTSTRAP.md` is regenerated whenever `AGENTS.md`
+changes (the steps are at the bottom of that file).
 
 ## How a cycle works
 
@@ -402,16 +403,22 @@ hash check on delivery became the fence.
 
 ## Use it on your own repo
 
+The short way, for a test suite, a prompt, a build time or any command that prints a
+number: in your repo, run `kl quickstart tests` (or `testtime`, `prompt`, `buildtime`,
+`command`; from a clone, `python <clone>/kl.py quickstart tests`). It makes the worktree
+`../<repo>-loop`, writes `evaluate.py` and `team.yaml` in `../<repo>-keeploop`, and prints
+the next command. By hand:
+
 1. Give the loop its own worktree, so it never resets work you care about:
    ```bash
-   git worktree add ../myrepo-keeploop -b keeploop
+   git worktree add ../myrepo-loop -b keeploop
    ```
 2. Write `evaluate.py`. It receives the workspace path and prints one
-   number, higher is better: test pass rate, benchmark score, bundle size
-   inverted, lint-clean ratio.
+   number, higher is better: test pass rate, benchmark score, lint-clean ratio.
+   For a time or a size, print `-math.log10(x)`.
 3. Edit `team.yaml`:
    ```yaml
-   workspace: ../myrepo-keeploop
+   workspace: ../myrepo-loop
    protect: tests, evaluate.py
    pack: software
    roles:
@@ -586,7 +593,7 @@ keeploop is a reference implementation you run on your own machine, at
 your own risk (MIT, no warranty). What it does to protect you:
 
 - **keeploop never executes text from a model or a web page.** Vendor CLIs
-  get the prompt on stdin and only the Engineer gets edit rights. What a
+  get the prompt on stdin (as an argument for the three that read none) and only the Engineer gets edit rights. What a
   CLI does inside its own permission mode is up to that CLI and your
   settings.
 - **Two modes, two levels of trust.** In `run.py` the loop owns every
@@ -611,7 +618,7 @@ your own risk (MIT, no warranty). What it does to protect you:
   loop makes; external diff drivers and textconv are off for the diffs it
   reads.
 - **Clean start, safe reset.** A dirty workspace is refused; ignored files
-  such as `.env` are never deleted.
+  such as `.env` that were there before a cycle are never deleted.
 
 Read [SECURITY.md](../SECURITY.md) before connecting a real vendor. Report
 vulnerabilities privately through GitHub's Security tab.

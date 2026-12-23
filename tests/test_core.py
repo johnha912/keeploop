@@ -139,6 +139,10 @@ class TestApproved(unittest.TestCase):
         self.assertFalse(run_mod.approved("CHANGES REQUESTED"))
         self.assertTrue(run_mod.approved("**APPROVED** ok"))
         self.assertTrue(run_mod.approved("\n> approved"))
+        for yes in ("APPROVED. No issues found.", "APPROVED: no issues", "Approved, nothing to fix"):
+            self.assertTrue(run_mod.approved(yes), yes)
+        for no in ("APPROVED? No.", "APPROVED: no", "APPROVED once the tests pass", "APPROVED if you rename it"):
+            self.assertFalse(run_mod.approved(no), no)
 
 
 class TestCliVendor(unittest.TestCase):
@@ -818,8 +822,65 @@ class TestSecretGate(unittest.TestCase):
         self.assertIn("visible-line", seen[0])
 
 
+class TestCheats(unittest.TestCase):
+    """Ways a change could score or stay without earning it."""
+
+    def test_an_ignored_file_does_not_outlive_its_discarded_change(self):
+        class Leaves(vendors.MockVendor):
+            def complete(self, prompt, *, role, max_tokens, cwd=None):
+                if role == "engineer":
+                    (Path(cwd) / "cache").mkdir(exist_ok=True)
+                    (Path(cwd) / "cache" / "answers.txt").write_text("0.99")
+                    p = Path(cwd) / "config.json"
+                    p.write_text(json.dumps({**json.loads(p.read_text()), "dropout": 0.9}))
+                    return vendors.VendorResult("done", 1, 1, "m", 0.0)
+                return super().complete(prompt, role=role, max_tokens=max_tokens, cwd=cwd)
+
+        def ignore(work):
+            ws = work / ".keeploop" / "workspace"
+            (ws / ".gitignore").write_text("cache/\n.env\n")
+            run_mod.git(ws, "add", "-A")
+            run_mod.git(ws, *run_mod.GIT_AUTHOR, "commit", "-qm", "ignore")
+            (ws / ".env").write_text("MINE=1")
+        with tempfile.TemporaryDirectory() as tmp:
+            rc, work = run_with(Leaves, tmp, 1, before=ignore)
+            ws = work / ".keeploop" / "workspace"
+            self.assertIn("cycle 1: discard", run_with.out)
+            self.assertFalse((ws / "cache").exists())
+            self.assertEqual((ws / ".env").read_text(), "MINE=1")  # there before the cycle: stays
+
+    def test_an_auditor_that_edits_is_not_kept(self):
+        class Edits(vendors.MockVendor):
+            def complete(self, prompt, *, role, max_tokens, cwd=None):
+                if role == "auditor":
+                    (Path(cwd) / "extra.txt").write_text("mine")
+                return super().complete(prompt, role=role, max_tokens=max_tokens, cwd=cwd)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, work = run_with(Edits, tmp, 1)
+            row = ledger.read_rows(work / ".keeploop")[-1]
+            self.assertEqual(row["status"], "crash")
+            self.assertIn("the auditor changed the workspace", row["description"])
+            self.assertFalse((work / ".keeploop" / "workspace" / "extra.txt").exists())
+
+    def test_files_that_steer_the_next_ai_are_protected(self):
+        listed, full = run_mod.protect_lists("tests")
+        self.assertEqual(listed, ["tests"])  # prompts show only what the human wrote
+        for path in ("CLAUDE.md", "AGENTS.md", ".claude/settings.json", ".cursor/rules/x.mdc", ".mcp.json"):
+            self.assertTrue(run_mod.is_protected(path, full), path)
+        _, freed = run_mod.protect_lists("tests, !CLAUDE.md")
+        self.assertFalse(run_mod.is_protected("CLAUDE.md", freed))
+        self.assertTrue(run_mod.is_protected("AGENTS.md", freed))
+        with self.assertRaises(ValueError):
+            run_mod.protect_lists("!tests")
+
+    def test_a_cut_diff_says_so(self):
+        ask = lambda d: run_mod.audit_prompt("c", d, 1.0, 0.5, "", None, "", False)  # noqa: E731
+        self.assertIn("The diff is CUT: you see 8000 of 9000", ask("x" * 9000))
+        self.assertNotIn("CUT", ask("x" * 8000))
+
+
 class TestEnvironment(unittest.TestCase):
-    ENV = {"GITHUB_TOKEN": "t", "MY_PASSWORD": "p", "AWS_ACCESS_KEY_ID": "a",
+    ENV = {"GITHUB_TOKEN": "t", "DATABASE_URL": "u", "SENTRY_DSN": "d", "GH_PAT": "g", "STRIPE_KEY": "s", "MY_PASSWORD": "p", "AWS_ACCESS_KEY_ID": "a",
            "ANTHROPIC_API_KEY": "k", "CLAUDE_CODE_OAUTH_TOKEN": "o", "OPENAI_API_KEY": "k2",
            "PLAIN_VAR": "ok"}
 

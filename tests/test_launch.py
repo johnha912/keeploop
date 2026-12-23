@@ -217,16 +217,64 @@ class TestQuickstart(Tmp):
         out = py(ROOT / "kl.py", "quickstart", "tests", cwd=repo)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         ctl = self.tmp / "app-keeploop"
-        self.assertIn("workspace: ../app", (ctl / "team.yaml").read_text(encoding="utf-8"))
+        team = (ctl / "team.yaml").read_text(encoding="utf-8")
+        self.assertIn("workspace: ../app-loop\n", team)
+        self.assertRegex(team, r"(?m)^protect: tests, ")  # `tests` may not grade its own edits
         ev = ctl / "evaluate.py"
         ev.write_text(ev.read_text(encoding="utf-8").replace(
-            '["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]',
-            '["python", "-m", "unittest", "discover", "-s", "tests"]'), encoding="utf-8")
-        out = py(ROOT / "kl.py", "--root", ctl, "doctor", "--runs", "3")
+            '[PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"]',
+            '[PY, "-m", "unittest", "discover", "-s", "tests"]'), encoding="utf-8")
+        out = py("kl.py", "doctor", "--runs", "3", cwd=ctl)  # the command AGENTS.md prints works there
         self.assertIn("mean 0.500000", out.stdout)
         self.assertIn("deterministic", out.stdout)
         out = py(ROOT / "kl.py", "quickstart", "tests", "--workspace", repo, repo / "inside")
         self.assertIn("REFUSED", out.stdout)  # the control folder must not be in the repo
+
+    def repo(self, name="app"):
+        repo = self.tmp / name
+        (repo / "tests").mkdir(parents=True)
+        (repo / "tests" / "test_a.py").write_text(
+            "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n"
+            "    def test_b(self): pass\n", encoding="utf-8")
+        for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t",
+                                                     "commit", "-qm", "x"]):
+            subprocess.run(["git", *args], cwd=repo, check=True)
+        return repo
+
+    def test_the_users_own_checkout_is_never_the_workspace(self):
+        repo = self.repo()
+        (repo / "draft.txt").write_text("not committed", encoding="utf-8")
+        out = py(ROOT / "kl.py", "quickstart", "testtime", cwd=repo)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("uncommitted changes, and the copy does not have them", out.stdout)
+        ctl = self.tmp / "app-keeploop"
+        ev = ctl / "evaluate.py"
+        ev.write_text(ev.read_text(encoding="utf-8").replace(
+            '"pytest", "-q", "-p", "no:cacheprovider"]', '"unittest", "discover", "-s", "tests"]')
+            .replace("REPEATS = 5 ", "REPEATS = 1 "), encoding="utf-8")
+        self.assertIn("guard = 2.000000", py("kl.py", "begin", cwd=ctl).stdout)
+        loop = self.tmp / "app-loop"
+        (loop / "junk.txt").write_text("x", encoding="utf-8")
+        self.assertEqual(py("kl.py", "discard", cwd=ctl).returncode, 0)
+        self.assertFalse((loop / "junk.txt").exists())
+        self.assertTrue((repo / "draft.txt").exists())  # the loop reset its own copy only
+        again = py(ROOT / "kl.py", "quickstart", "tests", self.tmp / "second", cwd=repo)
+        self.assertIn("already there", again.stdout)
+        # the demo's ideas are gone, so the first card is about this project
+        self.assertEqual(R.human_hypotheses(ctl / "program.md", []), [])
+
+    def test_quickstart_in_place_and_refusals(self):
+        repo = self.repo()
+        out = py(ROOT / "kl.py", "quickstart", "command", "--in-place", cwd=repo)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("workspace: ../app\n", (self.tmp / "app-keeploop/team.yaml").read_text(encoding="utf-8"))
+        other = self.repo("lib")
+        (self.tmp / "lib-loop").mkdir()
+        self.assertIn("is not a worktree of", py(ROOT / "kl.py", "quickstart", "tests", cwd=other).stdout)
+        empty = self.tmp / "new"
+        empty.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=empty, check=True)
+        self.assertIn("no commit yet", py(ROOT / "kl.py", "quickstart", "tests", cwd=empty).stdout)
 
     def test_import_lite(self):
         out = py(ROOT / "kl.py", "import-lite", ROOT / "lite" / "EXAMPLE.md", self.tmp / "il")

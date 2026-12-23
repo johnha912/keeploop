@@ -2,9 +2,12 @@
 project that `kl doctor` and `kl begin` can run. Stdlib only; init-time only (no
 per-cycle cost).
 
-    kl quickstart TEMPLATE [--workspace REPO] [DIR]
-        TEMPLATE: tests | command | prompt | buildtime (the evaluate.py it writes)
-        REPO: the git repo the loop may change (default: the current folder)
+    kl quickstart TEMPLATE [--workspace REPO] [--in-place] [DIR]
+        TEMPLATE: tests | testtime | command | prompt | buildtime (the evaluate.py it writes)
+        REPO: your git repo (default: the current folder). The loop resets its workspace
+            after every cycle, so it gets a git worktree of its own beside the repo,
+            <repo>-loop on branch `keeploop`; --in-place uses REPO itself (a clone made
+            for the loop)
         DIR: the control folder (default: <repo>-keeploop beside it)
 
     kl import-lite LEDGER.md [DIR]
@@ -17,6 +20,7 @@ evaluate.py is written next to it as evaluate.quickstart.py instead.
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -39,10 +43,13 @@ Usage:  python evaluate.py <workspace-dir>
 TEMPLATES = {
     "tests": ("the test suite's pass rate", '''
 import re
+import shutil
 import subprocess
 import sys
 
-TEST_CMD = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]  # or ["python", "-m", "unittest"]
+# `python` where it exists: the one your project uses, not the one keeploop runs on
+PY = shutil.which("python") or shutil.which("python3") or sys.executable
+TEST_CMD = [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"]  # or [PY, "-m", "unittest"]
 TIMEOUT_S = 900
 
 
@@ -82,13 +89,61 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 '''),
+    "testtime": ("the test suite's time, faster is better", '''
+import math
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+# `python` where it exists: the one your project uses, not the one keeploop runs on
+PY = shutil.which("python") or shutil.which("python3") or sys.executable
+TEST_CMD = [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"]  # or [PY, "-m", "unittest"]
+PASSED_RX = r"(\\d+) passed|Ran (\\d+) tests?"  # how many tests ran: dropping one is never "faster"
+REPEATS = 5                          # timings are noisy: the median of the repeats
+TIMEOUT_S = 1800
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("usage: python evaluate.py <workspace-dir>", file=sys.stderr)
+        return 2
+    times, counts = [], []
+    for _ in range(REPEATS):
+        start = time.perf_counter()
+        try:
+            p = subprocess.run(TEST_CMD, cwd=sys.argv[1], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=TIMEOUT_S)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"test command failed to run: {exc}", file=sys.stderr)
+            return 1
+        times.append(time.perf_counter() - start)
+        found = re.findall(PASSED_RX, p.stdout + p.stderr)
+        if p.returncode != 0 or not found:  # a failing suite is a crash, never a fast one
+            print(f"tests failed: {(p.stderr or p.stdout)[-500:]}", file=sys.stderr)
+            return 1
+        counts.append(sum(int(x) for x in found[-1] if x))
+    print(f"guard: {min(counts)}")  # team.yaml guard_direction: higher
+    print(f"{-math.log10(statistics.median(times)):.6f}")  # higher is faster: 10 s -> -1, 1 s -> 0, 0.1 s -> 1
+    print(f"test seconds: {[round(t, 3) for t in times]}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''),
     "command": ("a number printed by any shell command", '''
 import re
+import shutil
 import statistics
 import subprocess
 import sys
 
-CMD = ["python", "bench.py"]          # runs in the workspace; prints the number somewhere
+# `python` where it exists: the one your project uses, not the one keeploop runs on
+PY = shutil.which("python") or shutil.which("python3") or sys.executable
+CMD = [PY, "bench.py"]           # runs in the workspace; prints the number somewhere
 NUMBER_RX = r"score[:=]\\s*([-+]?\\d+(?:\\.\\d+)?)"  # group 1 is the number
 LOWER_IS_BETTER = False                # e.g. latency, bundle size: printed negated
 REPEATS = 1                            # >1: the median of the repeats (kl doctor says if you need it)
@@ -171,6 +226,7 @@ if __name__ == "__main__":
     sys.exit(main())
 '''),
     "buildtime": ("build (or bundle) time, faster is better", '''
+import math
 import statistics
 import subprocess
 import sys
@@ -198,7 +254,7 @@ def main() -> int:
             print(f"build failed: {(p.stderr or p.stdout)[-500:]}", file=sys.stderr)
             return 1
         times.append(time.perf_counter() - start)
-    print(f"{-statistics.median(times):.6f}")  # negated seconds: higher is better
+    print(f"{-math.log10(statistics.median(times)):.6f}")  # higher is faster: 10 s -> -1, 1 s -> 0, 0.1 s -> 1
     print(f"build seconds: {[round(t, 3) for t in times]}", file=sys.stderr)
     return 0
 
@@ -237,6 +293,58 @@ def _git_top(path: Path) -> Path | None:
         return None
 
 
+def _git(repo: Path, *args: str) -> str:
+    """git in `repo`, no hooks -> stdout; SystemExit with git's own words on failure."""
+    p = subprocess.run(["git", "-C", str(repo), "-c", f"core.hooksPath={os.devnull}", *args],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        raise SystemExit(f"refused: git {args[0]} in {repo}: {p.stderr.strip() or p.returncode}")
+    return p.stdout.strip()
+
+
+def _common_dir(repo: Path) -> Path:
+    return (repo / _git(repo, "rev-parse", "--git-common-dir")).resolve()
+
+
+def loop_copy(repo: Path) -> tuple[Path, list[str]]:
+    """The worktree the loop works in, beside a main checkout -> (path, lines to print).
+    A repo that already is a linked worktree is used as it is."""
+    if (repo / _git(repo, "rev-parse", "--git-dir")).resolve() != _common_dir(repo):
+        return repo, []
+    copy = repo.parent / f"{repo.name}-loop"
+    if copy.exists():
+        if _git_top(copy) != copy or _common_dir(copy) != _common_dir(repo):
+            raise SystemExit(f"refused: {copy} exists and is not a worktree of {repo}. Move it, or make a "
+                             "worktree yourself and pass it as --workspace")
+        return copy, [f"workspace: {copy} (the worktree that was already there)"]
+    try:
+        _git(repo, "rev-parse", "--verify", "-q", "HEAD")
+    except SystemExit:
+        raise SystemExit(f"refused: {repo} has no commit yet: commit your files first")
+    known = _git(repo, "branch", "--list", "keeploop")
+    _git(repo, "worktree", "add", "-q", *([str(copy), "keeploop"] if known else ["-b", "keeploop", str(copy)]))
+    out = [f"workspace: {copy}, a separate copy (git worktree, branch keeploop); your folder {repo} is "
+           "never touched",
+           "  take the kept changes later with: git merge keeploop",
+           "  the copy holds committed files only: install what your project needs there "
+           "(npm install, a venv, .env)"]
+    if _git(repo, "status", "--porcelain"):
+        out.append(f"  warning: {repo} has uncommitted changes, and the copy does not have them")
+    return copy, out
+
+
+def _set_line(path: Path, pattern: str, line: str) -> None:
+    text, n = re.subn(pattern, lambda m: line, path.read_text(encoding="utf-8"), count=1, flags=re.M)
+    if n != 1:
+        raise SystemExit(f"refused: no line like `{line}` to set in {path}")
+    path.write_text(text, encoding="utf-8")
+
+
+# `tests` scores the pass rate: a change that edits the tests would be grading itself.
+TEST_FILES = ("tests, test, spec, __tests__, test_*.py, */test_*.py, *_test.*, *.test.*, *.spec.*, "
+              "conftest.py, */conftest.py, pytest.ini")
+
+
 def _set_workspace(team: Path, rel: str) -> None:
     text = team.read_text(encoding="utf-8")
     text, n = re.subn(r"^workspace:.*$", f"workspace: {rel}", text, count=1, flags=re.M)
@@ -246,12 +354,11 @@ def _set_workspace(team: Path, rel: str) -> None:
 
 
 def _rel(target: Path, start: Path) -> str:
-    import os
     return Path(os.path.relpath(target, start)).as_posix()
 
 
 def quickstart(name: str, workspace: Path | None, dest: Path | None, *, rewrite: bool,
-               src: Path | None = None) -> list[str]:
+               src: Path | None = None, in_place: bool = False) -> list[str]:
     """Write a control folder for `workspace` with the template's evaluate.py.
     Returns the lines to print."""
     if name not in TEMPLATES:
@@ -264,8 +371,11 @@ def quickstart(name: str, workspace: Path | None, dest: Path | None, *, rewrite:
     if dest == ws or dest in ws.parents or ws in dest.parents:
         raise SystemExit(f"refused: the control folder {dest} must be beside the repo {ws}, "
                          f"not inside it or above it (the loop resets the repo)")
+    ws, copied = (ws, []) if in_place else loop_copy(ws)
+    if dest == ws or ws in dest.parents:
+        raise SystemExit(f"refused: the control folder {dest} must not be inside the workspace {ws}")
     written, kept = scaffold.init(dest, rewrite=rewrite, src=src)
-    out = [f"kl quickstart: wrote {len(written)} files in {dest}"]
+    out = [f"kl quickstart: wrote {len(written)} files in {dest}", *copied]
     target = dest / ("evaluate.py" if "evaluate.py" in written else "evaluate.quickstart.py")
     target.write_text(template_text(name), encoding="utf-8")
     if target.name != "evaluate.py":
@@ -276,8 +386,19 @@ def quickstart(name: str, workspace: Path | None, dest: Path | None, *, rewrite:
     if "team.yaml" in written:
         _set_workspace(dest / "team.yaml", _rel(ws, dest))
         out.append(f"team.yaml: workspace: {_rel(ws, dest)}")
+        if name == "tests":
+            _set_line(dest / "team.yaml", r"^# protect: .*$", f"protect: {TEST_FILES}")
+            out.append("team.yaml: protect: the test files (no change may edit them)")
+        if name == "testtime":
+            _set_line(dest / "team.yaml", r"^  # guard_direction: lower ", "  guard_direction: higher ")
+            out.append("team.yaml: guard_direction: higher (a change may not drop a test to be faster)")
     else:
-        out.append("warning: your team.yaml was kept: set its `workspace:` to the repo yourself")
+        out.append(f"warning: your team.yaml was kept: set its `workspace:` to {_rel(ws, dest)} yourself")
+    if "program.md" in written:  # the demo's ideas are about the demo config
+        text = (dest / "program.md").read_text(encoding="utf-8")
+        text = re.sub(r"(^## Hypotheses to test\n.*?)(?:^- .*\n)+", r"\1", text, count=1, flags=re.S | re.M)
+        (dest / "program.md").write_text(text.replace(" Delete the examples and write yours.",
+                                                      " One per line, starting with `- `."), encoding="utf-8")
     kl = "kl" if rewrite else "python kl.py"
     out += [f"next: edit the CAPITALISED settings at the top of {target.name}, then",
             f"  cd {dest}",
