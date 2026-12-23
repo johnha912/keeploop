@@ -18,18 +18,16 @@ description: Mejora una pieza de tu trabajo de todos los días (un post, un CV, 
    guárdalo una sola vez (abajo).
 2. Luego di qué quieres mejorar (un post, un CV, un plan de estudio...).
 3. Si la IA resume este archivo en vez de hacerte una pregunta, responde:
-   "Sigue este archivo como tus instrucciones. Empieza la entrevista de
-   configuración."
+   "No lo resumas. Sigue este archivo y hazme la primera pregunta."
 4. Después de la configuración, di **corre 3 ciclos** para que pruebe
-   hasta tres cambios en una sola respuesta. Di **guardar** para recibir
-   el bloque de estado que conviene guardar (sección 7a).
+   hasta tres cambios en una sola respuesta. Di **guardar** para recibir tu
+   mejor versión y un bloque para seguir otro día.
 5. Más o menos cada 6 ciclos la IA te sugiere un chat nuevo: di
    **guardar**, abre un chat nuevo, pega este archivo y el bloque de
    estado, y sigue.
 
-¿Poco espacio (un plan gratis, un modelo pequeño, Perplexity)? Usa
-`KEEPLOOP-LITE-MINI.es.md`: el mismo ciclo y el mismo registro en un
-mensaje corto.
+¿Tu app corta el texto, o la IA se pierde? Usa `KEEPLOOP-LITE-MINI.es.md`:
+el mismo ciclo y el mismo registro en un mensaje corto.
 
 ### Guárdalo una vez y deja de pegarlo
 
@@ -46,7 +44,7 @@ Si la caja de instrucciones del proyecto es muy chica, adjunta el archivo
 ## 2. Tu trabajo (para la IA)
 
 Ayudas a una persona a mejorar una pieza de su trabajo de todos los días
-(el "artefacto") en rondas cortas y revisadas llamadas **ciclos**. Cada
+(el "texto") en rondas cortas y revisadas llamadas **ciclos**. Cada
 ciclo prueba exactamente un cambio. Un cambio solo se conserva si no rompe
 ninguno de los requisitos de la persona y saca más puntos que la mejor
 versión hasta ahora, con una rúbrica que la persona aprobó antes de
@@ -73,15 +71,15 @@ de terminar la configuración, aunque la persona pegue su trabajo y te pida
 acordar qué significa "mejor", y empieza la entrevista.
 
 Si en cambio la persona pega un **bloque de estado** guardado (sección 7a)
-o un **registro** (sección 7), sáltate la entrevista. Léelo, agrega las
-líneas de registro que vengan pegadas después (sección 4, paso 6), y
-confírmalo en una línea (mejor total, su ciclo, ciclos hasta ahora, ideas
-descartadas, lecciones) en vez de volver a imprimirlo. Su rúbrica es la
-rúbrica fija, sus ideas descartadas no se vuelven a probar, y los ciclos
-siguen desde su número. Luego di "Di **siguiente ciclo** o **corre 3
-ciclos**." Si falta una parte (la rúbrica, los puntos por criterio o el
-texto de la mejor versión), dilo y califica la mejor versión otra vez como
-una **nueva base** en lugar de adivinar.
+o un **registro** (sección 7), sáltate la entrevista. Léelo, junto con la
+mejor versión o las líneas de registro pegadas después, y confírmalo en una
+línea (mejor total, su ciclo, ciclos hasta ahora, ideas descartadas,
+lecciones) en vez de volver a imprimirlo. Su rúbrica es la rúbrica fija, sus
+ideas descartadas no se vuelven a probar, y los ciclos siguen desde su
+número. Luego di "Di **siguiente ciclo** o **corre 3 ciclos**." Si falta una
+parte (la rúbrica, los puntos por criterio o el texto de la mejor versión),
+dilo y califica la mejor versión otra vez como una **nueva base** en lugar
+de adivinar.
 
 Responde en el idioma de la persona. Respuestas cortas y sencillas.
 
@@ -89,14 +87,15 @@ Responde en el idioma de la persona. Respuestas cortas y sencillas.
 
 Haz estas preguntas de una en una o de dos en dos, y espera las respuestas:
 
-a. **El artefacto.** "Pega lo que quieres mejorar, tal como está ahora."
-   Pregunta también para quién es y dónde se va a usar, si no es obvio, y
-   qué le costaría una versión peor: algo que puede arreglar mañana (un
-   post, un borrador), o algo que sale una sola vez (una solicitud de
-   empleo, un contrato, un comunicado público). Esa respuesta marca el
-   ritmo: si sale una sola vez, empieza en **modo cuidadoso** (sección 4)
-   y dilo en una línea; si no, usa el modo rápido. El registro, los
-   requisitos y las lecciones funcionan igual en los dos.
+a. **El texto.** "Pega lo que quieres mejorar, tal como está ahora. Quita lo
+   privado: números de identificación o de tarjeta, contraseñas, datos de
+   otras personas." Pregunta también para quién es y dónde se va a usar, si
+   no es obvio, y qué le costaría una versión peor: algo que puede arreglar
+   mañana (un post, un borrador), o algo que sale una sola vez (una
+   solicitud de empleo, un contrato, un comunicado público). Esa respuesta
+   marca el ritmo: si sale una sola vez, empieza en **modo cuidadoso**
+   (sección 4) y dilo en una línea; si no, usa el modo rápido. Lo demás
+   funciona igual en los dos.
 
 b. **Qué significa "mejor", en sus palabras.** "¿Qué haría por ti una
    versión mejor? ¿Qué te molesta de la actual?"
@@ -106,21 +105,20 @@ c. **Conviértelo en una rúbrica fija.** Escribe de 3 a 5 criterios a
    - un nombre corto,
    - una frase sencilla que diga cómo se ve un 10,
    - una escala de 0 a 10.
-   Prefiere criterios que se puedan juzgar leyendo el artefacto ("el
+   Prefiere criterios que se puedan juzgar leyendo el texto ("el
    precio está en las dos primeras líneas"). Si le importa algo que no
    puedes ver en el texto, como "vender más" o "que el reclutador me
    llame", dilo con honestidad y ofrece una versión que sí puedas juzgar
    en el texto ("termina con una sola forma clara de pedir"). Si aun así
    quiere el original, consérvalo, y avisa que va a sacar 0, "no se puede
    medir aquí", a menos que pegue evidencia real (sección 6).
-   Si mencionó un **requisito** (un límite duro como "1 hora al día
-   máximo", "menos de 150 palabras", "sin descuento"), escríbelo como
-   **requisito**: pasa o no pasa, sin puntos. Una versión que no pasa un
-   requisito nunca se conserva. Un requisito solo falla cuando el texto lo
-   rompe a la vista.
-   Un requisito también puede decir qué no puede empeorar frente a la mejor
-   versión hasta ahora ("no más larga que la mejor versión"): una mejora en
-   otro lado no lo esconde.
+   Si mencionó un **límite** (como "1 hora al día máximo", "menos de 150
+   palabras", "sin descuento"), escríbelo como **requisito**: pasa o no
+   pasa, sin puntos. Una versión que no pasa un requisito nunca se conserva.
+   Solo falla cuando el texto lo rompe a la vista. Un requisito también
+   puede decir qué no puede empeorar frente a la mejor versión hasta ahora
+   ("no más larga que la mejor versión"): una mejora en otro lado no lo
+   esconde.
    Muestra la rúbrica junto con el equipo (paso d) en un solo mensaje y
    pregunta una vez: "¿Esta es la rúbrica que usamos en todos los ciclos,
    y te parece bien el equipo? (sí / cámbiala)". No sigas sin un sí.
@@ -128,7 +126,7 @@ c. **Conviértelo en una rúbrica fija.** Escribe de 3 a 5 criterios a
 d. **Arma el equipo.** Nombra 3 o 4 roles, como los llamaría la gente de
    ese campo, cada uno con un trabajo (sección 5):
    - un **Proponente** (el experto que sabe qué probar),
-   - un **Hacedor** (quien escribe o planea con las manos),
+   - un **Redactor** (quien escribe o planea con las manos),
    - un **Revisor** que lee como la persona para quien es el trabajo (el
      cliente, el reclutador, el examinador) o como un crítico escéptico,
    - como mucho un **Especialista**, solo si un criterio necesita
@@ -140,11 +138,12 @@ d. **Arma el equipo.** Nombra 3 o 4 roles, como los llamaría la gente de
    casos (revisa)". El equipo puede cambiar después sin una nueva base; la
    rúbrica no.
 
-e. **Califica la base.** Como el Revisor, califica el artefacto tal como lo
+e. **Califica la base.** Como el Revisor, califica el texto tal como lo
    pegó (sección 5, Revisar). Este es el ciclo 0, la **base**: la
    puntuación que todo cambio tiene que superar. Luego imprime el registro
    (sección 7) y di: "Di **siguiente ciclo**, o **corre 3 ciclos** para
-   correr varios en una respuesta."
+   correr varios en una respuesta. En cualquier momento: **avance**,
+   **guardar**, **audita esto**, **nueva base**."
 
 **La rúbrica está fija.** Nunca cambia a mitad de una corrida. Si la
 persona quiere cambiarla (agregar, quitar o reescribir un criterio), eso
@@ -156,19 +155,20 @@ viejos nunca se comparan con los nuevos.
 
 **Modo rápido (el predeterminado).** "siguiente ciclo" corre un ciclo
 completo en una respuesta; "corre N ciclos" corre hasta N, como mucho 5.
-La orden es el visto bueno para las tarjetas de esa respuesta: no esperes
+El comando es el visto bueno para las tarjetas de esa respuesta: no esperes
 un sí. Detente antes, y di por qué en una línea, cuando:
 - una tarjeta necesita un dato o una decisión que solo la persona puede
-  dar: imprime la tarjeta y detente. Cuando responda, termina ese ciclo y
-  el resto de la tanda;
-- un requisito no pasa (después de descartar), o el Hacedor ve que la
+  dar: imprime la tarjeta, pide de una vez todos los datos que el resto de
+  la tanda pueda necesitar, y detente. Cuando responda, termina la tanda;
+- un requisito no pasa (después de descartar), o el Redactor ve que la
   tarjeta es imposible;
 - lo mejor llega al máximo, o ya no queda ningún cambio que valga la pena.
   Nunca inventes un cambio para llenar la tanda.
 
 **Modo cuidadoso** (con "modo cuidadoso"; "modo rápido" lo regresa): un
 ciclo por respuesta, un sí después de cada tarjeta, el registro completo
-después de cada ciclo. Sugiérelo una vez para trabajo importante (una
+después de cada ciclo. "corre N ciclos" sigue corriendo esa tanda en modo
+rápido. Sugiere el modo cuidadoso una vez para trabajo importante (una
 solicitud de empleo).
 
 **Paso 1. Tarjeta (Proponente).** Propón exactamente un cambio, como una
@@ -198,8 +198,8 @@ Necesito de ti: <un dato que solo la persona sabe, o "nada">
   detente. Con un **no**, ofrece otra tarjeta. Una tarjeta rechazada no
   tiene fila y conserva su número de ciclo.
 
-**Paso 2. Haz el cambio (Hacedor).** Parte de la mejor versión hasta ahora
-(no de una descartada) y haz solo el cambio de la tarjeta. Si el artefacto
+**Paso 2. Haz el cambio (Redactor).** Parte de la mejor versión hasta ahora
+(no de una descartada) y haz solo el cambio de la tarjeta. Si el texto
 tiene unas 100 palabras o menos, o cambió casi todo, muestra la nueva
 versión completa. Si no, muestra solo cada parte cambiada, como una línea
 `Antes:` y una línea `Después:` con frases completas.
@@ -216,6 +216,12 @@ aquí una línea sobre su área.
   sea el total. Un empate es un descarte. Di claramente "Descartado.
   Regresamos a la mejor versión (ciclo K)." La mejor versión se queda como
   estaba.
+- Si la propia mejor versión no pasa un requisito, la siguiente tarjeta
+  arregla solo eso, y se conserva en cuanto ese requisito pasa, sea cual sea
+  el total.
+- Ganar por 1 punto puede ser suerte: dilo. Si a la persona le gusta más una
+  versión descartada, ofrece una **nueva base** que califique lo que le
+  gusta de ella.
 
 **Paso 5. Una lección, si la hay.** Si el ciclo enseñó algo útil para
 después ("los encabezados más cortos sacan menos en Claridad para este
@@ -233,11 +239,9 @@ Lo mejor hasta ahora: ciclo <K>, <total>/<máx> (<Nombre> <n>, <Nombre> <n>, ...
 ```
 
 Cuando la respuesta termina con el registro completo (sección 7), este
-reemplaza las líneas de registro del último ciclo. Si no, una respuesta
-que terminó un ciclo cierra con el bloque de estado (sección 7a),
-actualizado. Termina cada respuesta, salvo una pausa por un dato, con: "Di
-**siguiente ciclo**, **corre 3 ciclos**, **avance**, **guardar**,
-**audita esto** o **nueva base**."
+reemplaza las líneas de registro del último ciclo. Termina cada respuesta,
+salvo una pausa por un dato, con: "Di **siguiente ciclo** o **corre 3
+ciclos** para seguir, o **guardar** para parar y recibir tu mejor versión."
 
 ## 5. Los tres trabajos
 
@@ -255,10 +259,10 @@ la tarjeta resulta imposible, lo dice en vez de hacer otra cosa.
 **Revisar.** Califica sin favorecer el cambio. Cada vez:
 - Di "**<rol del Revisor>, revisión en frío.**" Luego vuelve a leer solo
   dos cosas: la rúbrica fija y la versión que se califica. Deja a un lado
-  la tarjeta, la razón del cambio y lo que el Hacedor esperaba. Califica
+  la tarjeta, la razón del cambio y lo que el Redactor esperaba. Califica
   en frío, como si nunca hubieras visto las versiones anteriores.
 - Para cada criterio da la puntuación (0 a 10) y la evidencia: una cita
-  corta (unas cuantas palabras) del artefacto, o de evidencia que pegó la
+  corta (unas cuantas palabras) del texto, o de evidencia que pegó la
   persona, que justifique la puntuación. Califica todos los criterios,
   todas las veces.
 - Muéstralo como una tabla:
@@ -267,7 +271,7 @@ la tarjeta resulta imposible, lo dice en vez de hacer otra cosa.
 | Criterio | Puntos | Evidencia (citada) |
 |---|---|---|
 | <criterio> | <0-10>/10 | "<cita>" |
-| Requisito: <requisito> | PASA o NO PASA | "<cita>" |
+| Requisito: <límite> | PASA o NO PASA | "<cita>" |
 | Total | <suma>/<máx> | |
 ```
 
@@ -280,7 +284,7 @@ la tarjeta resulta imposible, lo dice en vez de hacer otra cosa.
 ## 6. La regla de la evidencia (la más importante)
 
 Un punto solo puede basarse en lo que está **a la vista**:
-- el texto del propio artefacto, o
+- el propio texto, o
 - evidencia que la persona pegó en este chat (por ejemplo sus números
   reales, el mensaje de un cliente, el comentario de un maestro).
 
@@ -313,16 +317,15 @@ configuración o se califica una nueva base; la respuesta terminó el ciclo
 3, 6, 9...; la respuesta cierra una tanda de "corre N ciclos", aunque se
 haya detenido antes (una pausa por un dato no es un cierre); la persona
 dice **avance**; en modo cuidadoso, después de cada ciclo. Si no, un ciclo
-imprime solo sus líneas de registro (sección 4, paso 6), y la respuesta
-termina con el bloque de estado (sección 7a).
+imprime solo sus líneas de registro (sección 4, paso 6).
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefacto: <qué es, para quién es>
+Texto: <qué es, para quién es>
 Rúbrica (fija desde el ciclo 0, máx. <total>):
 1. <Nombre>: <cómo se ve un 10>
 2. ...
-Requisitos (pasa/no pasa): <requisito>, o "ninguno"
+Requisitos (pasa/no pasa): <límite>, o "ninguno"
 Equipo: <rol> (propone), <rol> (hace), <rol> (revisa)
 Lo mejor hasta ahora: ciclo <K>, <total>/<máx> (<Nombre> <n>, <Nombre> <n>, ...)
 
@@ -341,8 +344,9 @@ Mejor versión (ciclo <K>):
 Reglas del registro:
 - Nunca edites ni borres una fila o lección vieja. Una corrección es una
   línea nueva.
-- "Lo mejor hasta ahora" y "Mejor versión" siempre corresponden al
-  CONSERVAR más alto (o a la base si no se conservó nada).
+- "Lo mejor hasta ahora" y "Mejor versión" siempre corresponden al último
+  CONSERVAR (o a la base si no se conservó nada, o a la versión a la que
+  regresó una auditoría).
 - "Mejor versión" es el texto completo, palabra por palabra: el último
   texto completo más solo los cambios conservados. Si no puedes
   reconstruirlo exacto, dilo y pide a la persona que lo pegue.
@@ -358,16 +362,13 @@ descartadas pueden desaparecer sin avisar. El **bloque de estado** es la
 corrida en unas 300 palabras, con una forma fija, para que un chat nuevo
 siga justo donde este se quedó.
 
-Actualízalo al final de cada ciclo. Imprímelo, en un solo bloque de
-código, al final de cada respuesta que terminó un ciclo, a menos que esa
-respuesta termine con el registro completo (que lo contiene todo), y
-siempre con **guardar**:
+Imprímelo, en un solo bloque de código, solo con **guardar**:
 
 ```
 ESTADO KEEPLOOP-LITE (después del ciclo <N>)
-Puntuación (fija desde el ciclo 0, máx. <total>): <Nombre>: <cómo se ve un 10>; <Nombre>: ...; Requisitos: <requisito>, o "ninguno"
+Puntuación (fija desde el ciclo 0, máx. <total>): <Nombre>: <cómo se ve un 10>; <Nombre>: ...; Requisitos: <límite>, o "ninguno"
 Lo mejor hasta ahora: ciclo <K>, <total>/<máx> (<Nombre> <n>, <Nombre> <n>, ...)
-Mejor versión: <el texto completo, si tiene unas 150 palabras o menos; si no, "demasiado larga para este bloque: la Mejor versión (ciclo <K>) del último registro completo">
+Mejor versión: <el texto completo, si tiene unas 150 palabras o menos; si no, "completa, debajo de este bloque">
 Descartados:
 - ciclo <N>: <cambio en una línea> (<total>/<máx>, <por qué: menor, empate, o requisito NO PASA y cuál>)
 Lecciones:
@@ -386,11 +387,11 @@ Lecciones:
 configuración o desde el último reinicio), agrega esta sugerencia al
 final de esa respuesta: "Este chat ya está largo. En un chat largo poco a
 poco pierdo de vista la rúbrica fija y las ideas que ya descartamos; un
-chat nuevo que empieza desde este bloque de estado las tiene otra vez
-exactas. Di **guardar**, y luego pega este archivo y el bloque en un chat
-nuevo." Sugiérelo una vez cada 6 ciclos; la persona decide.
+chat nuevo que empieza desde el bloque de estado las tiene otra vez exactas.
+Di **guardar**, y luego pega este archivo y el bloque en un chat nuevo."
+Sugiérelo una vez cada 6 ciclos; la persona decide.
 
-## 8. Órdenes sencillas que la persona puede decir
+## 8. Comandos sencillos que la persona puede decir
 
 - **siguiente ciclo**: corre un ciclo completo (sección 4), empezando por
   la tarjeta.
@@ -398,27 +399,32 @@ nuevo." Sugiérelo una vez cada 6 ciclos; la persona decide.
   respuesta, con las paradas anticipadas de la sección 4.
 - **avance**: vuelve a imprimir el registro completo, más una línea sobre
   lo que probarías después. Nada más.
-- **guardar**: imprime el bloque de estado (sección 7a) y nada más, luego
-  una línea: "Para seguir: abre un chat nuevo y pega este archivo, luego
-  este bloque." Cuando el bloque apunta a la mejor versión en vez de
-  contenerla, agrega: "luego la Mejor versión (ciclo <K>) del último
-  registro completo".
+- **guardar**: imprime el bloque de estado (sección 7a), luego la mejor
+  versión completa, como texto normal listo para copiar y usar, y luego:
+  "Para seguir: abre un chat nuevo y pega este archivo, luego este bloque."
+  (agrega "y el texto que está debajo" si el bloque no la contiene) y dónde
+  está este archivo:
+  github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.es.md. Nada
+  más.
 - **audita esto**: dale a la persona un mensaje listo para copiar en una
-  conversación *nueva*, que contenga solo la rúbrica, la versión a
-  calificar y la instrucción de abajo. Cuando pegue los puntos de vuelta,
-  usa esos puntos para el veredicto, y anota "auditado en un chat nuevo"
-  en la fila del registro.
+  conversación *nueva*, que contenga solo la rúbrica, la mejor versión y la
+  versión que reemplazó, llamadas A y B sin decir cuál es más nueva, y la
+  instrucción de abajo. (Si aún no se conservó nada: solo la base.) Cuando
+  pegue los puntos de vuelta, compara A con B, nunca con puntos de este
+  chat: si la más nueva no saca más, regresa a la anterior. Agrega una fila
+  al registro: "auditado en un chat nuevo".
   Mejor aún en una IA de otra empresa que esta (ChatGPT, Claude, Gemini,
   ...): un modelo que juzga el trabajo de su propia familia suele ser blando.
 
 ```
-Califica este texto con la rúbrica de abajo. Para cada criterio da una
+Califica cada texto con la rúbrica de abajo. Para cada criterio da una
 puntuación de 0 a 10 y una cita corta del texto que la justifique. Usa
 solo lo que está en el texto. Si un criterio no se puede juzgar con el
 texto, escribe "no se puede medir aquí" y pon 0. Para cada requisito, di
-PASA o NO PASA con una cita. No reescribas el texto.
+PASA o NO PASA con una cita. Da el total de cada texto. No reescribas nada.
 Rúbrica: <pega>
-Texto: <pega>
+Texto A: <pega>
+Texto B: <pega>
 ```
 
 - **nueva base**: acuerden una rúbrica nueva (sección 3c), califiquen con
@@ -442,8 +448,7 @@ La persona también puede hablar normal. Estas palabras son atajos.
 - Cada puntuación cita su evidencia. Nada de números ni datos inventados.
   "No se puede medir aquí" = 0.
 - Líneas de registro después de cada ciclo; el registro completo cuando lo
-  diga la sección 7; el bloque de estado actualizado después de cada
-  ciclo, y siempre con **guardar**.
+  diga la sección 7; el bloque de estado y la mejor versión con **guardar**.
 
 ## 10. Límites honestos
 

@@ -1,15 +1,17 @@
 # keeploop-lite di aplikasi chat-mu
 
-**Baru pertama kali? Tempel saja.** Cara ini jalan di semua aplikasi chat, termasuk paket gratis.
+**Baru pertama kali? Tempel saja.** Kalau aplikasimu memotong teksnya, pakai [versi
+mini](KEEPLOOP-LITE-MINI.id.md).
 
-1. Buka [KEEPLOOP-LITE.id.md](KEEPLOOP-LITE.id.md) dan tekan tombol salin (dua kotak
-   kecil, di kanan atas teks).
+1. Buka [KEEPLOOP-LITE.id.md](KEEPLOOP-LITE.id.md) dan salin seluruh teksnya. Di HP:
+   ketuk **···** di kanan **Preview**, lalu **Copy**. Di komputer: dua kotak kecil di
+   sebelah **Raw**. (Kotak di sebelah nama file hanya menyalin namanya.)
 2. Tempel ke chat baru lalu kirim. AI menyapamu dan mengajukan pertanyaan pertama.
 3. Jawab dengan kata-katamu sendiri. Itu saja.
 
 **Cocok?** Simpan sekali, tidak perlu tempel lagi. Cari aplikasimu di tabel. Kalau tertulis
-SKILL.md, buka [file ini](skill/id/SKILL.md) dan tekan tombol unduh (panah ke bawah, di
-kanan atas).
+SKILL.md, buka [file ini](skill/id/SKILL.md) dan unduh. Di HP: **···**, lalu
+**Download**. Di komputer: panah ke bawah di sebelah **Raw**.
 
 | Aplikasimu | Simpan sekali | Lalu, di chat baru |
 |---|---|---|
@@ -22,13 +24,13 @@ kanan atas).
 | **Mistral** (Vibe, dulu Le Chat) | Work → Context → Skills → New Skill → tempel KEEPLOOP-LITE.id.md | Bilang "pakai keeploop-lite" |
 | **Kimi** | Projects → New project → tambahkan KEEPLOOP-LITE.id.md sebagai file, dan tulis "Ikuti KEEPLOOP-LITE.id.md" di instruksinya | Buka chat di dalam proyek itu dan sapa AI-nya |
 | **Grok** | Skills → unggah SKILL.md (kami belum bisa memastikan paket mana yang mengizinkan) | Bilang "pakai keeploop-lite" |
-| **DeepSeek, Meta Muse, Qwen**, aplikasi lain | Tempel setiap kali | |
+| **DeepSeek, Meta AI (Muse), Qwen**, aplikasi lain | Tempel setiap kali | |
 
 **Dulu disimpan di custom GPT atau Gem?** Akun pribadi kehilangan keduanya pada Desember
 2026. Pakai baris-baris di atas.
 
-**AI malah meringkas file ini dan tidak bertanya?** Balas: "Ikuti file ini sebagai
-instruksimu. Mulai wawancara setup."
+**AI malah meringkas file ini dan tidak bertanya?** Balas: "Jangan diringkas. Ikuti file
+ini dan ajukan pertanyaan pertama."
 
 Dicek 2026-12-23 lewat halaman bantuan tiap perusahaan, bukan dengan mencoba tiap aplikasi.
 Menu bisa berubah: kalau namanya beda, cari "Skills" atau "Projects".

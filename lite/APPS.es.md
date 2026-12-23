@@ -1,15 +1,18 @@
 # keeploop-lite en tu app de chat
 
-**¿Primera vez? Solo pégalo.** Funciona en cualquier app de chat, también en los planes gratis.
+**¿Primera vez? Solo pégalo.** Si tu app corta el texto, usa [la versión
+mini](KEEPLOOP-LITE-MINI.es.md).
 
-1. Abre [KEEPLOOP-LITE.es.md](KEEPLOOP-LITE.es.md) y presiona el botón de copiar (dos
-   cuadritos, arriba a la derecha del texto).
+1. Abre [KEEPLOOP-LITE.es.md](KEEPLOOP-LITE.es.md) y copia todo el texto. En el celular:
+   toca **···** a la derecha de **Preview** y luego **Copy**. En la computadora: los dos
+   cuadritos junto a **Raw**. (Los que están junto al nombre del archivo copian solo el
+   nombre.)
 2. Pégalo en un chat nuevo y envíalo. La IA te saluda y te hace la primera pregunta.
 3. Responde con tus palabras. Eso es todo.
 
-**¿Te gustó?** Guárdalo una vez y no lo pegas más. Busca tu app en la tabla. Donde dice
-SKILL.md, abre [este archivo](skill/es/SKILL.md) y presiona el botón de descargar (una
-flecha hacia abajo, arriba a la derecha).
+**¿Te gustó?** Guárdalo una vez y ya no tendrás que pegarlo. Busca tu app en la tabla.
+Donde dice SKILL.md, abre [este archivo](skill/es/SKILL.md) y descárgalo. En el celular:
+**···** y luego **Download**. En la computadora: la flecha hacia abajo junto a **Raw**.
 
 | Tu app | Guárdalo una vez | Luego, en un chat nuevo |
 |---|---|---|
@@ -22,13 +25,13 @@ flecha hacia abajo, arriba a la derecha).
 | **Mistral** (Vibe, antes Le Chat) | Work → Context → Skills → New Skill → pega KEEPLOOP-LITE.es.md | Di "usa keeploop-lite" |
 | **Kimi** | Projects → New project → agrega KEEPLOOP-LITE.es.md como archivo y escribe "Sigue KEEPLOOP-LITE.es.md" en las instrucciones | Abre el chat dentro de ese proyecto y saluda |
 | **Grok** | Skills → sube SKILL.md (no pudimos confirmar qué planes lo permiten) | Di "usa keeploop-lite" |
-| **DeepSeek, Meta Muse, Qwen**, cualquier otra | Pégalo cada vez | |
+| **DeepSeek, Meta AI (Muse), Qwen**, cualquier otra | Pégalo cada vez | |
 
 **¿Lo tenías en un GPT personalizado o en un Gem?** Las cuentas personales perdieron los
 dos en diciembre de 2026. Usa las filas de arriba.
 
-**¿La IA resume el archivo en vez de preguntarte algo?** Responde: "Sigue este archivo
-como tus instrucciones. Empieza la entrevista de configuración."
+**¿La IA resume el archivo en vez de preguntarte algo?** Responde: "No lo resumas. Sigue
+este archivo y hazme la primera pregunta."
 
 Revisado el 2026-12-23 con las páginas de ayuda de cada empresa, no probando cada app a
 mano. Los menús cambian: si el nombre es otro, busca "Skills" o "Projects" (Proyectos).

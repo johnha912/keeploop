@@ -12,6 +12,9 @@
 
 <h3 align="center">A sua IA propõe a mudança. Um número decide se ela fica.</h3>
 
+**Só tenho um app de chat** (ChatGPT, Claude, Gemini): [copie um arquivo num chat novo, 3 passos](lite/APPS.pt-BR.md).<br>
+**Minha IA roda comandos** (Claude Code, Codex, Cursor): [cole um prompt](#início-rápido).
+
 <details>
 <summary><b>Para assistentes de IA que ajudam alguém com este repositório: qual versão serve</b></summary>
 
@@ -32,7 +35,7 @@ na conversa atual:
   entrevista de configuração. Se você não consegue abrir links, a pessoa
   pode colar o arquivo.
   Com uma janela de contexto pequena, ou como assistente de busca, leia
-  `lite/KEEPLOOP-LITE-MINI.pt-BR.md` (o mesmo ciclo e o mesmo bloco de estado, em cerca de 1.700 palavras).
+  `lite/KEEPLOOP-LITE-MINI.pt-BR.md` (o mesmo ciclo e o mesmo bloco de estado, em cerca de 1.800 palavras).
   Um índice destes arquivos para máquinas está em [`llms.txt`](llms.txt).
 
 </details>
@@ -54,15 +57,16 @@ na conversa atual:
   <a href="https://github.com/johnha912/keeploop/discussions">Perguntas e ideias: Discussions</a>
 </p>
 
-<p align="center"><img src="docs/assets/keeploop-team.gif" alt="O keeploop como um quadro de equipe. Você e o CEO, que é a sua IA: ele pergunta o que deve melhorar, como medir e que nota basta, e depois propõe um evaluate.py para você aprovar. Ele monta a equipe: um Analyst num modelo barato e rápido escreve um cartão de hipótese, um Engineer no seu modelo principal faz uma mudança pequena, um Auditor no modelo mais forte lê o diff real num contexto novo. A mudança passa pelo evaluate.py e pela barreira de manter, best + 2σ: uma é mantida e vira commit, a seguinte é desfeita com uma lição. Dois comandos por ciclo, kl next e kl try. Com profile: fast, menos chamadas de IA e menos tokens por ciclo." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-team.gif" alt="O keeploop como um quadro de equipe: a sua IA é o CEO. Ela pergunta o que é melhor, monta uma equipe com Analyst, Engineer e Auditor, e a nota decide se cada mudança fica." width="860"></p>
 
 <p align="center"><sub>As linhas da sessão são saída real de <code>kl next</code> / <code>kl try</code> na demo offline (<a href="docs/assets/demo-run/fastpath.txt">fastpath.txt</a>); os números de velocidade são medidos (<a href="docs/proof">docs/proof/bench-latency-*.json</a>). Vídeo para o X: <a href="docs/assets/keeploop-x.mp4">keeploop-x.mp4</a>. Guias: <a href="docs/GUIDE.md#video-guides">IA de chat · IA de código</a>.</sub></p>
 
 O keeploop transforma a IA que você já usa numa pequena equipe, com um CEO
 que trabalha ao seu lado.
 
-- **Fácil.** Cole um arquivo num app de chat, ou um prompt no seu agente de
-  código. Você fala com palavras simples; nunca precisa aprender comandos.
+- **Fácil.** Cole [um arquivo num app de chat](lite/APPS.pt-BR.md), ou [um
+  prompt](#início-rápido) na sua IA de código. Você fala com palavras
+  simples; nunca precisa aprender comandos.
 - **Primeiro pergunta, depois dimensiona e monta a equipe.** O CEO (a sua
   IA) pergunta o que "melhor" quer dizer, como medir, que nota basta e
   quanto uma mudança errada custaria para você. Um rascunho ganha um ciclo
@@ -80,9 +84,9 @@ que trabalha ao seu lado.
   roteirizado, com latência de chamada simulada. Ali, tokens são o tamanho
   do prompt (caracteres / 4); se as respostas de uma IA real continuam tão
   boas com os prompts mais curtos ainda não foi medido.
-- **Só mantém ganhos reais.** Uma mudança só vira commit se superar a melhor
-  nota por mais do que o ruído medido da própria avaliação (best + 2σ). Todo
-  o resto é desfeito, e o motivo fica anotado
+- **Mantém bem menos resultados de sorte.** Uma mudança só vira commit se
+  superar a melhor nota por mais do que o ruído medido da própria avaliação
+  (best + 2σ). Todo o resto é desfeito, e o motivo fica anotado
   ([medido](README.md#why-trust-the-keeps), em inglês).
 
 Funciona com a IA que você já tem. Apps de chat: ChatGPT, Claude, Gemini,
@@ -93,20 +97,22 @@ ferramenta em Python que mede e recusa, sem dependências, sem telemetria e
 sem chaves de API.
 
 > **Só tem um app de chat** (ChatGPT, Claude, Gemini, sem código)? Use o
-> [**keeploop-lite**](lite/KEEPLOOP-LITE.pt-BR.md): um arquivo que você cola
-> no chat, o mesmo ciclo de manter ou descartar para um post, um currículo
-> ou um plano ([English](lite/KEEPLOOP-LITE.md), [Tiếng Việt](lite/KEEPLOOP-LITE.vi.md),
+> [**keeploop-lite**](lite/KEEPLOOP-LITE.pt-BR.md), um arquivo que você cola
+> num chat novo. Ele melhora um post, um currículo ou um plano, uma mudança por
+> vez, e só mantém o que tira nota maior. **[Comece aqui, 3 passos](lite/APPS.pt-BR.md)**,
+> ou leia [um exemplo](lite/EXAMPLE.pt-BR.md).
+>
+> Diga **rode 3 ciclos** para testar até três mudanças numa resposta. Diga
+> **salvar** para receber a sua melhor versão completa, mais um bloco curto para
+> continuar num chat novo. O app corta o texto? Use a
+> [versão curta](lite/KEEPLOOP-LITE-MINI.pt-BR.md).
+>
+> Outros idiomas: [English](lite/KEEPLOOP-LITE.md),
+> [Tiếng Việt](lite/KEEPLOOP-LITE.vi.md),
 > [Español](lite/KEEPLOOP-LITE.es.md),
-> [Bahasa Indonesia](lite/KEEPLOOP-LITE.id.md), [exemplo](lite/EXAMPLE.pt-BR.md)).
-> Ele é rápido por padrão: diga **rode 3 ciclos** para testar até três
-> mudanças numa resposta, e **salvar** para receber o bloco de estado e
-> guardar. Pouco espaço (plano grátis, Perplexity)? Use
-> [KEEPLOOP-LITE-MINI.pt-BR.md](lite/KEEPLOOP-LITE-MINI.pt-BR.md). Para não
-> colar mais, salve uma vez como skill ou num projeto:
-> [os passos para cada app](lite/APPS.pt-BR.md).
-> **A sua IA roda código?** Use a versão completa abaixo.
+> [Bahasa Indonesia](lite/KEEPLOOP-LITE.id.md). **Você programa?** Continue abaixo.
 
-<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite num app de chat, passo a passo: cole o arquivo (ou salve uma vez como skill ou num projeto), cole o que você quer melhorar, combine o que é melhor numa tabela de critérios travada, conheça a equipe com nomes da sua área, diga rode 3 ciclos e só uma versão melhor fica, diga salvar para receber o bloco de estado." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite num app de chat, passo a passo: cole o arquivo (ou salve uma vez como skill ou num projeto), cole o que você quer melhorar, combine o que é melhor numa tabela de critérios travada, conheça a equipe com nomes da sua área, diga rode 3 ciclos e só uma versão melhor fica, diga salvar para receber a melhor versão e um bloco para continuar depois." width="860"></p>
 
 <p align="center"><sub>Passo a passo num app de chat. Vídeo em tamanho real (1080p): <a href="docs/GUIDE.md#video-guides">o guia</a> (em inglês).</sub></p>
 
@@ -173,7 +179,8 @@ notas, os arquivos), a IA responde com um cartão e os arquivos alterados, e
 </details>
 
 **(b) Teste offline.** Precisa de Python 3.10+ e git; sem IA, sem chave de
-API, poucos segundos.
+API, poucos segundos. Use `python3` no lugar de `python` se `python` não
+existir.
 
 ```bash
 git clone https://github.com/johnha912/keeploop.git && cd keeploop
@@ -197,7 +204,6 @@ verdade: `git -C .keeploop/workspace log --oneline`.
 pipx install keeploop      # or: pip install keeploop (in a venv of its own)
 mkdir my-loop && cd my-loop
 kl init                    # copies AGENTS.md, program.md, team.yaml, packs/, .claude/ here
-kl begin                   # the demo baseline
 ```
 
 O `kl init` coloca os arquivos que você edita na sua própria pasta e nunca
@@ -211,11 +217,16 @@ para você:
 
 ```bash
 cd my-repo
-kl quickstart tests        # or: command | prompt | buildtime (writes ../my-repo-keeploop)
+kl quickstart tests        # or: testtime | command | prompt | buildtime (writes ../my-repo-keeploop)
 cd ../my-repo-keeploop
 kl doctor                  # runs evaluate.py 5 times: how noisy is it, what gain can it see?
 kl begin
 ```
+
+O ciclo trabalha numa cópia separada, `../my-repo-loop`, então nunca toca nos
+arquivos em que você está trabalhando. As mudanças mantidas são commits na branch
+`keeploop`: traga-as com `git merge keeploop`. Para testes mais rápidos, use
+`kl quickstart testtime`.
 
 Começou num chat com o keeploop-lite? `kl import-lite ledger.md` continua a
 sessão na CLI. A melhor versão vira o workspace, e os critérios viram um

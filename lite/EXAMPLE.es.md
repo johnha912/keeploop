@@ -62,7 +62,8 @@ La opción más sólida es decir **audita esto**, para que un chat nuevo lo
 califique sin saber lo que esperamos.
 
 Di **siguiente ciclo**, o **corre 3 ciclos** para correr varios en una
-respuesta.
+respuesta. En cualquier momento: **avance**, **guardar**, **audita esto**,
+**nueva base**.
 
 ---
 
@@ -143,7 +144,7 @@ registro completo:
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefacto: mensaje de difusión de WhatsApp para vender tamales oaxaqueños caseros el sábado, clientas de Puebla
+Texto: mensaje de difusión de WhatsApp para vender tamales oaxaqueños caseros el sábado, clientas de Puebla
 Rúbrica (fija desde el ciclo 0, máx. 30):
 1. Gancho: la primera línea hace que una clienta abra y lea el mensaje
 2. Pedido claro: precio, sabores, hora de entrega y cómo apartar están dichos
@@ -169,8 +170,8 @@ Hay tamales este sábado. Mole negro y rajas con queso, $25 cada uno o $280 la d
 La opción más sólida es decir **audita esto**, para que un chat nuevo
 califique la mejor versión sin saber lo que esperábamos.
 
-Di **siguiente ciclo**, **corre 3 ciclos**, **avance**, **guardar**,
-**audita esto** o **nueva base**.
+Di **siguiente ciclo** o **corre 3 ciclos** para seguir, o **guardar**
+para parar y recibir tu mejor versión.
 
 ---
 
@@ -207,7 +208,7 @@ Este fue el ciclo 3, así que aquí va el registro completo:
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefacto: mensaje de difusión de WhatsApp para vender tamales oaxaqueños caseros el sábado, clientas de Puebla
+Texto: mensaje de difusión de WhatsApp para vender tamales oaxaqueños caseros el sábado, clientas de Puebla
 Rúbrica (fija desde el ciclo 0, máx. 30):
 1. Gancho: la primera línea hace que una clienta abra y lea el mensaje
 2. Pedido claro: precio, sabores, hora de entrega y cómo apartar están dichos
@@ -231,8 +232,8 @@ Mejor versión (ciclo 3):
 Receta oaxaqueña de mi mamá, en hoja de plátano. Hay tamales este sábado. Mole negro y rajas con queso, $25 cada uno o $280 la docena. Recogen de 8 a 11. Pídanlos por aquí.
 ```
 
-Di **siguiente ciclo**, **corre 3 ciclos**, **avance**, **guardar**,
-**audita esto** o **nueva base**.
+Di **siguiente ciclo** o **corre 3 ciclos** para seguir, o **guardar**
+para parar y recibir tu mejor versión.
 
 ---
 
@@ -251,7 +252,14 @@ Lecciones:
 - L1 (ciclo 2): La historia de la receta subió Confianza de 0 a 8, pero llevó el mensaje a 50 palabras. La próxima, probarla en una línea corta.
 ```
 
+Tu mejor versión, lista para copiar:
+
+> Receta oaxaqueña de mi mamá, en hoja de plátano. Hay tamales este
+> sábado. Mole negro y rajas con queso, $25 cada uno o $280 la docena.
+> Recogen de 8 a 11. Pídanlos por aquí.
+
 Para seguir: abre un chat nuevo y pega este archivo, luego este bloque.
+Este archivo: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.es.md
 
 *(La IA sugiere este paso por su cuenta más o menos cada 6 ciclos en un
 mismo chat. Lupita guarda después del ciclo 3 porque ya terminó por hoy.
@@ -298,6 +306,15 @@ Lo mejor hasta ahora: ciclo 3, 20/30 (Gancho 6, Pedido claro 8, Confianza 6)
 - L2 (ciclo 4): Gancho bajó de 6 a 5 con el aviso plano primero; "Receta oaxaqueña de mi mamá" abre mejor. Pedido claro sigue en 8 mientras no diga hasta cuándo apartar.
 ```
 
+Di **siguiente ciclo** o **corre 3 ciclos** para seguir, o **guardar**
+para parar y recibir tu mejor versión.
+
+---
+
+**Lupita:** Por hoy ya estuvo. guardar
+
+**IA:**
+
 ```
 ESTADO KEEPLOOP-LITE (después del ciclo 4)
 Puntuación (fija desde el ciclo 0, máx. 30): Gancho: la primera línea hace que una clienta abra y lea el mensaje; Pedido claro: precio, sabores, hora de entrega y cómo apartar están dichos; Confianza: un detalle concreto y verdadero muestra que son caseros y frescos; Requisitos: menos de 40 palabras
@@ -311,8 +328,14 @@ Lecciones:
 - L2 (ciclo 4): Gancho bajó de 6 a 5 con el aviso plano primero; "Receta oaxaqueña de mi mamá" abre mejor. Pedido claro sigue en 8 mientras no diga hasta cuándo apartar.
 ```
 
-Di **siguiente ciclo**, **corre 3 ciclos**, **avance**, **guardar**,
-**audita esto** o **nueva base**.
+Tu mejor versión, lista para copiar:
+
+> Receta oaxaqueña de mi mamá, en hoja de plátano. Hay tamales este
+> sábado. Mole negro y rajas con queso, $25 cada uno o $280 la docena.
+> Recogen de 8 a 11. Pídanlos por aquí.
+
+Para seguir: abre un chat nuevo y pega este archivo, luego este bloque.
+Este archivo: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.es.md
 
 ---
 

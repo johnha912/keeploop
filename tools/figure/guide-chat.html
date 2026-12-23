@@ -261,7 +261,7 @@ h1 > span { display: block; }
 <section class="scene" id="s3">
   <div class="left">
     <h1><span class="l1">It asks what</span><span class="l2"><span class="hl">“better” means.</span></span></h1>
-    <div class="body">Your answer becomes a <b>scorecard</b>: 3 to 5 criteria, 0 to 10 each. A hard limit becomes a <b>gate</b>, pass or fail. Once you say yes, it is locked.</div>
+    <div class="body">Your answer becomes a <b>scorecard</b>: 3 to 5 criteria, 0 to 10 each. A hard limit becomes a <b>must-have</b>, pass or fail. Once you say yes, it is locked.</div>
     <div class="tags"><span class="tag">ASKS FIRST</span></div>
   </div>
   <div class="stage">
@@ -276,7 +276,7 @@ h1 > span { display: block; }
             <div class="crit" data-fx="up" data-at="1.85" data-quote="Hook: the first line makes a neighbour stop scrolling" data-src="lite/EXAMPLE.md"><span class="n">1</span><span class="t"><b>Hook</b>: the first line makes a neighbour stop scrolling</span></div>
             <div class="crit" data-fx="up" data-at="2.05" data-quote="Clear offer: price, size, pickup day and how to order are all stated" data-src="lite/EXAMPLE.md"><span class="n">2</span><span class="t"><b>Clear offer</b>: price, size, pickup day and how to order are all stated</span></div>
             <div class="crit" data-fx="up" data-at="2.25" data-quote="Trust: a concrete, true detail shows it is homemade and fresh" data-src="lite/EXAMPLE.md"><span class="n">3</span><span class="t"><b>Trust</b>: a concrete, true detail shows it is homemade and fresh</span></div>
-            <div class="crit gate" data-fx="up" data-at="2.45" data-quote="Gate: under 30 words" data-src="lite/EXAMPLE.md"><span class="n">G</span><span class="t"><b>Gate</b>: under 30 words <span style="color:var(--reset);font:600 18px var(--mono);margin-left:10px">PASS / FAIL</span></span></div>
+            <div class="crit gate" data-fx="up" data-at="2.45" data-quote="Must-have: under 30 words" data-src="lite/EXAMPLE.md"><span class="n">!</span><span class="t"><b>Must-have</b>: under 30 words <span style="color:var(--reset);font:600 18px var(--mono);margin-left:10px">PASS / FAIL</span></span></div>
             <div class="q" data-fx="up" data-at="2.7" data-src="lite/EXAMPLE.md">Is this the scorecard we keep for every cycle, and is the team OK? (yes / change it)</div>
           </div></div>
         <div class="msg you" data-fx="up" data-at="4.05"><div class="bub">yes</div></div>
@@ -310,7 +310,7 @@ h1 > span { display: block; }
       <div class="row" data-fx="up" data-at="1.8"><span class="k">Hook</span><span class="v">2/10</span><span class="e" data-src="lite/EXAMPLE.md">"Banana bread for sale." is a plain label</span></div>
       <div class="row" data-fx="up" data-at="1.95"><span class="k">Clear offer</span><span class="v">2/10</span><span class="e" data-src="lite/EXAMPLE.md">"DM me." says how to order; no price, size or day</span></div>
       <div class="row" data-fx="up" data-at="2.1"><span class="k">Trust</span><span class="v">0/10</span><span class="e" data-src="lite/EXAMPLE.md">nothing shows it is homemade or fresh</span></div>
-      <div class="row" data-fx="up" data-at="2.25"><span class="k">Gate</span><span class="v"><span class="pill pass">PASS</span></span><span class="e">under 30 words: 6 words</span></div>
+      <div class="row" data-fx="up" data-at="2.25"><span class="k">Must-have</span><span class="v"><span class="pill pass">PASS</span></span><span class="e">under 30 words: 6 words</span></div>
       <div class="row tot"><span class="k">Total</span><span class="v" data-fx="pop" data-at="2.6"><span class="pill num">4/30</span></span><span class="e" style="color:var(--ink)" data-fx="up" data-at="2.8">the score every change must beat</span></div>
     </div>
   </div>
@@ -320,7 +320,7 @@ h1 > span { display: block; }
 <section class="scene" id="s5">
   <div class="left">
     <h1><span class="l1">Say “run 3 cycles”.</span><span class="l2" style="color:var(--keep)">Only better is kept.</span></h1>
-    <div class="body">Each cycle: one change, proposed, made, checked cold. It is <b>kept</b> only if it passes every gate and beats the best. If a change needs a real fact, it asks; it never makes one up.</div>
+    <div class="body">Each cycle: one change, proposed, made, checked cold. It is <b>kept</b> only if it passes every must-have and beats the best. If a change needs a real fact, it asks; it never makes one up.</div>
     <div class="tags"><span class="tag">FAST</span></div>
   </div>
     <div class="stage">
@@ -337,7 +337,7 @@ h1 > span { display: block; }
             <div class="need" data-fx="up" data-at="1.45"><span>Need from you:</span> <span data-src="lite/EXAMPLE.md">the real price, size and pickup time</span> <span class="ans" data-src="lite/EXAMPLE.md">$8 a loaf, pickup Saturday 9 to 12.</span></div>
             <div class="b"><span class="chg" data-src="lite/EXAMPLE.md">Added price, size and pickup line</span>
               <span data-fx="pop" data-at="2.2"><span class="pill num" data-fly="2.6">10/30</span></span><span data-fx="pop" data-at="2.5"><span class="pill keep">KEEP</span></span></div>
-            <div class="n" data-fx="up" data-at="2.55" data-src="lite/EXAMPLE.md">The gate passes and 10 beats the best so far (4).</div>
+            <div class="n" data-fx="up" data-at="2.55" data-src="lite/EXAMPLE.md">The must-have passes and 10 beats the best so far (4).</div>
           </div></div>
         <div class="msg ai wide" data-fx="up" data-at="2.95">
           <div class="cyc">
@@ -347,11 +347,11 @@ h1 > span { display: block; }
               <span class="st" style="--c:var(--auditor);--s:var(--auditor-soft)" data-fx="state" data-on="3.6">Busy neighbour</span></div>
             <div class="b"><span class="chg" data-src="lite/EXAMPLE.md">Opened with the grandma story (two sentences)</span>
               <span data-fx="pop" data-at="3.85"><span class="pill num">20/30</span></span></div>
-            <div class="b" style="margin-top:10px"><span class="chg" style="font-weight:500;font-size:22px;color:var(--ink2)">Gate: under 30 words</span>
+            <div class="b" style="margin-top:10px"><span class="chg" style="font-weight:500;font-size:22px;color:var(--ink2)">Must-have: under 30 words</span>
               <span data-fx="pop" data-at="4.05"><span class="pill gfail">FAIL · 36 words</span></span><span data-fx="pop" data-at="4.3"><span class="pill reset">DISCARD</span></span></div>
             <div class="n" data-fx="up" data-at="4.4" data-src="lite/EXAMPLE.md">Discarded. We go back to the best version (cycle 1).</div>
           </div></div>
-        <div class="msg ai wide" data-fx="up" data-at="4.6"><div class="n2" data-src="lite/EXAMPLE.md">Batch stopped after cycle 2: a gate failed, so you may want a say before cycle 3.</div></div>
+        <div class="msg ai wide" data-fx="up" data-at="4.6"><div class="n2" data-src="lite/EXAMPLE.md">Batch stopped after cycle 2: a must-have failed, so you may want a say before cycle 3.</div></div>
       </div>
       <div class="composer"><div class="field" data-fx="compose" data-text="run 3 cycles" data-at="0.35" data-send="0.95"></div><div class="send"><svg width="26" height="26"><use href="#arrow"/></svg></div></div>
     </div>
@@ -362,7 +362,7 @@ h1 > span { display: block; }
 <section class="scene" id="s6">
   <div class="left">
     <h1><span class="l1">Say “save”.</span><span class="l2"><span class="hl">Continue any time.</span></span></h1>
-    <div class="body">The <b>state block</b> is the memory: the scorecard, the best version, what was thrown away and why. Paste it with the file into a new, short chat to go on.</div>
+    <div class="body">You get your <b>best version</b>, ready to copy, and a <b>state block</b>: the scorecard, what was thrown away and why. Paste the file and the block into a new chat to go on.</div>
     <div class="tags"><span class="tag">FEWER TOKENS</span><span class="tag">EASY</span></div>
   </div>
   <div class="stage">
@@ -378,7 +378,7 @@ h1 > span { display: block; }
             <div class="m">Best version:</div>
             <div data-src="lite/EXAMPLE.md">My grandma's recipe, baked every week for 10 years. Banana bread for sale. $8 a loaf, pickup Saturday 9–12. DM me to order.</div>
             <div class="m">Discarded:</div>
-            <div data-src="lite/EXAMPLE.md">- cycle 2: Opened with the grandma story (two sentences) (20/30, gate FAIL: 36 words)</div>
+            <div data-src="lite/EXAMPLE.md">- cycle 2: Opened with the grandma story (two sentences) (20/30, must-have FAIL: 36 words)</div>
             <div class="m">Lessons:</div>
             <div data-src="lite/EXAMPLE.md">- L1 (cycle 2): The family story raised Trust from 0 to 7 but took the post to 36 words.</div>
           </div></div>
@@ -403,7 +403,7 @@ h1 > span { display: block; }
         <span class="c" data-fx="up" data-at="0.4">next cycle</span><span class="d" data-fx="up" data-at="0.4">one change, checked</span>
         <span class="c" data-fx="up" data-at="0.55">run 3 cycles</span><span class="d" data-fx="up" data-at="0.55">up to 3 changes in one reply (5 at most)</span>
         <span class="c" data-fx="up" data-at="0.7">status</span><span class="d" data-fx="up" data-at="0.7">the ledger, and what to try next</span>
-        <span class="c" data-fx="up" data-at="0.85">save</span><span class="d" data-fx="up" data-at="0.85">the state block: paste it to go on in a new chat</span>
+        <span class="c" data-fx="up" data-at="0.85">save</span><span class="d" data-fx="up" data-at="0.85">your best version, and a block to go on in a new chat</span>
         <span class="c" data-fx="up" data-at="1.0">audit this</span><span class="d" data-fx="up" data-at="1.0">a new chat scores it, without knowing what we hoped for</span>
         <span class="c" data-fx="up" data-at="1.15">careful mode</span><span class="d" data-fx="up" data-at="1.15">your yes on every card; the start for work that goes out once</span>
       </div>

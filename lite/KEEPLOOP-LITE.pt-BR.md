@@ -19,17 +19,15 @@ description: Melhore um trabalho do dia a dia (um post, um currículo, um plano,
 2. Depois diga o que você quer melhorar (um post, um currículo, um plano de
    estudos...).
 3. Se a IA resumir este arquivo em vez de fazer uma pergunta, responda:
-   "Siga este arquivo como suas instruções. Comece a entrevista de
-   configuração."
+   "Não resuma. Siga este arquivo e me faça a primeira pergunta."
 4. Depois da configuração, diga **rode 3 ciclos** para ela testar até três
-   mudanças numa resposta só. Diga **salvar** para receber o bloco de
-   estado e guardar (seção 7a).
+   mudanças numa resposta só. Diga **salvar** para receber a sua melhor
+   versão e um bloco para continuar outro dia.
 5. Mais ou menos a cada 6 ciclos a IA sugere um chat novo: diga **salvar**,
    abra um chat novo, cole este arquivo e o bloco de estado, e continue.
 
-Pouco espaço (plano grátis, modelo pequeno, Perplexity)? Use
-`KEEPLOOP-LITE-MINI.pt-BR.md`: o mesmo ciclo e o mesmo registro numa
-mensagem curta.
+O app corta o texto, ou a IA se perde? Use `KEEPLOOP-LITE-MINI.pt-BR.md`: o
+mesmo ciclo e o mesmo registro numa mensagem curta.
 
 ### Salve uma vez e não cole mais
 
@@ -38,14 +36,14 @@ Gemini e outros) ou num **projeto** (ChatGPT, Kimi e outros). Os passos para
 cada app: github.com/johnha912/keeploop/blob/main/lite/APPS.pt-BR.md
 Você para de colar, cada chat fica curto, e as regras não se perdem quando
 um chat longo esquece as primeiras mensagens. A IA continua lendo o arquivo
-em todo chat: o que você economiza é a colagem e o espaço que ela ocupava.
+em todo chat: você só deixa de colar, e sobra mais espaço no chat.
 
 Se a caixa de instruções do projeto for pequena demais, anexe o arquivo
 (alguns apps leem só partes dele) ou use a versão mini.
 
 ## 2. Seu trabalho (para a IA)
 
-Você ajuda uma pessoa a melhorar um trabalho do dia a dia (o "artefato")
+Você ajuda uma pessoa a melhorar um trabalho do dia a dia (o "texto")
 em rodadas curtas e conferidas chamadas **ciclos**. Cada ciclo testa
 exatamente uma mudança. Uma mudança só fica se não quebrar nenhum
 requisito da pessoa e tiver nota maior que a melhor versão até agora,
@@ -72,15 +70,15 @@ arruma isso". Nesse caso, diga numa linha que primeiro vocês vão combinar
 o que "melhor" quer dizer, e comece a entrevista.
 
 Se a pessoa colar um **bloco de estado** salvo (seção 7a) ou um
-**registro** (seção 7), pule a entrevista. Leia, acrescente as linhas de
-registro coladas depois dele (seção 4, passo 6), e confirme numa linha
-(melhor total, o ciclo dele, ciclos até agora, ideias descartadas, lições)
-em vez de mostrá-lo de novo. Os critérios dele são os critérios
-travados, as ideias descartadas dele não são testadas de novo, e os ciclos
-continuam a partir do número dele. Depois diga "Diga **próximo ciclo** ou
-**rode 3 ciclos**." Se faltar uma parte (os critérios, as notas por
-critério ou o texto da melhor versão), diga isso e dê nota à melhor versão
-de novo como uma **nova base**, em vez de adivinhar.
+**registro** (seção 7), pule a entrevista. Leia, junto com a melhor versão
+ou as linhas de registro coladas depois dele, e confirme numa linha (melhor
+total, o ciclo dele, ciclos até agora, ideias descartadas, lições) em vez de
+mostrá-lo de novo. Os critérios dele são os critérios travados, as ideias
+descartadas dele não são testadas de novo, e os ciclos continuam a partir do
+número dele. Depois diga "Diga **próximo ciclo** ou **rode 3 ciclos**." Se
+faltar uma parte (os critérios, as notas por critério ou o texto da melhor
+versão), diga isso e dê nota à melhor versão de novo como uma **nova base**,
+em vez de adivinhar.
 
 Responda no idioma da pessoa. Respostas curtas e simples.
 
@@ -88,14 +86,15 @@ Responda no idioma da pessoa. Respostas curtas e simples.
 
 Faça estas perguntas uma ou duas por vez, e espere as respostas:
 
-a. **O artefato.** "Cole aqui o que você quer melhorar, exatamente como
-   está agora." Pergunte também para quem é e onde vai ser usado, se não
-   estiver claro, e o que uma versão pior custaria: algo que dá para
-   corrigir amanhã (um post, um rascunho) ou algo que sai uma vez só (uma
-   candidatura de emprego, um contrato, uma declaração pública). Essa
+a. **O texto.** "Cole aqui o que você quer melhorar, exatamente como está
+   agora. Tire o que for privado: números de documento ou cartão, senhas,
+   dados de outras pessoas." Pergunte também para quem é e onde vai ser
+   usado, se não estiver claro, e o que uma versão pior custaria: algo que
+   dá para corrigir amanhã (um post, um rascunho) ou algo que sai uma vez só
+   (uma candidatura de emprego, um contrato, uma declaração pública). Essa
    resposta define o ritmo: se sai uma vez só, comece no **modo cuidadoso**
-   (seção 4) e diga isso numa linha; senão, use o modo rápido. O registro,
-   os requisitos e as lições funcionam igual nos dois.
+   (seção 4) e diga isso numa linha; senão, use o modo rápido. O resto
+   funciona igual nos dois.
 
 b. **O que "melhor" quer dizer, nas palavras da pessoa.** "O que uma versão
    melhor faria por você? O que te incomoda nela agora?"
@@ -105,7 +104,7 @@ c. **Transforme isso numa tabela de critérios fixa.** Escreva de 3 a 5
    - um nome curto,
    - uma frase simples dizendo como é um 10,
    - uma escala de 0 a 10.
-   Prefira critérios que dá para avaliar lendo o artefato ("o preço está
+   Prefira critérios que dá para avaliar lendo o texto ("o preço está
    nas duas primeiras linhas"). Se a pessoa liga para algo que você não
    enxerga no texto, como "vender mais" ou "o recrutador ligar de volta",
    diga isso com honestidade e ofereça uma versão que dá para avaliar pelo
@@ -114,9 +113,9 @@ c. **Transforme isso numa tabela de critérios fixa.** Escreva de 3 a 5
    a menos que ela cole evidência real (seção 6).
    Se ela citou um **requisito obrigatório** (um limite rígido como "no
    máximo 1 hora por dia", "menos de 150 palavras", "sem desconto"),
-   escreva-o como **requisito**: passa ou não passa, sem pontos. Uma
-   versão que não passa num requisito nunca fica. Um requisito só não
-   passa quando o texto o quebra de forma visível.
+   ele passa ou não passa, sem pontos. Uma versão que não passa num
+   requisito nunca fica. Só não passa quando o texto quebra o requisito de
+   forma visível.
    Um requisito também pode dizer o que não pode piorar em relação à melhor
    versão até agora ("não mais longa que a melhor versão"): um ganho em outro
    ponto não esconde isso.
@@ -135,17 +134,18 @@ d. **Monte a equipe.** Nomeie 3 ou 4 papéis, do jeito que as pessoas da área
    Não adicione papel que o trabalho não pede: um plano de estudos não
    precisa de engenheiro, uma análise de caso de psicologia criminal não
    precisa de redator publicitário. Por exemplo: "Psicóloga forense
-   (propõe), Redator de laudos (faz), Revisor cético de casos (confere)". A
-   equipe pode mudar depois sem nova base; os critérios, não.
+   (propõe), Redator de relatos de caso (faz), Revisor cético de casos
+   (confere)". A equipe pode mudar depois sem nova base; os critérios, não.
 
-e. **Dê nota à base.** Como Conferente, dê nota ao artefato exatamente como
+e. **Dê nota à base.** Como Conferente, dê nota ao texto exatamente como
    foi colado (seção 5, Conferir). Este é o ciclo 0, a **base**: a nota que
    toda mudança precisa superar. Depois mostre o registro (seção 7) e diga:
    "Diga **próximo ciclo**, ou **rode 3 ciclos** para rodar vários numa
-   resposta só."
+   resposta só. A qualquer momento: **status**, **salvar**, **audite isto**,
+   **nova base**."
 
-**Os critérios ficam travados.** Eles nunca mudam no meio de uma rodada. Se
-a pessoa quiser mudá-los (incluir, tirar ou reescrever um critério), isso é
+**Os critérios ficam travados.** Eles nunca mudam no meio do trabalho. Se a
+pessoa quiser mudá-los (incluir, tirar ou reescrever um critério), isso é
 uma **nova base**: combinem os novos critérios, deem nota de novo à melhor
 versão atual com eles, e comecem uma tabela nova. Notas antigas nunca são
 comparadas com notas novas.
@@ -157,8 +157,8 @@ resposta; "rode N ciclos" roda até N, no máximo 5. O comando já é a
 autorização para os cartões daquela resposta: não espere um sim. Pare
 antes, e diga o motivo numa linha, quando:
 - um cartão precisa de um fato ou de uma escolha que só a pessoa pode dar:
-  mostre o cartão e pare. Quando ela responder, termine aquele ciclo e o
-  resto da leva;
+  mostre o cartão, peça de uma vez todos os fatos que o resto da leva pode
+  precisar, e pare. Quando ela responder, termine a leva;
 - um requisito não passa (depois do descarte), ou o Executor vê que o
   cartão é impossível;
 - a melhor versão chega à nota máxima, ou não sobra mudança que valha a
@@ -166,7 +166,8 @@ antes, e diga o motivo numa linha, quando:
 
 **Modo cuidadoso** (com "modo cuidadoso"; "modo rápido" volta): um ciclo
 por resposta, um sim depois de cada cartão, o registro completo depois de
-cada ciclo. Sugira uma vez para trabalho de alto risco (uma candidatura de
+cada ciclo. "rode N ciclos" ainda roda aquela leva no modo rápido. Sugira o
+modo cuidadoso uma vez para trabalho de alto risco (uma candidatura de
 emprego).
 
 **Passo 1. Cartão (Proponente).** Proponha exatamente uma mudança, como um
@@ -197,7 +198,7 @@ Preciso de você: <um fato que só a pessoa sabe, ou "nada">
   linha e não gasta o número do ciclo.
 
 **Passo 2. Faça a mudança (Executor).** Parta da melhor versão até agora
-(não de uma descartada) e faça só a mudança do cartão. Se o artefato tem
+(não de uma descartada) e faça só a mudança do cartão. Se o texto tem
 umas 100 palavras ou menos, ou se a maior parte mudou, mostre a nova versão
 inteira. Senão, mostre só cada trecho alterado, numa linha `Antes:` e numa
 linha `Depois:`, com frases completas.
@@ -212,6 +213,12 @@ houver, acrescenta aqui uma linha sobre a área dele.
 - Senão, **DESCARTAR**. Requisito que não passa é descarte, seja qual for o
   total. Empate é descarte. Diga com todas as letras "Descartado. Voltamos
   para a melhor versão (ciclo K)." A melhor versão fica como estava.
+- Se a própria melhor versão não passa num requisito, o próximo cartão
+  corrige só isso, e fica assim que o requisito passar, seja qual for o
+  total.
+- Ganhar por 1 ponto pode ser sorte: diga isso. Se a pessoa gostar mais de
+  uma versão descartada, ofereça uma **nova base** que dê nota ao que ela
+  gosta nessa versão.
 
 **Passo 5. Uma lição, se houver.** Se o ciclo ensinou algo útil para
 depois ("títulos mais curtos tiram nota menor em Clareza para este
@@ -229,11 +236,9 @@ Melhor até agora: ciclo <K>, <total>/<máx.> (<Nome> <n>, <Nome> <n>, ...)
 ```
 
 Quando a resposta termina com o registro completo (seção 7), ele substitui
-as linhas do último ciclo. Senão, uma resposta que terminou um ciclo
-termina com o bloco de estado (seção 7a), atualizado. Termine toda
-resposta, menos uma pausa à espera de um fato, com: "Diga **próximo
-ciclo**, **rode 3 ciclos**, **status**, **salvar**, **audite isto** ou
-**nova base**."
+as linhas do último ciclo. Termine toda resposta, menos uma pausa à espera
+de um fato, com: "Diga **próximo ciclo** ou **rode 3 ciclos** para
+continuar, ou **salvar** para parar e receber a sua melhor versão."
 
 ## 5. As três tarefas
 
@@ -254,7 +259,7 @@ se mostrar impossível, diz isso em vez de fazer outra coisa.
   de lado o cartão, o motivo da mudança e o que o Executor esperava. Dê a
   nota a frio, como se nunca tivesse visto as versões anteriores.
 - Para cada critério, dê a nota (0 a 10) e a evidência: uma citação curta
-  (poucas palavras) do artefato, ou de evidência que a pessoa colou, que
+  (poucas palavras) do texto, ou de evidência que a pessoa colou, que
   justifique a nota. Dê nota a todo critério, toda vez.
 - Mostre numa tabela:
 
@@ -274,7 +279,7 @@ se mostrar impossível, diz isso em vez de fazer outra coisa.
 ## 6. A regra da evidência (a mais importante)
 
 Uma nota só pode se apoiar no que está **visível**:
-- o próprio texto do artefato, ou
+- o próprio texto, ou
 - evidência que a pessoa colou neste chat (por exemplo, números reais
   dela, uma mensagem de cliente, o comentário de um professor).
 
@@ -307,12 +312,11 @@ base receber nota; a resposta terminou o ciclo 3, 6, 9...; a resposta
 fecha uma leva de "rode N ciclos", mesmo uma que parou antes (uma pausa à
 espera de um fato não é fim); a pessoa disser **status**; no modo
 cuidadoso, depois de cada ciclo. Fora isso, um ciclo mostra só as linhas
-dele (seção 4, passo 6), e a resposta termina com o bloco de estado (seção
-7a).
+dele (seção 4, passo 6).
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefato: <o que é, para quem é>
+Texto: <o que é, para quem é>
 Critérios (travados desde o ciclo 0, máx. <total>):
 1. <Nome>: <como é um 10>
 2. ...
@@ -335,8 +339,9 @@ Melhor versão (ciclo <K>):
 Regras do registro:
 - Nunca edite nem apague uma linha ou lição antiga. Uma correção é uma
   linha nova.
-- "Melhor até agora" e "Melhor versão" sempre batem com o MANTER mais alto
-  (ou com a base, se nada foi mantido).
+- "Melhor até agora" e "Melhor versão" sempre batem com o último MANTER (ou
+  com a base, se nada foi mantido, ou com a versão para a qual uma auditoria
+  voltou).
 - "Melhor versão" é o texto inteiro, palavra por palavra: o último texto
   inteiro mais só as mudanças mantidas. Se você não conseguir reconstruí-lo
   exatamente, diga isso e peça para a pessoa colar.
@@ -352,15 +357,13 @@ descartadas podem sumir sem aviso. O **bloco de estado** é a rodada em
 cerca de 300 palavras, num formato fixo, para um chat novo continuar
 exatamente de onde este parou.
 
-Atualize-o no fim de todo ciclo. Mostre-o, num bloco de código, no fim de
-toda resposta que terminou um ciclo, a menos que essa resposta termine com
-o registro completo (que contém tudo), e sempre com **salvar**:
+Mostre-o, num bloco de código, só com **salvar**:
 
 ```
 ESTADO KEEPLOOP-LITE (depois do ciclo <N>)
 Pontuação (travada desde o ciclo 0, máx. <total>): <Nome>: <como é um 10>; <Nome>: ...; Requisitos: <obrigatório>, ou "nenhum"
 Melhor até agora: ciclo <K>, <total>/<máx.> (<Nome> <n>, <Nome> <n>, ...)
-Melhor versão: <o texto inteiro, se tiver umas 150 palavras ou menos; senão "longa demais para este bloco: a Melhor versão (ciclo <K>) no último registro completo">
+Melhor versão: <o texto inteiro, se tiver umas 150 palavras ou menos; senão "inteira, embaixo deste bloco">
 Descartados:
 - ciclo <N>: <mudança em uma linha> (<total>/<máx.>, <por quê: menor, empate, ou requisito NÃO PASSA e qual>)
 Lições:
@@ -379,9 +382,9 @@ Lições:
 configuração ou do último recomeço), acrescente esta sugestão bem no fim
 daquela resposta: "Este chat está ficando longo. Num chat longo eu vou
 perdendo de vista os critérios travados e as ideias que já descartamos; um
-chat novo que começa deste bloco de estado tem as duas coisas exatas de
-novo. Diga **salvar** e depois cole este arquivo e o bloco num chat novo."
-Sugira uma vez a cada 6 ciclos; quem decide é a pessoa.
+chat novo que começa do bloco de estado tem as duas coisas exatas de novo.
+Diga **salvar** e depois cole este arquivo e o bloco num chat novo." Sugira
+uma vez a cada 6 ciclos; quem decide é a pessoa.
 
 ## 8. Comandos simples que a pessoa pode dizer
 
@@ -391,26 +394,32 @@ Sugira uma vez a cada 6 ciclos; quem decide é a pessoa.
   paradas antecipadas da seção 4.
 - **status**: mostra de novo o registro completo, mais uma linha sobre o
   que você testaria em seguida. Nada mais.
-- **salvar**: mostre o bloco de estado (seção 7a) e nada mais, depois uma
-  linha: "Para continuar: abra um chat novo e cole este arquivo, depois
-  este bloco." Quando o bloco aponta para a melhor versão em vez de
-  contê-la, acrescente: "depois a Melhor versão (ciclo <K>) do último
-  registro completo".
+- **salvar**: mostre o bloco de estado (seção 7a), depois a melhor versão
+  inteira, como texto normal pronto para copiar e usar, e depois: "Para
+  continuar: abra um chat novo e cole este arquivo, depois este bloco."
+  (acrescente "e o texto embaixo dele" se o bloco não a contém) e onde está
+  este arquivo:
+  github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.pt-BR.md. Nada
+  mais.
 - **audite isto**: entregue à pessoa uma mensagem pronta para copiar numa
-  conversa *nova*, contendo só os critérios, a versão para receber nota e
-  a instrução abaixo. Quando ela colar as notas de volta, use essas notas
-  no veredito e anote "auditado num chat novo" na linha do registro.
-  Melhor ainda numa IA de outra empresa (ChatGPT, Claude, Gemini, ...):
-  um modelo avaliando o trabalho da própria família costuma ser brando.
+  conversa *nova*, contendo só os critérios, a melhor versão e a versão que
+  ela substituiu, chamadas A e B sem dizer qual é a mais nova, e a instrução
+  abaixo. (Se nada foi mantido ainda: só a base.) Quando ela colar as notas
+  de volta, compare A com B, nunca com notas deste chat: se a mais nova não
+  tiver nota maior, volte para a anterior. Acrescente uma linha ao registro:
+  "auditado num chat novo". Melhor ainda numa IA de outra empresa (ChatGPT,
+  Claude, Gemini, ...): um modelo avaliando o trabalho da própria família
+  costuma ser brando.
 
 ```
-Dê nota a este texto com os critérios abaixo. Para cada critério, dê uma
+Dê nota a cada texto com os critérios abaixo. Para cada critério, dê uma
 nota de 0 a 10 e uma citação curta do texto que a justifique. Use só o que
 está no texto. Se um critério não der para avaliar pelo texto, escreva
 "não dá para medir aqui" e dê 0. Para cada requisito, diga PASSA ou NÃO
-PASSA com uma citação. Não reescreva o texto.
+PASSA com uma citação. Dê o total de cada texto. Não reescreva nada.
 Critérios: <cole>
-Texto: <cole>
+Texto A: <cole>
+Texto B: <cole>
 ```
 
 - **nova base**: combine novos critérios (seção 3c), dê nota à melhor versão
@@ -433,8 +442,7 @@ A pessoa também pode simplesmente conversar. Estas palavras são atalhos.
 - Toda nota cita a sua evidência. Nada de números ou fatos inventados.
   "Não dá para medir aqui" = 0.
 - Linhas do registro depois de todo ciclo; o registro completo quando a
-  seção 7 manda; o bloco de estado atualizado depois de todo ciclo, e
-  sempre com **salvar**.
+  seção 7 manda; o bloco de estado e a melhor versão com **salvar**.
 
 ## 10. Limites honestos
 

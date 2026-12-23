@@ -1,15 +1,17 @@
 # keeploop-lite in your chat app
 
-**First time? Just paste it.** This works in every chat app, free plans included.
+**First time? Just paste it.** If your app cuts the text off, use [the mini
+version](KEEPLOOP-LITE-MINI.md).
 
-1. Open [KEEPLOOP-LITE.md](KEEPLOOP-LITE.md) and press the copy button (two small
-   squares, top right of the text).
+1. Open [KEEPLOOP-LITE.md](KEEPLOOP-LITE.md) and copy all of its text. On a phone: tap
+   **···** in the row with **Preview**, then **Copy**. On a computer: click the two
+   small squares next to **Raw**. (The squares beside the file name copy only the name.)
 2. Paste it into a new chat and send. The AI greets you and asks its first question.
 3. Answer in your own words. That is all.
 
 **Liked it?** Save it once and you never paste again. Find your app below. Where it says
-SKILL.md, open [this file](skill/SKILL.md) and press the download button (an arrow
-pointing down, top right).
+SKILL.md, open [this file](skill/SKILL.md) and download it. On a phone: **···**, then
+**Download**. On a computer: the arrow pointing down next to **Raw**.
 
 | Your app | Save it once | Then, in a new chat |
 |---|---|---|
@@ -22,7 +24,7 @@ pointing down, top right).
 | **Mistral** (Vibe, once Le Chat) | Work → Context → Skills → New Skill → paste KEEPLOOP-LITE.md | Say "use keeploop-lite" |
 | **Kimi** | Projects → New project → add KEEPLOOP-LITE.md as a file, and write "Follow KEEPLOOP-LITE.md" in the instructions | Open the chat inside that project and say hello |
 | **Grok** | Skills → upload SKILL.md (we could not confirm which plans allow it) | Say "use keeploop-lite" |
-| **DeepSeek, Meta Muse, Qwen**, any other | Paste it each time | |
+| **DeepSeek, Meta AI (Muse), Qwen**, any other | Paste it each time | |
 
 **Had it saved in a custom GPT or a Gem?** Personal accounts lost both in December 2026.
 Use the rows above.

@@ -59,7 +59,8 @@ O caminho mais forte é dizer **audite isto**, para um chat novo dar a nota
 sem saber o que a gente espera.
 
 Diga **próximo ciclo**, ou **rode 3 ciclos** para rodar vários numa
-resposta só.
+resposta só. A qualquer momento: **status**, **salvar**, **audite isto**,
+**nova base**.
 
 ---
 
@@ -140,7 +141,7 @@ completo:
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefato: legenda de Instagram vendendo pão de queijo congelado em BH, pedidos pelo WhatsApp
+Texto: legenda de Instagram vendendo pão de queijo congelado em BH, pedidos pelo WhatsApp
 Critérios (travados desde o ciclo 0, máx. 30):
 1. Gancho: a primeira linha faz quem rola o feed parar
 2. Pedido fácil: preço, tamanho do pacote, entrega e como pedir pelo WhatsApp estão escritos
@@ -166,8 +167,8 @@ Pão de queijo congelado à venda. R$ 45 o pacote de 1 kg, entrega na Pampulha �
 O caminho mais forte é dizer **audite isto**, para um chat novo dar a nota
 à melhor versão sem saber o que a gente esperava.
 
-Diga **próximo ciclo**, **rode 3 ciclos**, **status**, **salvar**, **audite
-isto** ou **nova base**.
+Diga **próximo ciclo** ou **rode 3 ciclos** para continuar, ou **salvar**
+para parar e receber a sua melhor versão.
 
 ---
 
@@ -204,7 +205,7 @@ Este foi o ciclo 3, então aqui está o registro completo:
 
 ```
 REGISTRO KEEPLOOP-LITE
-Artefato: legenda de Instagram vendendo pão de queijo congelado em BH, pedidos pelo WhatsApp
+Texto: legenda de Instagram vendendo pão de queijo congelado em BH, pedidos pelo WhatsApp
 Critérios (travados desde o ciclo 0, máx. 30):
 1. Gancho: a primeira linha faz quem rola o feed parar
 2. Pedido fácil: preço, tamanho do pacote, entrega e como pedir pelo WhatsApp estão escritos
@@ -228,8 +229,8 @@ Melhor versão (ciclo 3):
 Receita da minha mãe, com queijo canastra meia-cura. Pão de queijo congelado à venda. R$ 45 o pacote de 1 kg, entrega na Pampulha às quartas e sábados. Pede pelo WhatsApp, link na bio.
 ```
 
-Diga **próximo ciclo**, **rode 3 ciclos**, **status**, **salvar**, **audite
-isto** ou **nova base**.
+Diga **próximo ciclo** ou **rode 3 ciclos** para continuar, ou **salvar**
+para parar e receber a sua melhor versão.
 
 ---
 
@@ -248,7 +249,14 @@ Lições:
 - L1 (ciclo 2): A história da receita levou Confiança de 0 a 8, mas a legenda foi para 43 palavras. Da próxima vez, testar numa linha curta.
 ```
 
+A sua melhor versão, pronta para copiar:
+
+> Receita da minha mãe, com queijo canastra meia-cura. Pão de queijo
+> congelado à venda. R$ 45 o pacote de 1 kg, entrega na Pampulha às
+> quartas e sábados. Pede pelo WhatsApp, link na bio.
+
 Para continuar: abra um chat novo e cole este arquivo, depois este bloco.
+Este arquivo: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.pt-BR.md
 
 *(A IA sugere essa troca sozinha depois de uns 6 ciclos no mesmo chat.
 Juliana salva depois do ciclo 3 porque vai parar por hoje. Todo valor do
@@ -295,6 +303,15 @@ Melhor até agora: ciclo 3, 19/30 (Gancho 5, Pedido fácil 8, Confiança 6)
 - L2 (ciclo 4): Mexer na segunda frase não muda o Gancho, e tirar "congelado" baixou Pedido fácil de 8 para 7. Gancho só sobe na primeira linha.
 ```
 
+Diga **próximo ciclo** ou **rode 3 ciclos** para continuar, ou **salvar**
+para parar e receber a sua melhor versão.
+
+---
+
+**Juliana:** Por hoje chega. salvar
+
+**IA:**
+
 ```
 ESTADO KEEPLOOP-LITE (depois do ciclo 4)
 Pontuação (travada desde o ciclo 0, máx. 30): Gancho: a primeira linha faz quem rola o feed parar; Pedido fácil: preço, tamanho do pacote, entrega e como pedir pelo WhatsApp estão escritos; Confiança: um detalhe concreto e verdadeiro mostra que é caseiro e feito com queijo bom; Requisitos: no máximo 40 palavras
@@ -308,8 +325,14 @@ Lições:
 - L2 (ciclo 4): Mexer na segunda frase não muda o Gancho, e tirar "congelado" baixou Pedido fácil de 8 para 7. Gancho só sobe na primeira linha.
 ```
 
-Diga **próximo ciclo**, **rode 3 ciclos**, **status**, **salvar**, **audite
-isto** ou **nova base**.
+A sua melhor versão, pronta para copiar:
+
+> Receita da minha mãe, com queijo canastra meia-cura. Pão de queijo
+> congelado à venda. R$ 45 o pacote de 1 kg, entrega na Pampulha às
+> quartas e sábados. Pede pelo WhatsApp, link na bio.
+
+Para continuar: abra um chat novo e cole este arquivo, depois este bloco.
+Este arquivo: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.pt-BR.md
 
 ---
 
