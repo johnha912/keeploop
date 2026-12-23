@@ -68,7 +68,8 @@ evaluations as before; the offline demo still counts 17259 tokens.
 - READMEs: two doors on the first screen (a chat app, or an AI that runs commands), and
   fewer claims: "keeps far fewer lucky results", and the proof is called a simulation.
 - Every README links GitHub Discussions in its top navigation row.
-- The two guide GIFs and videos name no AI app or tool any more: they say "your AI".
+- The guide GIFs and videos, and the video for X, name no AI app or tool any more: they
+  say "your AI".
 - GUIDE: "Race mode" is off the roadmap.
 
 ### Fixed
