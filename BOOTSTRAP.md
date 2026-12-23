@@ -55,7 +55,7 @@ Run every command from the repo root: `python kl.py <command>`.
 **The user never types `kl`.** You run it. The user talks in plain words.
 When they ask to improve, speed up, fix or tune anything a number can
 measure ("make the tests faster", "raise the score"), run the cycle below
-yourself, without waiting for `/keeploop`. Default to 3 cycles, then
+yourself, without waiting for a command. Default to 3 cycles, then
 report with `kl report`. First time in a project, if `evaluate.py` is
 still the demo, do not start the loop: ask the user, in plain words, what
 "better" means, how to measure it, what score is good enough (it becomes
@@ -80,8 +80,8 @@ card` and `kl try` refuse it anyway.
 output you have read stays in your context, and a long session lets your
 judgement drift without any warning. After about 5 cycles in one session,
 finish the cycle you are in (until `kl try` has kept or discarded it), then
-stop and ask the user to start a fresh session (in Claude Code: `/clear`,
-then `/keeploop`). There, `python kl.py next` resumes exactly where the run
+stop and ask the user to start a fresh session (`/clear` or `/new` in most
+tools, or a new chat). There, `python kl.py next` resumes exactly where the run
 stopped: the best, the keep bar, the memory and any pending card are on disk,
 so nothing is lost. Never carry a number across sessions in your head; quote
 only what `kl` prints.

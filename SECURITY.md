@@ -9,7 +9,7 @@ those tools do. Read this page before you run it with a real AI vendor.
 
 | It does | It does not |
 |---|---|
-| Run the vendor CLIs you name in `team.yaml` (the `claude`, `codex`, `gemini` presets or any CLI you declare under `vendors:`) as subprocesses, prompt on stdin, never through a shell. `kl` runs one only for `kl audit --vendor` | Install anything, phone home, or collect telemetry |
+| Run the vendor CLIs you name in `team.yaml` (a built-in preset such as `claude-cli` or `codex-cli`, or any CLI you declare under `vendors:`) as subprocesses, prompt on stdin (as one argument for the three CLIs that read none: `kimi`, `muse`, `agy`), never through a shell. `kl` runs one only for `kl audit --vendor` and `kl doctor --ai` | Install anything, phone home, or collect telemetry |
 | Run `evaluate.py`, `holdout.py` and lesson check commands. These are your files, but they execute code the Engineer wrote in the workspace | Execute any text that came from a vendor reply or a web page |
 | Edit, commit, reset, and `git clean -fd` inside the **workspace** you configure | Delete ignored files such as `.env` |
 | Fetch `api.github.com`, `hn.algolia.com` and `export.arxiv.org` when you run `scout.py` / `kl scout`, and the https links in a file you pass to `kl cite`. Every fetch and redirect must stay https and resolve to a public address (no loopback, private, link-local or reserved hosts), with a 2 MB cap and a 10 s timeout. DNS rebinding between the check and the connection is not handled | Run anything it fetches; proposals and pages are only read as text |
@@ -42,8 +42,8 @@ chain to compromise.
 4. **Scrubbed environment.** Variables whose names look like tokens,
    secrets, passwords or keys are removed before a vendor CLI, the
    evaluation or a check starts. Each CLI keeps only its own vendor's
-   variables (`ANTHROPIC_*` for claude, `OPENAI_*` for codex, `GEMINI_*` and
-   `GOOGLE_*` for gemini). A custom vendor sees only the `env_keep`
+   variables (`ANTHROPIC_*` for claude, `OPENAI_*` for codex; the full list
+   is in docs/SPEC.md §6). A custom vendor sees only the `env_keep`
    prefixes you declare, and even under those prefixes a secret-looking
    name is dropped unless you list its exact name under `env_allow`. The
    scout sends `GITHUB_TOKEN` to `api.github.com` only.
@@ -51,7 +51,9 @@ chain to compromise.
    fsmonitor; the diffs it reads disable external diff drivers and
    textconv.
 6. **Edit rights only for the Engineer.** Analyst and Auditor CLIs run
-   without edit flags.
+   without edit flags, and with a read-only flag where the CLI has one.
+   Kimi has none: a check after each read-only call throws the reply away
+   if the CLI changed a file.
 7. **Clean start, clean revert.** The loop refuses a workspace with
    uncommitted changes, and discarded work is removed with
    `git reset --hard` + `git clean -fd`.
@@ -81,9 +83,13 @@ pull request.
   vendor CLIs and appears in diffs sent to the Auditor's vendor. Keep
   credentials in your environment or a secret manager.
 - **Review each CLI's permission mode.** The Engineer runs with
-  `--permission-mode acceptEdits` (claude), `--full-auto` (codex), or
-  `--approval-mode auto_edit` (gemini). Read what those modes allow in the
-  version you have installed; flags change between releases.
+  `--permission-mode acceptEdits` (claude), `--sandbox workspace-write`
+  (codex) or `--approval-mode auto_edit` (gemini); docs/SPEC.md §6 lists
+  every preset. Read what those modes allow in the version you have
+  installed; flags change between releases, and `kl doctor --ai` tests them.
+  For Gemini CLI, keeploop also sets `GEMINI_CLI_TRUST_WORKSPACE=true`,
+  because it refuses to run in a new folder: a `.gemini/` settings folder
+  inside your workspace is then trusted too.
 - **Run real vendors in a container or VM** when the machine holds anything
   you would not hand to a stranger's pull request.
 - **Treat scout proposals as untrusted text.** They are titles and links

@@ -1,19 +1,21 @@
 """vendors.py — one interface, every AI vendor.
 
 The team's roles are routed to vendors in team.yaml. A vendor is anything
-that can take a prompt and return text: a local CLI (`claude`, `codex`,
-`gemini`), any other CLI declared under `vendors:` in team.yaml (a hosted API
+that can take a prompt and return text: a local CLI (`CLI_VENDORS` below: Claude,
+Codex, Gemini, Antigravity, Copilot, Cursor, Grok, Qwen, Kimi, Mistral Vibe,
+Muse Code, OpenCode), any other CLI declared under `vendors:` in team.yaml (a hosted API
 can be reached through one), or the built-in deterministic MockVendor used by
 the demo and the tests. There are no built-in hosted-API vendors.
 
-Contract (docs/SPEC.md §5):
+Contract (docs/SPEC.md §6):
 - `available()` says whether the vendor can be called at all.
 - `complete()` returns a VendorResult for task-level outcomes — including
   bad ones. It raises VendorUnavailable only when the vendor cannot be
   called, which the loop records as a crash, not a silent skip.
 - The engineer edits files in `cwd` (the workspace); every other role only
   reads. CLI adapters use argument lists, never shell=True, always with a
-  timeout, and send the prompt on stdin (no argv length or quoting limits).
+  timeout, and send the prompt on stdin (no argv length or quoting limits). Three
+  CLIs read no stdin: their argv holds `{prompt}`, replaced by the prompt.
 """
 
 import json
@@ -22,6 +24,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,6 +62,7 @@ class VendorResult:
     tokens_out: int
     model: str
     latency_s: float
+    stderr: str = ""  # the CLI's last words, shown when an Engineer changed nothing
 
     @property
     def tokens(self) -> int:
@@ -244,8 +248,11 @@ class CliVendor(Vendor):
 
     def __init__(self, name: str, argv: list[str], edit_args: list[str],
                  timeout_s: int = 240, env_keep: tuple = (), model: str | None = None,
-                 model_flag: str = "--model", env_allow: tuple | None = None):
+                 model_flag: str = "--model", env_allow: tuple | None = None,
+                 read_args: tuple | list = (), env_set: dict | None = None):
         self.name = name
+        self.read_args = list(read_args)  # every role but the engineer: keep it read-only
+        self.env_set = dict(env_set or {})
         self.env_allow = env_allow  # None = preset (prefix keeps everything); tuple = custom
         self.argv = argv
         self.edit_args = edit_args  # only the engineer gets edit rights
@@ -263,26 +270,49 @@ class CliVendor(Vendor):
         binary = shutil.which(self.argv[0])
         if binary is None:
             raise VendorUnavailable(f"CLI binary not found: {self.argv[0]}")
-        argv = [binary, *self.argv[1:], *(self.edit_args if role == "engineer" else ()),
+        argv = [binary, *self.argv[1:],
+                *(self.edit_args if role == "engineer" else self.read_args),
                 *([self.model_flag, self.model] if self.model else [])]
+        stdin = prompt
+        if any(PROMPT_ARG in a for a in argv[1:]):
+            self._check_argv_prompt(binary, prompt)
+            safe = "\n" + prompt if prompt.startswith("-") else prompt  # never read as a flag
+            argv = [binary, *(a.replace(PROMPT_ARG, safe) for a in argv[1:])]
+            stdin = ""
         start = time.time()
         try:
-            proc = subprocess.run(argv, input=prompt, capture_output=True,
+            proc = subprocess.run(argv, input=stdin, capture_output=True,
                                   text=True, encoding="utf-8", errors="replace",
                                   cwd=cwd, timeout=self.timeout_s,
-                                  env=safe_env(self.env_keep, self.env_allow))
+                                  env={**safe_env(self.env_keep, self.env_allow), **self.env_set,
+                                       # Some CLIs (OpenCode) work in $PWD, not in the real cwd: an
+                                       # inherited PWD would send their edits outside the sandbox.
+                                       **({"PWD": str(cwd)} if cwd else {})})
         except subprocess.TimeoutExpired as exc:
             raise VendorUnavailable(f"{self.name} timed out") from exc
         except OSError as exc:
             raise VendorUnavailable(f"{self.name} could not run: {exc}") from exc
         if proc.returncode != 0:
             raise VendorUnavailable(
-                f"{self.name} exited {proc.returncode}: {proc.stderr[:200]}")
+                f"{self.name} exited {proc.returncode}: {_last_words(proc.stderr) or proc.stdout[-200:]}")
         return VendorResult(text=proc.stdout.strip(),
                             tokens_in=_estimate_tokens(prompt),
                             tokens_out=_estimate_tokens(proc.stdout),
                             model=self.name,
-                            latency_s=time.time() - start)
+                            latency_s=time.time() - start,
+                            stderr=_last_words(proc.stderr))
+
+    def _check_argv_prompt(self, binary: str, prompt: str) -> None:
+        """A prompt in argv has a length limit, and a Windows .cmd shim re-parses it as
+        shell text (quotes and & in a prompt would run): refuse both, never truncate."""
+        if binary.lower().endswith((".cmd", ".bat")):
+            raise VendorUnavailable(f"{self.name}: this CLI takes its prompt as an argument, which is "
+                                    "not safe through a Windows .cmd launcher; run keeploop in WSL "
+                                    "or give this role another vendor")
+        limit = 30_000 if os.name == "nt" else 120_000
+        if len(prompt.encode("utf-8")) > limit:
+            raise VendorUnavailable(f"{self.name}: this CLI takes its prompt as an argument and the "
+                                    f"prompt is over {limit} bytes; give this role another vendor")
 
 
 class FallbackVendor(Vendor):
@@ -314,29 +344,91 @@ class FallbackVendor(Vendor):
         raise VendorUnavailable("; ".join(errors))
 
 
-# CLI flags drift between versions: check `<cli> --help` if a vendor fails.
-CLI_VENDORS = {
+# --- presets -----------------------------------------------------------------
+# Flags drift between versions, and a CLI that lost a flag may still exit 0 with the
+# edit quietly refused. `kl doctor --ai` makes one real call per configured vendor and
+# says which ones answer and which can edit; run it after a CLI update. Every row
+# except the two marked (*) was run end to end on 2026-12-23 against a local stand-in
+# model (docs/SPEC.md §6 lists the versions): prompt received, file edited as
+# Engineer, not edited otherwise.
+PROMPT_ARG = "{prompt}"  # in argv: replaced by the prompt, for a CLI that reads no stdin
+CLI_VENDORS = {  # name: (argv, flags that let the Engineer edit files)
     "claude-cli": (["claude", "-p"], ["--permission-mode", "acceptEdits"]),
-    "codex-cli": (["codex", "exec"], ["--full-auto"]),
+    "codex-cli": (["codex", "exec"], ["--sandbox", "workspace-write"]),
     "gemini-cli": (["gemini"], ["--approval-mode", "auto_edit"]),
+    "antigravity-cli": (["agy", "-p=" + PROMPT_ARG], ["--mode", "accept-edits"]),  # (*) needs a login
+    "copilot-cli": (["copilot", "--silent", "--no-ask-user"], ["--allow-tool=write"]),
+    "cursor-cli": (["cursor-agent", "-p", "--trust"], ["--force"]),  # (*) needs a login
+    "grok-cli": (["grok", "-p"], ["--permission-mode", "acceptEdits", "--allow", "Write", "--allow", "Edit"]),
+    "kimi-cli": (["kimi", "-p", PROMPT_ARG], []),
+    "muse-cli": (["muse", "exec", PROMPT_ARG], []),
+    "opencode-cli": (["opencode", "run"], []),
+    "qwen-cli": (["qwen"], ["--approval-mode", "auto-edit"]),
+    "vibe-cli": (["vibe", "-p"], ["--approval-policy", "accept-edits"]),
 }
+# Flags for every other role, for the CLIs that edit unless told not to. Kimi has no such
+# flag; the loop itself throws away the verdict of an auditor that touched a file.
+READ_ARGS = {
+    "codex-cli": ["--sandbox", "read-only"],
+    "cursor-cli": ["--mode", "ask"],
+    "muse-cli": ["--disable-write", "--disable-shell"],
+    "opencode-cli": ["--agent", "plan"],
+    "qwen-cli": ["--approval-mode", "plan"],
+    "vibe-cli": ["--approval-policy", "ask"],
+}
+# Gemini CLI exits 55 in a folder it was never told to trust, and a loop's worktree is always
+# new. The variable (not --skip-trust) because an older Gemini CLI ignores it.
+ENV_SET = {"gemini-cli": {"GEMINI_CLI_TRUST_WORKSPACE": "true"}}
 ENV_KEEP = {  # each CLI keeps only its own vendor's variables
     "claude-cli": ("ANTHROPIC_", "CLAUDE_"),
     "codex-cli": ("OPENAI_", "CODEX_"),
     "gemini-cli": ("GEMINI_", "GOOGLE_", "GOOGLE_GENAI_"),
+    "antigravity-cli": ("ANTIGRAVITY_", "GEMINI_"),
+    "copilot-cli": ("COPILOT_",),
+    "cursor-cli": ("CURSOR_",),
+    "grok-cli": ("GROK_", "XAI_"),
+    "kimi-cli": ("KIMI_", "MOONSHOT_"),
+    "muse-cli": ("META_", "MUSE_"),
+    "opencode-cli": ("OPENCODE_",),
+    "qwen-cli": ("QWEN_", "DASHSCOPE_"),
+    "vibe-cli": ("MISTRAL_", "VIBE_"),
 }
+
+
+def _last_words(text: str, limit: int = 300) -> str:
+    """The end of a CLI's stderr on one line, without colour codes: the reason is there."""
+    text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text or "")
+    return " ".join(text.split())[-limit:]
 
 
 # Model family of each built-in vendor. A custom CLI (`vendors:` in team.yaml) states its
 # own with `family: <name>`. loop.cross_vendor_audit uses it: the Auditor must come from
 # another family than the Engineer, since a model grading its own family's work is lenient.
-FAMILY = {"mock": "mock", "claude-cli": "anthropic", "codex-cli": "openai", "gemini-cli": "google"}
+FAMILY = {"mock": "mock", "claude-cli": "anthropic", "codex-cli": "openai", "gemini-cli": "google",
+          "antigravity-cli": "google", "grok-cli": "xai", "kimi-cli": "moonshot", "muse-cli": "meta",
+          "qwen-cli": "alibaba", "vibe-cli": "mistral"}
+# These run any company's model, so the family is the model's (`model:` of the role).
+MULTI_MODEL = ("antigravity-cli", "copilot-cli", "cursor-cli", "opencode-cli")
+MODEL_FAMILY = (("claude", "anthropic"), ("sonnet", "anthropic"), ("opus", "anthropic"),
+                ("haiku", "anthropic"), ("gpt", "openai"), ("codex", "openai"),
+                ("gemini", "google"), ("grok", "xai"), ("kimi", "moonshot"), ("qwen", "alibaba"),
+                ("stral", "mistral"), ("deepseek", "deepseek"), ("llama", "meta"), ("muse", "meta"))
 
 
-def family(name: str, custom: dict | None = None) -> str | None:
+def family(name: str, custom: dict | None = None, model: str | None = None) -> str | None:
     if custom and isinstance(custom.get(name), dict):
         return str(custom[name].get("family") or "").strip().lower() or None
+    if name in MULTI_MODEL:
+        return next((f for word, f in MODEL_FAMILY if word in str(model or "").lower()), None)
     return FAMILY.get(name)
+
+
+def role_family(roles: dict, role: str, name: str, custom: dict | None = None) -> str | None:
+    """family() of `name` in this role; None when unknown, or when model and heavy_model
+    come from two families."""
+    spec = roles.get(role) if isinstance(roles.get(role), dict) else {}
+    found = {family(name, custom, m) for m in {spec.get("model"), spec.get("heavy_model") or spec.get("model")}}
+    return found.pop() if len(found) == 1 else None
 
 
 def role_names(roles: dict, role: str) -> list[str]:
@@ -350,12 +442,15 @@ def audit_route_problems(roles: dict, custom: dict | None, available) -> list[st
     auditor lists must be installed and of another family than every engineer vendor:
     the audit never falls back to a vendor that was not asked for."""
     aud, eng = role_names(roles, "auditor"), role_names(roles, "engineer")
-    eng_fam = {family(n, custom) for n in eng}
-    out = []
+    eng_fam = {role_family(roles, "engineer", n, custom) for n in eng}
+    how = lambda n, role: (f"it runs any company's model, so set roles.{role}.model"  # noqa: E731
+                           if n in MULTI_MODEL else "give it `family: <name>` under vendors:")
+    out = [f"engineer vendor {n}: unknown model family; {how(n, 'engineer')}" for n in eng
+           if n in MULTI_MODEL and role_family(roles, "engineer", n, custom) is None]
     for n in aud:
-        f = family(n, custom)
+        f = role_family(roles, "auditor", n, custom)
         if f is None:
-            out.append(f"auditor vendor {n}: unknown model family; give it `family: <name>` under vendors:")
+            out.append(f"auditor vendor {n}: unknown model family; {how(n, 'auditor')}")
         elif f in eng_fam:
             out.append(f"auditor vendor {n} is the same model family ({f}) as the engineer "
                        f"({', '.join(eng)}): name an auditor from another family")
@@ -380,7 +475,7 @@ GENERIC_PREFIXES = ("AWS_", "AZURE_", "GITHUB_", "GH_", "GITLAB_", "NPM_", "PYPI
 
 def custom_vendor(name: str, spec: dict, timeout_s: int, model: str | None) -> CliVendor:
     """A CLI vendor declared in team.yaml (`vendors:` block): cmd, edit_args,
-    model_flag, env_keep. Plain strings, split like argv (no shell). env_keep
+    read_args, model_flag, env_keep. Plain strings, split like argv (no shell). env_keep
     holds env PREFIXES the CLI may see (its own API key); a prefix that is short,
     secret-looking or a generic cloud/forge one is refused. A kept variable whose
     name looks secret (TOKEN, API_KEY, ...) is dropped unless its exact name is in
@@ -402,23 +497,56 @@ def custom_vendor(name: str, spec: dict, timeout_s: int, model: str | None) -> C
             raise VendorUnavailable(f"vendors.{name}: env_allow {k!r} must be an exact "
                                     f"UPPER_CASE name starting with one of env_keep")
     return CliVendor(name, cmd, shlex.split(str(spec.get("edit_args") or "")), timeout_s,
-                     tuple(keep), model, str(spec.get("model_flag") or "--model"), tuple(allow))
+                     tuple(keep), model, str(spec.get("model_flag") or "--model"), tuple(allow),
+                     shlex.split(str(spec.get("read_args") or "")))
 
 
 def get_vendor(name: str, *, timeout_s: int = 240, model: str | None = None,
                custom: dict | None = None) -> Vendor:
     """Resolve a team.yaml vendor name to an adapter. `model` is passed to a CLI
-    as `--model <name>` (all three accept it today; flags drift between versions,
-    so check `<cli> --help`); the mock ignores it."""
+    as `--model <name>` (every preset accepts it today; flags drift between versions,
+    so `kl doctor --ai` checks); the mock ignores it."""
     model = check_model(model)
     if name == "mock":
         return MockVendor()
     if custom and name in custom:
         return custom_vendor(name, custom[name], timeout_s, model)
     if name in CLI_VENDORS:
-        return CliVendor(name, *CLI_VENDORS[name], timeout_s, ENV_KEEP.get(name, ()), model)
+        return CliVendor(name, *CLI_VENDORS[name], timeout_s, ENV_KEEP.get(name, ()), model,
+                         read_args=READ_ARGS.get(name, ()), env_set=ENV_SET.get(name))
     if name.startswith("api:"):
         raise VendorUnavailable(
-            f"{name}: keeploop has no built-in API vendors; use claude-cli, codex-cli, gemini-cli, "
+            f"{name}: keeploop has no built-in API vendors; use {', '.join(sorted(CLI_VENDORS))}, "
             "a CLI declared under `vendors:` in team.yaml (docs/SPEC.md), or mock")
-    raise VendorUnavailable(f"unknown vendor: {name!r}")
+    raise VendorUnavailable(f"unknown vendor: {name!r} (built in: {', '.join(sorted(CLI_VENDORS))}, mock)")
+
+
+def probe(vendor: Vendor, role: str) -> tuple[bool, str]:
+    """One real, tiny call in a throwaway git repo -> (works, what happened). The Engineer
+    must create a file; every other role must answer and change nothing."""
+    with tempfile.TemporaryDirectory(prefix="kl-ai-", ignore_cleanup_errors=True) as d:
+        ws = Path(d)
+        (ws / "readme.txt").write_text("keeploop test folder\n", encoding="utf-8")
+        for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=kl", "-c", "user.email=kl@localhost",
+                                                    "commit", "-qm", "start"]):
+            subprocess.run(["git", *args], cwd=ws, capture_output=True, check=False)
+        edits = role == "engineer"
+        ask = ("Create a file named hello.txt in the current directory. Its only content is the word: hello"
+               if edits else "Reply with exactly one word and nothing else: APPROVED")
+        try:
+            res = vendor.complete(ask, role=role, max_tokens=1000, cwd=ws)
+        except VendorUnavailable as exc:
+            return False, str(exc)
+        changed = subprocess.run(["git", "status", "--porcelain"], cwd=ws, capture_output=True,
+                                 text=True, check=False).stdout.strip()
+        took = f"{res.latency_s:.0f}s"
+        if edits:
+            if (ws / "hello.txt").exists():
+                return True, f"answers and can edit files ({took})"
+            return False, ("answers, but its edit did not happen: this CLI version may need another "
+                           f"flag or a login. Its last words: {res.stderr or res.text[-200:] or '(nothing)'}")
+        if changed:
+            return False, "answers, but it changed a file in a read-only role"
+        if not res.text.strip():
+            return False, f"ran, but printed nothing. Its last words: {res.stderr or '(nothing)'}"
+        return True, f"answers, changes nothing ({took})"

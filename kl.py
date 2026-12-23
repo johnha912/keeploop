@@ -506,8 +506,8 @@ def cmd_audit(c, a) -> int:
     extra = {"custom": c.team["vendors"]} if isinstance(c.team.get("vendors"), dict) else {}
     if c.loop_cfg["cross_vendor_audit"]:
         eng = vendors.role_names(c.roles, "engineer")
-        mine = vendors.family(a.vendor, _custom(c))
-        if mine is None or mine in {vendors.family(n, _custom(c)) for n in eng}:
+        mine = vendors.family(a.vendor, _custom(c), a.model or (c.roles.get("auditor") or {}).get("model"))
+        if mine is None or mine in {vendors.role_family(c.roles, "engineer", n, _custom(c)) for n in eng}:
             raise Refuse(f"loop.cross_vendor_audit: {a.vendor} ({mine or 'unknown family'}) is not "
                          f"another model family than the engineer ({', '.join(eng)})")
     try:
@@ -1526,6 +1526,8 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("doctor", help="init-time: run evaluate.py N times, report sigma and what it means")
     s.add_argument("--runs", type=int, default=5)
     s.add_argument("--want", type=float, metavar="GAIN", help="the smallest real gain you care about")
+    s.add_argument("--ai", nargs="?", const="", metavar="NAMES", help="test the AI CLIs instead (one tiny "
+                   "real call each): those in team.yaml, or NAMES such as codex-cli,gemini-cli")
     sub.add_parser("quickstart", help="tests | command | prompt | buildtime: a control folder "
                    "with that evaluate.py for your repo")
     sub.add_parser("import-lite", help="continue a keeploop-lite session: LEDGER.md [DIR]")
@@ -1699,7 +1701,37 @@ def cmd_level(c, a) -> int:
     return 0
 
 
+def ai_doctor(c, names: str) -> int:
+    """kl doctor --ai: does each AI CLI answer, and can the Engineer's really edit? A CLI
+    that renamed a flag, or was never logged in, is found here and not mid-loop."""
+    found = [n for n in vendors.CLI_VENDORS if _vendor_answers(c, n)]
+    print("AI CLIs found on this computer: " + (", ".join(found) or "none"))
+    if names:
+        jobs = [(n.strip(), r, None) for n in names.split(",") if n.strip() for r in ("engineer", "auditor")]
+    else:
+        jobs = [(n, r, (c.roles.get(r) or {}).get("model")) for r in ("analyst", "engineer", "auditor")
+                for n in vendors.role_names(c.roles, r)]
+    jobs = [j for j in dict.fromkeys(jobs) if j[0] != "mock"]
+    if not jobs:
+        print("team.yaml names no AI CLI, and none is needed: the AI you are chatting with does the\n"
+              "work. To test one anyway: " + kl() + " doctor --ai " + (found[0] if found else "codex-cli"))
+        return 0
+    bad = 0
+    for name, role, model in jobs:
+        try:
+            v = vendors.get_vendor(name, timeout_s=c.loop_cfg["vendor_timeout_s"], model=model,
+                                   custom=_custom(c))
+            ok, text = vendors.probe(v, role)
+        except vendors.VendorUnavailable as exc:
+            ok, text = False, str(exc)
+        bad += not ok
+        print(f"{'OK  ' if ok else 'FAIL'} {name} as {role}: {text}")
+    return 1 if bad else 0
+
+
 def cmd_doctor(c, a) -> int:
+    if a.ai is not None:
+        return ai_doctor(c, a.ai)
     if problem := R.workspace_error(c.root, c.workspace):
         raise Refuse(problem)
     runs, guards, start = [], [], time.monotonic()
@@ -1741,7 +1773,7 @@ def audit_doctor(c) -> tuple[list[str], list[str]]:
     roles, custom = c.roles, _custom(c)
     if problems := vendors.audit_route_problems(roles, custom, lambda n: _vendor_answers(c, n)):
         return ["CONFIG ERROR: loop.cross_vendor_audit: " + p for p in problems], []
-    fam = lambda role: ", ".join(f"{n} ({vendors.family(n, custom)})"  # noqa: E731
+    fam = lambda role: ", ".join(f"{n} ({vendors.role_family(roles, role, n, custom)})"  # noqa: E731
                                  for n in vendors.role_names(roles, role))
     return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: "
                 "another model family reads every diff"]

@@ -29,7 +29,7 @@ files you edit are copied into your folder, never read from the install):
 ```bash
 pip install .                 # from a clone; pipx works the same way
 mkdir my-loop && cd my-loop
-kl init                       # AGENTS.md, program.md, team.yaml, demo evaluate.py, packs/, .claude/
+kl init                       # AGENTS.md, program.md, team.yaml, demo evaluate.py, packs/, .claude/, .agents/
 kl begin                      # the demo baseline
 ```
 
@@ -45,12 +45,16 @@ and there are no flags to learn. Your AI reads the org chart, runs the
 team, and asks you in plain words when it needs something, such as what
 "better" means the first time.
 
-| Your AI | What it reads | Shortcut (optional) |
-|---|---|---|
-| Claude Code | `CLAUDE.md` → `AGENTS.md`, plus subagents in `.claude/agents` | `/keeploop 3` |
-| Codex, Cursor, Copilot, Jules, Aider, Zed, Amp… | `AGENTS.md` | — |
-| Gemini CLI | `GEMINI.md` → `AGENTS.md` | — |
-| Anything else | `AGENTS.md` (self-contained) | roles run as fresh sessions if your tool has no subagents |
+| Your AI | What it reads by itself |
+|---|---|
+| Claude Code | `CLAUDE.md` → `AGENTS.md`, the `keeploop` skill (`/keeploop 3`) and subagents in `.claude/` |
+| Codex, Cursor, Antigravity, Kimi Code, Muse Code, Qwen Code, Mistral Vibe | `AGENTS.md` and the `keeploop` skill in `.agents/skills` |
+| Grok, OpenCode, Copilot, and other tools that read `AGENTS.md` | `AGENTS.md` |
+| Gemini CLI | `GEMINI.md` → `AGENTS.md`, and the skill in `.agents/skills` |
+| Anything else that can edit files and run commands | say: "read AGENTS.md and follow it" |
+
+You need nothing from this table: "make the tests faster" works in all of them. If
+your tool has no subagents, it runs each role as a fresh session or a separate step.
 
 In Claude Code, `.claude/settings.json` pre-approves the read-and-measure
 `kl` commands so you are not asked a dozen times per cycle (the trend
@@ -218,13 +222,16 @@ roles:
   engineer:
     vendor: claude-cli
   auditor:
-    vendor: codex-cli       # or gemini-cli, or your own CLI with `family:` under vendors:
+    vendor: codex-cli       # or grok-cli, qwen-cli, vibe-cli… or your own CLI with `family:`
 loop:
   cross_vendor_audit: true
 ```
 
 With it on, keeploop refuses to start rather than quietly falling back to another
-auditor when the one you named is not installed, and `kl doctor` says so. It costs
+auditor when the one you named is not installed, and `kl doctor` says so. Cursor,
+Copilot, OpenCode and Antigravity run any company's model, so also set `model:` for
+that role. `python kl.py doctor --ai` then makes one small real call per role and says
+whether each AI answers and whether the Engineer's can edit. It costs
 no extra call: the Auditor still runs only on changes that beat the keep bar.
 
 ### A second number that must not get worse: the guard
@@ -283,7 +290,7 @@ is on disk (the best version, the keep bar, the ledger, the lessons), and in
 the new session `kl next` picks the run up exactly where it stopped.
 
 Rule of thumb: a fresh session about every 5 cycles. Your AI is told to stop
-and ask you at that point; in Claude Code that is `/clear`, then `/keeploop`.
+and ask you at that point; that is `/clear` or `/new` in most tools, or a new chat.
 In a chat app with `kl handoff`, open a new chat, paste BOOTSTRAP.md and a
 new packet.
 
@@ -418,8 +425,9 @@ hash check on delivery became the fence.
 4. Write your mission in `program.md`. The scout reads it too.
 5. Optional: write `holdout.py` (same contract as `evaluate.py`, scored on
    data the evaluation does not use).
-6. Open the folder in your AI and run `/keeploop 3` (or "follow AGENTS.md
-   and run 3 cycles"), or run headless with `python run.py --iterations 3`.
+6. Open the folder in your AI and say "run 3 keeploop cycles", or run
+   headless with `python run.py --iterations 3` (first `python kl.py doctor --ai`:
+   does each AI you named answer, and can it edit?).
    Then read `python kl.py report`, `.keeploop/questions.md` and the git
    log.
 
@@ -648,14 +656,15 @@ AGENTS.md     the org chart your AI reads: roles, the cycle, hard rules
 CLAUDE.md     pointers to AGENTS.md for tools with their own file name
 GEMINI.md
 .github/copilot-instructions.md
-.claude/      optional Claude Code subagents and the /keeploop skill
+.claude/      optional Claude Code subagents and the keeploop skill
+.agents/      the same skill, where Codex, Cursor, Gemini CLI and others look
 kl.py         the toolbox: begin, card, debate, check, eval, keep, discard,
               report, slow, recall, map, staff, pack, cite, lesson, scout
 run.py        the headless loop and its QC gates
 prepare.py    setup, every global constant, the version
 program.md    the charter every agent reads (you edit it)
 team.yaml     workspace, protected paths, roles → vendors, budgets, staffing
-vendors.py    mock, claude/codex/gemini presets, any CLI from team.yaml
+vendors.py    mock, presets for 12 AI CLIs, any CLI from team.yaml
 lessons.py    lessons, guardrails, replay checks, recall
 codemap.py    cached code index for kl map
 bm25.py       the one ranker behind recall and the ui-design search

@@ -139,7 +139,7 @@ def _write_json(path: Path, data: dict) -> None:
 
 
 CARD_LABEL = re.compile(
-    r"^[ \t>*#-]*(HYPOTHESIS|ALTERNATIVES|CHANGE|EXPECT|REJECT IF|MISSING|DIFFERENT|TIER|MEASUREMENT)"
+    r"^[ \t>*#•-]*(HYPOTHESIS|ALTERNATIVES|CHANGE|EXPECT|REJECT IF|MISSING|DIFFERENT|TIER|MEASUREMENT)"
     r"[ \t]*\**[ \t]*:[ \t]*\**", re.I | re.M)
 NO_QUESTION = ("", "none", "n/a", "-")
 # Manifests, lockfiles, CI and migrations: a change here is heavy whatever its size.
@@ -328,7 +328,7 @@ def ask_human(state: Path, cycle: int, missing: str) -> None:
 
 def approved(text: str) -> bool:
     """True only if the verdict STARTS with APPROVED ("NOT APPROVED" is a no)."""
-    return text.strip().lstrip("*#> \t").upper().startswith("APPROVED")
+    return text.strip().lstrip("*#> \t\u2022-").upper().startswith("APPROVED")
 
 
 def _sha(p: Path) -> str:
@@ -1282,12 +1282,12 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             "Implement exactly the card by editing files in the current "
             "directory, nothing else. Run the project's own tests/eval yourself "
             "if you can before finishing.")
-        first, problem, lesson, heavy = None, "", L_NO_CHANGE, False
+        first, problem, lesson, heavy, said = None, "", L_NO_CHANGE, False, ""
         for attempt in range(loop_cfg["engineer_repairs"] + 1):
             if attempt or not built:  # a fused call already made the first attempt
-                call("engineer", eng_prompt if not attempt else (
+                said = call("engineer", eng_prompt if not attempt else (
                     f"{eng_prompt}\n\nYour last attempt failed: {problem}. The "
-                    "workspace still holds your change; fix it."))
+                    "workspace still holds your change; fix it.")).stderr
             changed, diff, heavy, fail = qc_gates(workspace, base, protect, heavy_globs,
                                                   loop_cfg, slop)
             if fail:
@@ -1295,6 +1295,9 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
                 return fail[0], None, learn(*fail[2])
             if not changed:
                 problem, lesson = "no files were changed", L_NO_CHANGE
+                if said:  # a CLI that refuses edits still exits 0: its reason is on stderr
+                    print(f"run: the engineer's CLI changed nothing. Its last words: {said}\n"
+                          "run: `python kl.py doctor --ai` tests whether it can edit files")
             else:
                 metric, error = evaluate()  # 3. EVALUATE
                 if metric is not None:

@@ -38,7 +38,7 @@ REPO_URL = "https://github.com/johnha912/keeploop"
 # What `kl init` writes, relative to the source; globs allowed.
 FRAMEWORK = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "BOOTSTRAP.md", "program.md",
              "team.yaml", "evaluate.py", ".claude/settings.json", ".claude/agents/*.md",
-             ".claude/skills/*/SKILL.md", "packs/**/*"]
+             ".claude/skills/*/SKILL.md", ".agents/skills/*/SKILL.md", "packs/**/*"]
 # The ones a project cannot run without (kl init refuses a source that lacks one).
 REQUIRED = ["AGENTS.md", "program.md", "team.yaml", "evaluate.py", "packs/software/pack.yaml"]
 GITIGNORE = ".keeploop/\n__pycache__/\n"
