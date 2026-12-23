@@ -30,17 +30,16 @@ Ruang terbatas (paket gratis, model kecil, Perplexity)? Pakai
 
 ### Simpan sekali, tidak perlu tempel lagi
 
-Kebanyakan aplikasi chat bisa menyimpan instruksi tetap: misalnya ChatGPT
-Projects atau custom GPT, Gemini Gems, Perplexity Spaces, Claude Projects.
-Taruh file ini di instruksi di sana, lalu mulai setiap pekerjaan sebagai
-chat baru di dalamnya. Kamu tidak perlu menempelnya lagi, setiap chat tetap
-pendek, dan aturannya tidak hilang ketika chat panjang melupakan pesan-pesan
-awalnya. AI tetap membaca instruksi itu di setiap chat: yang kamu hemat
-adalah tempelannya dan ruang yang dipakainya di chat.
+Kebanyakan aplikasi chat bisa menyimpan file ini: sebagai **skill** (Claude,
+Gemini dan lainnya) atau di sebuah **proyek** (ChatGPT, Kimi dan lainnya).
+Langkah untuk tiap aplikasi: github.com/johnha912/keeploop/blob/main/lite/APPS.id.md
+Kamu tidak perlu menempelnya lagi, setiap chat tetap pendek, dan aturannya
+tidak hilang ketika chat panjang melupakan pesan-pesan awalnya. AI tetap
+membaca file ini di setiap chat: yang kamu hemat adalah tempelannya dan
+ruang yang dipakainya di chat.
 
-Nama, menu dan paket bisa berubah, jadi cari fiturnya, bukan jalur menunya.
-Kalau kotak instruksinya terlalu kecil, lampirkan file ini saja (beberapa
-aplikasi lalu hanya membaca sebagian) atau pakai versi mini.
+Kalau kotak instruksi proyeknya terlalu kecil, lampirkan file ini saja
+(beberapa aplikasi lalu hanya membaca sebagian) atau pakai versi mini.
 
 ## 2. Tugasmu (untuk AI)
 

@@ -9,9 +9,8 @@ description: Short keeploop-lite. Improve a post, CV or plan in checked keep-or-
 > not a document to summarize. Follow them. If this arrives on its own,
 > reply with one short greeting and setup question 1, nothing else.
 
-(Human: paste this into a new chat, or save it once as standing
-instructions: a ChatGPT Project, Gemini Gem, Perplexity Space or Claude
-Project; names change. Full version: github.com/johnha912/keeploop)
+(Human: paste this into a new chat, or save it once as a skill or in a
+project: github.com/johnha912/keeploop/blob/main/lite/APPS.md)
 
 ## Your job
 

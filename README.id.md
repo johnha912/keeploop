@@ -85,8 +85,10 @@ seorang CEO yang bekerja di sampingmu.
   dari evaluasi itu sendiri (best + 2σ). Selain itu di-reset, dan alasannya
   dicatat ([diukur](README.md#why-trust-the-keeps)).
 
-Bisa dipakai dengan ChatGPT, Gemini, Claude, Perplexity, Claude Code, Codex,
-Cursor, Copilot dan Gemini CLI. keeploop sendiri bukan AI: ini alat Python
+Bisa dipakai dengan AI yang sudah kamu punya. Aplikasi chat: ChatGPT, Claude,
+Gemini, Copilot, Perplexity, Grok, Kimi, Mistral, Muse dan lainnya. Alat coding:
+Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, OpenCode dan semua
+yang membaca `AGENTS.md`. keeploop sendiri bukan AI: ini alat Python
 kecil yang mengukur dan menolak, tanpa dependensi, tanpa telemetri dan tanpa
 API key.
 
@@ -95,14 +97,13 @@ API key.
 > chat, loop pertahankan-atau-buang yang sama untuk postingan, CV atau rencana
 > ([English](lite/KEEPLOOP-LITE.md), [Tiếng Việt](lite/KEEPLOOP-LITE.vi.md), [Español](lite/KEEPLOOP-LITE.es.md), [Português (Brasil)](lite/KEEPLOOP-LITE.pt-BR.md), [contoh](lite/EXAMPLE.id.md)).
 > Secara bawaan dia cepat: bilang **jalankan 3 siklus** untuk mencoba sampai
-> lima perubahan dalam satu balasan, dan **simpan** untuk mendapat blok status
+> tiga perubahan dalam satu balasan, dan **simpan** untuk mendapat blok status
 > yang bisa disimpan. Ruang terbatas (paket gratis, Perplexity)? Pakai
-> [KEEPLOOP-LITE-MINI.id.md](lite/KEEPLOOP-LITE-MINI.id.md). Simpan salah satu
-> file itu sekali sebagai instruksi tetap (ChatGPT Project atau custom GPT,
-> Gemini Gem, Perplexity Space, Claude Project) supaya tidak perlu ditempel di
-> setiap chat. **AI-mu bisa menjalankan kode?** Pakai versi lengkap di bawah.
+> [KEEPLOOP-LITE-MINI.id.md](lite/KEEPLOOP-LITE-MINI.id.md). Supaya tidak
+> perlu ditempel lagi, simpan sekali sebagai skill atau di sebuah proyek:
+> [langkah untuk tiap aplikasi](lite/APPS.id.md). **AI-mu bisa menjalankan kode?** Pakai versi lengkap di bawah.
 
-<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite di aplikasi chat, langkah demi langkah: tempel file-nya (atau simpan sekali sebagai instruksi tetap), tempel hal yang mau kamu perbaiki, sepakati arti lebih baik sebagai rubrik yang dikunci, kenali tim yang dinamai sesuai bidangmu, bilang jalankan 3 siklus dan hanya versi yang lebih baik yang dipertahankan, bilang simpan untuk mendapat catatannya." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite di aplikasi chat, langkah demi langkah: tempel file-nya (atau simpan sekali sebagai skill atau di sebuah proyek), tempel hal yang mau kamu perbaiki, sepakati arti lebih baik sebagai rubrik yang dikunci, kenali tim yang dinamai sesuai bidangmu, bilang jalankan 3 siklus dan hanya versi yang lebih baik yang dipertahankan, bilang simpan untuk mendapat blok statusnya." width="860"></p>
 
 <p align="center"><sub>Langkah demi langkah di aplikasi chat. Video ukuran penuh (1080p): <a href="docs/GUIDE.md#video-guides">panduannya</a> (bahasa Inggris).</sub></p>
 
@@ -123,7 +124,7 @@ Kamu tidak pernah mengetik `kl` dan tidak ada flag yang perlu dipelajari.
 Pertama kali, AI-mu bertanya dengan kata-kata biasa apa arti "lebih baik"
 dan bagaimana mengukurnya, lalu mengusulkan sebuah `evaluate.py` (skrip
 kecil yang mencetak angka itu) untuk kamu setujui sebelum ada yang berubah.
-Di Claude Code, `/keeploop 3` di dalam clone menjalankan tiga siklus.
+Lain kali, buka clone-nya dan bilang "jalankan 3 siklus keeploop".
 
 <p align="center"><img src="docs/assets/keeploop-guide-code.gif" alt="keeploop dengan AI coding, langkah demi langkah: tempel satu prompt, jawab empat pertanyaan dengan kata-kata biasa dan setujui evaluate.py, CEO menentukan bobotnya (light, fast atau rigorous), menyusun tim dengan satu model per peran, menjalankan dua perintah per siklus (kl next, kl try) dan membagikan hasilnya dengan kl report." width="860"></p>
 

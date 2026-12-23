@@ -33,18 +33,15 @@ mensaje corto.
 
 ### Guárdalo una vez y deja de pegarlo
 
-Casi todas las apps de chat pueden guardar instrucciones fijas: por
-ejemplo los Proyectos o un GPT personalizado de ChatGPT, los Gems de
-Gemini, los Spaces de Perplexity, los Proyectos de Claude. Pon este
-archivo en esas instrucciones y empieza cada trabajo como un chat nuevo
-ahí dentro. Ya no tienes que pegarlo, cada chat queda corto, y las reglas
-no se pierden cuando un chat largo olvida sus primeros mensajes. La IA
-sigue leyendo las instrucciones en cada chat: lo que te ahorras es pegarlo
-y el espacio que ocupaba en el chat.
+Casi todas las apps de chat pueden guardar este archivo: como **skill**
+(Claude, Gemini y otras) o en un **proyecto** (ChatGPT, Kimi y otras). Los
+pasos para cada app: github.com/johnha912/keeploop/blob/main/lite/APPS.es.md
+Ya no tienes que pegarlo, cada chat queda corto, y las reglas no se pierden
+cuando un chat largo olvida sus primeros mensajes. La IA sigue leyendo el
+archivo en cada chat: lo que te ahorras es pegarlo y el espacio que ocupaba.
 
-Los nombres, los menús y los planes cambian, así que busca la función, no
-una ruta de menú. Si la caja de instrucciones es muy chica, adjunta el
-archivo (algunas apps solo leen partes de él) o usa la versión mini.
+Si la caja de instrucciones del proyecto es muy chica, adjunta el archivo
+(algunas apps solo leen partes de él) o usa la versión mini.
 
 ## 2. Tu trabajo (para la IA)
 

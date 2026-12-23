@@ -29,17 +29,15 @@ description: Cải thiện một sản phẩm công việc hằng ngày (bài đ
 
 ### Lưu một lần, khỏi dán lại
 
-Hầu hết ứng dụng chat đều cho lưu chỉ dẫn cố định: ví dụ Projects hoặc
-một custom GPT của ChatGPT, Gem của Gemini, Space của Perplexity, Project
-của Claude. Đặt file này vào phần chỉ dẫn ở đó, rồi mở mỗi việc cần làm
-thành một cuộc chat mới bên trong. Bạn không phải dán lại, mỗi cuộc chat
-gọn hơn, và quy tắc không bị mất khi một cuộc chat dài bắt đầu quên những
-tin nhắn đầu. AI vẫn đọc phần chỉ dẫn trong mỗi cuộc chat: thứ bạn tiết
-kiệm là công dán và chỗ nó chiếm trong cuộc chat.
+Hầu hết ứng dụng chat đều giữ được file này: dưới dạng **skill** (Claude,
+Gemini...) hoặc trong một **project** (ChatGPT, Kimi...). Các bước cho từng
+ứng dụng: github.com/johnha912/keeploop/blob/main/lite/APPS.vi.md
+Bạn không phải dán lại, mỗi cuộc chat gọn hơn, và quy tắc không bị mất khi
+một cuộc chat dài bắt đầu quên những tin nhắn đầu. AI vẫn đọc file trong mỗi
+cuộc chat: thứ bạn tiết kiệm là công dán và chỗ nó chiếm trong cuộc chat.
 
-Tên gọi, menu và gói dịch vụ hay thay đổi, nên hãy tìm đúng tính năng,
-đừng tìm theo một đường dẫn menu cụ thể. Nếu ô chỉ dẫn quá nhỏ, hãy đính
-kèm file (khi đó một số ứng dụng chỉ đọc từng phần) hoặc dùng bản mini.
+Nếu ô chỉ dẫn của project quá nhỏ, hãy đính kèm file (khi đó một số ứng
+dụng chỉ đọc từng phần) hoặc dùng bản mini.
 
 ## 2. Việc của bạn (dành cho AI)
 

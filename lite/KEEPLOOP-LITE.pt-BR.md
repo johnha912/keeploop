@@ -33,17 +33,15 @@ mensagem curta.
 
 ### Salve uma vez e não cole mais
 
-A maioria dos apps de chat guarda instruções fixas: por exemplo Projetos
-ou um GPT personalizado no ChatGPT, Gems no Gemini, Spaces no Perplexity,
-Projetos no Claude. Coloque este arquivo nas instruções de lá e comece
-cada trabalho como um chat novo dentro dele. Você para de colar, cada chat
-fica curto, e as regras não se perdem quando um chat longo esquece as
-primeiras mensagens. A IA continua lendo as instruções em todo chat: o que
-você economiza é a colagem e o espaço que ela ocupava no chat.
+A maioria dos apps de chat guarda este arquivo: como **skill** (Claude,
+Gemini e outros) ou num **projeto** (ChatGPT, Kimi e outros). Os passos para
+cada app: github.com/johnha912/keeploop/blob/main/lite/APPS.pt-BR.md
+Você para de colar, cada chat fica curto, e as regras não se perdem quando
+um chat longo esquece as primeiras mensagens. A IA continua lendo o arquivo
+em todo chat: o que você economiza é a colagem e o espaço que ela ocupava.
 
-Nomes, menus e planos mudam, então procure o recurso, não um caminho de
-menu. Se a caixa de instruções for pequena demais, anexe o arquivo (alguns
-apps leem só partes dele) ou use a versão mini.
+Se a caixa de instruções do projeto for pequena demais, anexe o arquivo
+(alguns apps leem só partes dele) ou use a versão mini.
 
 ## 2. Seu trabalho (para a IA)
 

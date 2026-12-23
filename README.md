@@ -78,22 +78,22 @@ beside you.
   by more than the evaluation's own measured noise (best + 2σ). Everything else is
   reset, and the reason is written down ([measured](#why-trust-the-keeps)).
 
-Works with ChatGPT, Gemini, Claude, Perplexity, Claude Code, Codex, Cursor, Copilot
-and Gemini CLI. keeploop itself is not an AI: it is a small Python tool that
+Works with the AI you already have. Chat apps: ChatGPT, Claude, Gemini, Copilot,
+Perplexity, Grok, Kimi, Mistral, Muse and others. Coding tools: Claude Code, Codex,
+Cursor, Copilot, Gemini CLI, Antigravity, OpenCode and any that reads `AGENTS.md`. keeploop itself is not an AI: it is a small Python tool that
 measures and refuses, with no dependencies, no telemetry and no API keys.
 
 > **Only have a chat app** (ChatGPT, Claude, Gemini, no code)? Use
 > [**keeploop-lite**](lite/KEEPLOOP-LITE.md): one file you paste into the chat,
 > the same keep-or-discard loop for a post, a CV or a plan
 > ([Tiếng Việt](lite/KEEPLOOP-LITE.vi.md), [Español](lite/KEEPLOOP-LITE.es.md), [Português (Brasil)](lite/KEEPLOOP-LITE.pt-BR.md), [Bahasa Indonesia](lite/KEEPLOOP-LITE.id.md), [example](lite/EXAMPLE.md)).
-> It is fast by default: say **run 3 cycles** to try up to five changes in one
-> reply, and **save** to get the ledger to keep. Short on space (a free plan,
-> Perplexity)? Use [KEEPLOOP-LITE-MINI.md](lite/KEEPLOOP-LITE-MINI.md). Save either file
-> once as standing instructions (a ChatGPT Project or custom GPT, a Gemini Gem, a
-> Perplexity Space, a Claude Project) instead of pasting it into every chat.
+> It is fast by default: say **run 3 cycles** to try up to three changes in one
+> reply, and **save** to get a short block to keep. Short on space (a free plan,
+> Perplexity)? Use [KEEPLOOP-LITE-MINI.md](lite/KEEPLOOP-LITE-MINI.md). To stop
+> pasting it, save it once as a skill or in a project: [steps for each app](lite/APPS.md).
 > **Your AI can run code?** Use the full version below.
 
-<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite in a chat app, step by step: paste the file (or save it once as standing instructions), paste the thing you want better, agree on what better means as a locked scorecard, meet the team named for your field, say run 3 cycles and only a better version is kept, say save to get the ledger." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite in a chat app, step by step: paste the file (or save it once as a skill or in a project), paste the thing you want better, agree on what better means as a locked scorecard, meet the team named for your field, say run 3 cycles and only a better version is kept, say save to get the state block." width="860"></p>
 
 <p align="center"><sub>Step by step in a chat app. Full-size video (1080p): <a href="docs/GUIDE.md#video-guides">the guide</a>.</sub></p>
 
@@ -111,8 +111,8 @@ it describes. What I want better: <for example "make my test suite faster">
 You never type `kl` and there are no flags to learn. The first time, your
 AI asks in plain words what "better" means and how to measure it, then
 proposes an `evaluate.py` (a small script that prints that number) for you
-to approve before anything changes. In Claude Code, `/keeploop 3` inside
-the clone runs three cycles.
+to approve before anything changes. Later, open the clone and say
+"run 3 keeploop cycles".
 
 <p align="center"><img src="docs/assets/keeploop-guide-code.gif" alt="keeploop with a coding AI, step by step: paste one prompt, answer four questions in plain words and approve evaluate.py, the CEO sets the weight (light, fast or rigorous), staffs the team with a model per role, runs two commands a cycle (kl next, kl try) and shares the run with kl report." width="860"></p>
 
@@ -225,13 +225,13 @@ Set up any example as a sandbox with `kl init --example <name> <new short folder
 
 <p align="center"><img src="docs/assets/keeploop-gate.gif" alt="The keep gate, animated: a number line with the best score, a yellow noise band up to the bar at best + 2σ, and three real changes from the noisy-eval run. Cycle 7 scores 0.755 against a best of 0.754, inside the band, and is reset. Cycle 8 scores 0.793 and 0.786 on a re-run, both past the bar of 0.777, and is committed; the best moves to 0.786 and the bar to 0.809. Cycle 14 scores 0.795, more than cycle 8 did, but inside the new band, and is reset." width="760"></p>
 
-keeploop is the first installable tool found in our scan of autoresearch-style
-loops (November 2026) that turns evaluation noise into a commit law: a change is
-kept only if it beats the best score by more than the evaluation's own measured
-noise (best + 2σ), with the falsification rule fixed in advance and a
-fresh-context Auditor reading the real diff. Evaluation noise is not our
-discovery; research has discussed it before. What is new is a tool that turns it
-into the rule that decides every commit.
+In keeploop, evaluation noise is a commit law: a change is kept only if it beats
+the best score by more than the evaluation's own measured noise (best + 2σ). The
+rule that would reject the change is fixed in advance, and an Auditor in a fresh
+context, or from another vendor, reads the real diff. Neither the noise nor the
+rule is our discovery: research has discussed it, and other tools gate on it too.
+What keeploop puts together is that rule enforced by code, an Auditor from another
+AI company, and the same loop for people who only have a chat app.
 
 **What that buys, measured.** We ran a naive keep-if-better loop and keeploop on
 the same 20 proposals and the same noisy evaluation, a random 1,000 of 10,000 dev

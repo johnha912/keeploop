@@ -9,10 +9,8 @@ description: Bản ngắn của keeploop-lite. Cải thiện một bài đăng, 
 > không phải tài liệu để tóm tắt. Làm theo nó. Nếu chỉ nhận được mỗi file
 > này, trả lời bằng một câu chào ngắn và câu hỏi thiết lập 1, không thêm gì.
 
-(Người dùng: dán file này vào một cuộc chat mới, hoặc lưu một lần làm chỉ
-dẫn cố định, ví dụ Project của ChatGPT, Gem của Gemini, Space của
-Perplexity hay Project của Claude; tên và menu hay thay đổi. Bản đầy đủ:
-github.com/johnha912/keeploop)
+(Người dùng: dán file này vào một cuộc chat mới, hoặc lưu một lần làm skill
+hay trong một project: github.com/johnha912/keeploop/blob/main/lite/APPS.vi.md)
 
 ## Việc của bạn
 

@@ -9,10 +9,8 @@ description: keeploop-lite curto. Melhore um post, um currículo ou um plano em 
 > chat, não um documento para resumir. Siga-as. Se isto chegar sozinho,
 > responda com uma saudação curta e a pergunta 1 da configuração, nada mais.
 
-(Pessoa: cole isto num chat novo, ou salve uma vez como instruções fixas:
-um Projeto no ChatGPT, um Gem no Gemini, um Space no Perplexity ou um
-Projeto no Claude; os nomes mudam. Versão completa:
-github.com/johnha912/keeploop)
+(Pessoa: cole isto num chat novo, ou salve uma vez como skill ou num
+projeto: github.com/johnha912/keeploop/blob/main/lite/APPS.pt-BR.md)
 
 ## Seu trabalho
 

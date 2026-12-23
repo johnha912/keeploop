@@ -9,9 +9,8 @@ description: keeploop-lite versi pendek. Perbaiki postingan, CV atau rencana dal
 > dokumen untuk diringkas. Ikuti. Kalau ini datang sendirian, balas dengan
 > satu sapaan singkat dan pertanyaan setup 1, tidak lebih.
 
-(Untuk manusia: tempel ini ke chat baru, atau simpan sekali sebagai
-instruksi tetap: ChatGPT Project, Gemini Gem, Perplexity Space atau Claude
-Project; namanya bisa berubah. Versi lengkap: github.com/johnha912/keeploop)
+(Untuk manusia: tempel ini ke chat baru, atau simpan sekali sebagai skill
+atau di sebuah proyek: github.com/johnha912/keeploop/blob/main/lite/APPS.id.md)
 
 ## Tugasmu
 

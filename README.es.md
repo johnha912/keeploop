@@ -85,8 +85,10 @@ trabaja a tu lado.
   (mejor + 2σ). Todo lo demás se revierte, y la razón queda escrita
   ([medido](README.md#why-trust-the-keeps), en inglés).
 
-Funciona con ChatGPT, Gemini, Claude, Perplexity, Claude Code, Codex,
-Cursor, Copilot y Gemini CLI. keeploop en sí no es una IA: es una pequeña
+Funciona con la IA que ya tienes. Apps de chat: ChatGPT, Claude, Gemini,
+Copilot, Perplexity, Grok, Kimi, Mistral, Muse y otras. Herramientas de
+código: Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity,
+OpenCode y cualquiera que lea `AGENTS.md`. keeploop en sí no es una IA: es una pequeña
 herramienta de Python que mide y rechaza, sin dependencias, sin telemetría
 y sin claves de API.
 
@@ -96,16 +98,15 @@ y sin claves de API.
 > un plan ([English](lite/KEEPLOOP-LITE.md), [Tiếng Việt](lite/KEEPLOOP-LITE.vi.md),
 > [Português (Brasil)](lite/KEEPLOOP-LITE.pt-BR.md),
 > [Bahasa Indonesia](lite/KEEPLOOP-LITE.id.md), [ejemplo](lite/EXAMPLE.es.md)).
-> Es rápido por defecto: di **corre 3 ciclos** para probar hasta cinco
+> Es rápido por defecto: di **corre 3 ciclos** para probar hasta tres
 > cambios en una respuesta, y **guardar** para recibir el bloque de estado
 > que conviene guardar. ¿Poco espacio (un plan gratis, Perplexity)? Usa
-> [KEEPLOOP-LITE-MINI.es.md](lite/KEEPLOOP-LITE-MINI.es.md). Guarda
-> cualquiera de los dos archivos una vez como instrucciones fijas (un
-> Proyecto o un GPT personalizado de ChatGPT, un Gem de Gemini, un Space
-> de Perplexity, un Proyecto de Claude) en vez de pegarlo en cada chat.
+> [KEEPLOOP-LITE-MINI.es.md](lite/KEEPLOOP-LITE-MINI.es.md). Para no
+> pegarlo más, guárdalo una vez como skill o en un proyecto:
+> [los pasos para cada app](lite/APPS.es.md).
 > **¿Tu IA puede correr código?** Usa la versión completa de abajo.
 
-<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite en una app de chat, paso a paso: pega el archivo (o guárdalo una vez como instrucciones fijas), pega lo que quieres mejorar, acuerden qué significa mejor como una rúbrica fija, conoce al equipo nombrado para tu campo, di corre 3 ciclos y solo se conserva una versión mejor, di guardar para recibir el registro." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite en una app de chat, paso a paso: pega el archivo (o guárdalo una vez como skill o en un proyecto), pega lo que quieres mejorar, acuerden qué significa mejor como una rúbrica fija, conoce al equipo nombrado para tu campo, di corre 3 ciclos y solo se conserva una versión mejor, di guardar para recibir el bloque de estado." width="860"></p>
 
 <p align="center"><sub>Paso a paso en una app de chat. Video en tamaño completo (1080p): <a href="docs/GUIDE.md#video-guides">la guía</a> (en inglés).</sub></p>
 
@@ -124,8 +125,8 @@ it describes. What I want better: <for example "make my test suite faster">
 opciones que aprender. La primera vez, tu IA pregunta con palabras
 normales qué significa "mejor" y cómo medirlo, y luego propone un
 `evaluate.py` (un script pequeño que imprime ese número) para que lo
-apruebes antes de que cambie nada. En Claude Code, `/keeploop 3` dentro
-del clon corre tres ciclos.
+apruebes antes de que cambie nada. Las próximas veces, abre el
+clon y di "corre 3 ciclos de keeploop".
 
 <p align="center"><img src="docs/assets/keeploop-guide-code.gif" alt="keeploop con una IA de código, paso a paso: pega un prompt, responde cuatro preguntas con palabras normales y aprueba evaluate.py, el CEO fija el peso (light, fast o rigorous), arma el equipo con un modelo por rol, corre dos órdenes por ciclo (kl next, kl try) y comparte la corrida con kl report." width="860"></p>
 

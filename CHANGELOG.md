@@ -80,9 +80,9 @@ otherwise unchanged; every new key is optional and off by default.
 - **Simplified Chinese (zh-CN).** `README.zh-CN.md`, `lite/KEEPLOOP-LITE.zh-CN.md`,
   `lite/KEEPLOOP-LITE-MINI.zh-CN.md`, `lite/EXAMPLE.zh-CN.md` and the `README.zh-CN.md`
   of the three example packs are gone, and so is every link to them (the language bars,
-  the lite lists in the other READMEs, `llms.txt`). Raw links to these files on `main`
-  now return 404; the 0.3.3 release still has them. keeploop-lite ships in English,
-  Vietnamese, Spanish, Brazilian Portuguese and Indonesian. No code changes.
+  the lite lists in the other READMEs, `llms.txt`). Raw links to these files
+  now return 404. keeploop-lite ships in English, Vietnamese, Spanish, Brazilian
+  Portuguese and Indonesian. No code changes.
 
 ## [0.3.3] - 2026-11-12
 

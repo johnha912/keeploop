@@ -16,6 +16,13 @@ Which file to use: a chat AI that cannot run code uses KEEPLOOP-LITE.md; with a 
 - [KEEPLOOP-LITE-MINI.pt-BR.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/KEEPLOOP-LITE-MINI.pt-BR.md): short lite skill, Brazilian Portuguese
 - [KEEPLOOP-LITE.id.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/KEEPLOOP-LITE.id.md): full lite skill, Indonesian
 - [KEEPLOOP-LITE-MINI.id.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/KEEPLOOP-LITE-MINI.id.md): short lite skill, Indonesian
+- [APPS.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/APPS.md): how to save it once in ChatGPT, Claude, Gemini, Copilot, Perplexity and other chat apps, English
+- [APPS.vi.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/APPS.vi.md): how to save it once in ChatGPT, Claude, Gemini, Copilot, Perplexity and other chat apps, Vietnamese
+- [APPS.es.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/APPS.es.md): how to save it once in ChatGPT, Claude, Gemini, Copilot, Perplexity and other chat apps, Spanish
+- [APPS.pt-BR.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/APPS.pt-BR.md): how to save it once in ChatGPT, Claude, Gemini, Copilot, Perplexity and other chat apps, Brazilian Portuguese
+- [APPS.id.md](https://raw.githubusercontent.com/johnha912/keeploop/main/lite/APPS.id.md): how to save it once in ChatGPT, Claude, Gemini, Copilot, Perplexity and other chat apps, Indonesian
+
+A copy named SKILL.md, for apps that take a skill upload, is in lite/skill/ (English) and lite/skill/<vi|es|pt-BR|id>/.
 
 ## Full keeploop (runs code)
 

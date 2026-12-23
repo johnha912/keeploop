@@ -182,10 +182,10 @@ h1 > span { display: block; }
     <div class="panel2 card" style="top:90px">
       <div class="ph2">Works in the chat app you have</div>
       <div class="apps">
-        <div class="app" data-fx="up" data-at="0.55">ChatGPT<small>Project or custom GPT</small></div>
-        <div class="app" data-fx="up" data-at="0.7">Gemini<small>Gem</small></div>
-        <div class="app" data-fx="up" data-at="0.85">Claude.ai<small>Project</small></div>
-        <div class="app" data-fx="up" data-at="1.0">Perplexity<small>Space</small></div>
+        <div class="app" data-fx="up" data-at="0.55">ChatGPT<small>Project or skill</small></div>
+        <div class="app" data-fx="up" data-at="0.7">Gemini<small>Skill</small></div>
+        <div class="app" data-fx="up" data-at="0.85">Claude.ai<small>Skill</small></div>
+        <div class="app" data-fx="up" data-at="1.0">Perplexity<small>Skill or Project</small></div>
       </div>
       <div class="foot" data-fx="up" data-at="1.2">One Markdown file of plain instructions: <span class="mono-i">lite/KEEPLOOP-LITE.md</span></div>
     </div>
@@ -196,7 +196,7 @@ h1 > span { display: block; }
 <section class="scene" id="s1">
   <div class="left">
     <h1><span class="l1">Paste the file.</span><span class="l2"><span class="hl">Or save it once.</span></span></h1>
-    <div class="body">Paste <b>KEEPLOOP-LITE.md</b> as a new chat's first message. Or keep it as standing instructions, and every chat inside starts ready.</div>
+    <div class="body">Paste <b>KEEPLOOP-LITE.md</b> as a new chat's first message. Or save it once as a skill or in a project, and every new chat starts ready.</div>
     <div class="tags"><span class="tag">EASY</span><span class="tag">FEWER TOKENS</span></div>
   </div>
   <div class="src">Short on space? KEEPLOOP-LITE-MINI.md is the same loop in one short message.</div>
@@ -212,12 +212,12 @@ h1 > span { display: block; }
       </div>
     </div>
     <div class="panel2" style="top:462px" data-fx="up" data-at="1.0">
-      <div class="ph2">Or save it once as standing instructions</div>
+      <div class="ph2">Or save it once: a skill or a project</div>
       <div class="apps" style="grid-template-columns:repeat(4,1fr);gap:10px">
-        <div class="app" style="font-size:21px">ChatGPT<small>Project · GPT</small></div>
-        <div class="app" style="font-size:21px">Gemini<small>Gem</small></div>
-        <div class="app" style="font-size:21px">Claude.ai<small>Project</small></div>
-        <div class="app" style="font-size:21px">Perplexity<small>Space</small></div>
+        <div class="app" style="font-size:21px">ChatGPT<small>Project</small></div>
+        <div class="app" style="font-size:21px">Gemini<small>Skill</small></div>
+        <div class="app" style="font-size:21px">Claude.ai<small>Skill</small></div>
+        <div class="app" style="font-size:21px">Perplexity<small>Skill</small></div>
       </div>
       <div class="foot" data-src="lite/KEEPLOOP-LITE.md">You stop pasting it, each chat stays short, and the rules are not lost when a long chat forgets its first messages.</div>
     </div>
@@ -362,7 +362,7 @@ h1 > span { display: block; }
 <section class="scene" id="s6">
   <div class="left">
     <h1><span class="l1">Say “save”.</span><span class="l2"><span class="hl">Continue any time.</span></span></h1>
-    <div class="body">The <b>ledger</b> is the memory: the scorecard, every score, the lessons and the best version. Paste it with the file into a new, short chat to go on.</div>
+    <div class="body">The <b>state block</b> is the memory: the scorecard, the best version, what was thrown away and why. Paste it with the file into a new, short chat to go on.</div>
     <div class="tags"><span class="tag">FEWER TOKENS</span><span class="tag">EASY</span></div>
   </div>
   <div class="stage">
@@ -373,17 +373,16 @@ h1 > span { display: block; }
         <div class="msg ai wide" data-fx="ai" data-at="1.45"><div class="who">AI</div><div class="tdots"><i></i><i></i><i></i></div>
           <div class="ledger">
             <div class="copy" data-fx="swap" data-vals="Copy|Copied" data-ats="0|2.9" data-cls="done"></div>
-            <div class="t">KEEPLOOP-LITE LEDGER</div>
-            <div data-src="lite/EXAMPLE.md">Best so far: cycle 1, 10/30 (Hook 2, Clear offer 8, Trust 0)</div>
-            <div class="g">
-              <span class="m">0</span><span>Baseline (as pasted)</span><span>4/30</span><span class="m">baseline</span>
-              <span class="m">1</span><span>Added price, size and pickup line</span><span>10/30</span><span class="k">KEEP</span>
-              <span class="m">2</span><span>Opened with the grandma story</span><span>20/30, gate FAIL</span><span class="x">DISCARD</span>
-            </div>
-            <div class="m">Best version (cycle 1):</div>
-            <div data-src="lite/EXAMPLE.md">Banana bread for sale. $8 a loaf, pickup Saturday 9–12. DM me to order.</div>
+            <div class="t" data-src="lite/EXAMPLE.md">KEEPLOOP-LITE STATE (after cycle 3)</div>
+            <div data-src="lite/EXAMPLE.md">Best so far: cycle 3, 19/30 (Hook 5, Clear offer 8, Trust 6)</div>
+            <div class="m">Best version:</div>
+            <div data-src="lite/EXAMPLE.md">My grandma's recipe, baked every week for 10 years. Banana bread for sale. $8 a loaf, pickup Saturday 9–12. DM me to order.</div>
+            <div class="m">Discarded:</div>
+            <div data-src="lite/EXAMPLE.md">- cycle 2: Opened with the grandma story (two sentences) (20/30, gate FAIL: 36 words)</div>
+            <div class="m">Lessons:</div>
+            <div data-src="lite/EXAMPLE.md">- L1 (cycle 2): The family story raised Trust from 0 to 7 but took the post to 36 words.</div>
           </div></div>
-        <div class="msg ai" style="max-width:100%" data-fx="up" data-at="2.2"><div class="bub" style="font-size:23px;padding:12px 22px" data-src="lite/KEEPLOOP-LITE.md">Copy this block into a note. To continue later, paste it into a new chat with this file.</div></div>
+        <div class="msg ai" style="max-width:100%" data-fx="up" data-at="2.2"><div class="bub" style="font-size:23px;padding:12px 22px" data-src="lite/KEEPLOOP-LITE.md">To continue: open a new chat and paste this file, then this block.</div></div>
       </div>
       <div class="composer"><div class="field" data-fx="compose" data-text="save" data-at="0.35" data-send="0.85"></div><div class="send"><svg width="26" height="26"><use href="#arrow"/></svg></div></div>
     </div>
@@ -404,7 +403,7 @@ h1 > span { display: block; }
         <span class="c" data-fx="up" data-at="0.4">next cycle</span><span class="d" data-fx="up" data-at="0.4">one change, checked</span>
         <span class="c" data-fx="up" data-at="0.55">run 3 cycles</span><span class="d" data-fx="up" data-at="0.55">up to 3 changes in one reply (5 at most)</span>
         <span class="c" data-fx="up" data-at="0.7">status</span><span class="d" data-fx="up" data-at="0.7">the ledger, and what to try next</span>
-        <span class="c" data-fx="up" data-at="0.85">save</span><span class="d" data-fx="up" data-at="0.85">the ledger to keep</span>
+        <span class="c" data-fx="up" data-at="0.85">save</span><span class="d" data-fx="up" data-at="0.85">the state block: paste it to go on in a new chat</span>
         <span class="c" data-fx="up" data-at="1.0">audit this</span><span class="d" data-fx="up" data-at="1.0">a new chat scores it, without knowing what we hoped for</span>
         <span class="c" data-fx="up" data-at="1.15">careful mode</span><span class="d" data-fx="up" data-at="1.15">your yes on every card; the start for work that goes out once</span>
       </div>

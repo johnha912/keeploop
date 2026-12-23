@@ -28,17 +28,15 @@ Short on space (a free plan, a small model, Perplexity)? Use
 
 ### Save it once, skip the paste
 
-Most chat apps can keep standing instructions: for example ChatGPT
-Projects or a custom GPT, Gemini Gems, Perplexity Spaces, Claude Projects.
-Put this file in the instructions there, then start each piece of work as
-a new chat inside it. You stop pasting it, each chat stays short, and the
-rules are not lost when a long chat forgets its first messages. The AI
-still reads the instructions in every chat: what you save is the paste and
-the room it took in the chat.
+Most chat apps can keep this file: as a **skill** (Claude, Gemini and
+others) or in a **project** (ChatGPT, Kimi and others). Steps for each app:
+github.com/johnha912/keeploop/blob/main/lite/APPS.md
+You stop pasting it, each chat stays short, and the rules are not lost when
+a long chat forgets its first messages. The AI still reads the file in every
+chat: what you save is the paste and the room it took in the chat.
 
-Names, menus and plans change, so look for the feature, not a menu path.
-If the instructions box is too small, attach the file instead (some apps
-then read only parts of it) or use the mini version.
+If a project's instructions box is too small, attach the file instead (some
+apps then read only parts of it) or use the mini version.
 
 ## 2. Your job (for the AI)
 

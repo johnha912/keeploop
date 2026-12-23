@@ -293,5 +293,40 @@ class TestEveryReadmeNamesEveryLanguage(unittest.TestCase):
                     self.assertIn(f"({raw}README{sfx}.md)", text)
 
 
+class TestSaveItOnce(unittest.TestCase):
+    """Chat apps take a skill as one file named SKILL.md (Gemini insists on that name), and
+    each has its own menu: lite/skill/ holds the upload copy, lite/APPS the steps per app."""
+
+    def test_the_upload_copy_is_the_lite_file(self):
+        found = {p.parent.relative_to(LITE / "skill").as_posix() for p in (LITE / "skill").rglob("SKILL.md")}
+        self.assertEqual(found, {sfx.lstrip(".") or "." for sfx in LANGS.values()})
+        for sfx in LANGS.values():
+            copy = LITE / "skill" / sfx.lstrip(".") / "SKILL.md"
+            self.assertEqual(copy.read_bytes(), (LITE / f"KEEPLOOP-LITE{sfx}.md").read_bytes(),
+                             f"copy lite/KEEPLOOP-LITE{sfx}.md over {copy.relative_to(ROOT)}")
+
+    def test_every_language_has_the_same_apps_page(self):
+        rows = None
+        for lang, sfx in LANGS.items():
+            with self.subTest(lang=lang):
+                text = (LITE / f"APPS{sfx}.md").read_text(encoding="utf-8")
+                apps = re.findall(r"^\| \*\*(.+?)\*\*", text, re.M)
+                rows = rows or apps
+                self.assertEqual(apps, rows)
+                for link in re.findall(r"\]\(([^)]+)\)", text):
+                    self.assertTrue((LITE / link).is_file(), link)
+                    self.assertIn(sfx.lstrip("."), link)  # its own language's files
+                for name in (f"KEEPLOOP-LITE{sfx}.md", f"KEEPLOOP-LITE-MINI{sfx}.md"):
+                    self.assertIn(f"keeploop/blob/main/lite/APPS{sfx}.md", (LITE / name).read_text(encoding="utf-8"))
+        for path in readmes().values():
+            sfx = path.name[len("README"):-len(".md")]
+            self.assertIn(f"(lite/APPS{sfx}.md)", path.read_text(encoding="utf-8"))
+
+    def test_retired_places_to_save_it_are_gone(self):
+        # custom GPTs and Gems left personal accounts in December 2026
+        for p in [*LITE.glob("KEEPLOOP*.md"), *readmes().values(), ROOT / "tools/figure/guide-chat.html"]:
+            self.assertNotRegex(p.read_text(encoding="utf-8"), r"(?i)custom GPT|GPT personali|\bGems?\b", p.name)
+
+
 if __name__ == "__main__":
     unittest.main()
