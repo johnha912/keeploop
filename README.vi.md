@@ -66,15 +66,15 @@ keeploop biến AI bạn đang dùng thành một đội nhỏ, có một CEO l�
   phải học lệnh nào.
 - **Hỏi trước, rồi chọn cách làm nhẹ hay kỹ, rồi chia vai.** CEO (AI của bạn)
   hỏi "tốt hơn" nghĩa là gì, đo bằng gì, điểm bao nhiêu là đủ và nếu một thay
-  đổi sai lọt ra thì bạn tốn gì. Một bản nháp được vòng lặp nhẹ vài chu kỳ;
-  việc người khác dựa vào được vòng lặp nghiêm ngặt (`kl level`). Sau đó nó
+  đổi sai lọt ra thì bạn tốn gì. Bản nháp thì vài vòng nhẹ là đủ; việc người
+  khác dựa vào thì cần làm kỹ hơn (`kl level`). Sau đó nó
   lập một đội đúng việc: model rẻ, nhanh đề xuất, model chính của bạn làm,
   model mạnh nhất kiểm tra diff thật trong ngữ cảnh mới. Ở mức nào thì lỗi
   cũng thành bài học và không lặp lại.
-- **Nhanh.** Hai lệnh mỗi chu kỳ trong agent viết code (`kl next`, `kl try`); một lần
+- **Nhanh.** Hai lệnh mỗi vòng trong agent viết code (`kl next`, `kl try`); một lần
   dán đi, một lần dán về cho AI chat không thấy được repo của bạn.
 - **Tiết kiệm token.** Với `profile: fast`, Engineer tự viết thẻ và các ý bạn đã liệt kê
-  không cần lượt gọi Analyst: −33% token và −26% thời gian mỗi chu kỳ trên bản mock
+  không cần lượt gọi Analyst: −33% token và −26% thời gian mỗi vòng trên bản mock
   offline chạy theo kịch bản, với độ trễ gọi AI giả lập. Token ở đây là kích thước
   prompt (số ký tự / 4); chất lượng câu trả lời của AI thật với prompt ngắn hơn thì
   chưa được đo.
@@ -94,7 +94,7 @@ biết từ chối, không cần cài thêm gì, không gửi telemetry và khô
 > giữ bản có điểm cao hơn. **[Bắt đầu ở đây, 3 bước](lite/APPS.vi.md)**, hoặc
 > đọc [một ví dụ](lite/EXAMPLE.vi.md).
 >
-> Nói **chạy 3 chu kỳ** để thử tối đa ba thay đổi trong một câu trả lời. Nói
+> Nói **chạy 3 vòng** để thử tối đa ba thay đổi trong một câu trả lời. Nói
 > **lưu** để nhận bản tốt nhất đầy đủ, kèm một khối ngắn để làm tiếp trong chat
 > mới. Ứng dụng cắt mất chữ? Dùng [bản ngắn](lite/KEEPLOOP-LITE-MINI.vi.md).
 >
@@ -103,7 +103,7 @@ biết từ chối, không cần cài thêm gì, không gửi telemetry và khô
 > [Português (Brasil)](lite/KEEPLOOP-LITE.pt-BR.md),
 > [Bahasa Indonesia](lite/KEEPLOOP-LITE.id.md). **Bạn viết code?** Xem tiếp bên dưới.
 
-<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite trong ứng dụng chat, từng bước: dán file (hoặc lưu một lần làm skill hay trong một project), dán thứ bạn muốn tốt hơn, thống nhất thế nào là tốt hơn thành một bảng điểm khóa lại, gặp đội đặt tên theo nghề của bạn, nói chạy 3 chu kỳ và chỉ bản tốt hơn được giữ, nói lưu để nhận bản tốt nhất và một khối để làm tiếp sau." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-chat.gif" alt="keeploop-lite trong ứng dụng chat, từng bước: dán file (hoặc lưu một lần làm skill hay trong một project), dán thứ bạn muốn tốt hơn, thống nhất thế nào là tốt hơn thành một bảng điểm khóa lại, gặp đội đặt tên theo nghề của bạn, nói chạy 3 vòng và chỉ bản tốt hơn được giữ, nói lưu để nhận bản tốt nhất và một khối để làm tiếp sau." width="860"></p>
 
 <p align="center"><sub>Từng bước trong ứng dụng chat. Video bản đầy đủ (1080p): <a href="docs/GUIDE.md#video-guides">hướng dẫn chi tiết</a>.</sub></p>
 
@@ -124,9 +124,9 @@ Bạn không bao giờ gõ `kl` và không có cờ nào phải học. Lần đ�
 hỏi bằng lời thường "tốt hơn" nghĩa là gì và đo bằng cách nào, rồi đề xuất
 một `evaluate.py` (một script nhỏ in ra con số đó) để bạn duyệt trước khi
 có gì thay đổi. Những lần sau, mở bản clone và nói
-"chạy 3 chu kỳ keeploop".
+"chạy 3 vòng keeploop".
 
-<p align="center"><img src="docs/assets/keeploop-guide-code.gif" alt="keeploop với AI lập trình, từng bước: dán một prompt, trả lời bốn câu hỏi bằng lời thường và duyệt evaluate.py, CEO chọn mức nặng nhẹ (light, fast hoặc rigorous), chia đội với một model cho mỗi vai, chạy hai lệnh mỗi chu kỳ (kl next, kl try) và chia sẻ kết quả bằng kl report." width="860"></p>
+<p align="center"><img src="docs/assets/keeploop-guide-code.gif" alt="keeploop với AI lập trình, từng bước: dán một prompt, trả lời bốn câu hỏi bằng lời thường và duyệt evaluate.py, CEO chọn mức nặng nhẹ (light, fast hoặc rigorous), chia đội với một model cho mỗi vai, chạy hai lệnh mỗi vòng (kl next, kl try) và chia sẻ kết quả bằng kl report." width="860"></p>
 
 <p align="center"><sub>Từng bước với AI lập trình. Video bản đầy đủ (1080p): <a href="docs/GUIDE.md#video-guides">hướng dẫn chi tiết</a>.</sub></p>
 
@@ -138,7 +138,7 @@ có gì thay đổi. Những lần sau, mở bản clone và nói
 
 Để cải thiện một dự án code từ ứng dụng chat,
 hãy dán toàn bộ [`BOOTSTRAP.md`](BOOTSTRAP.md) vào một cuộc
-chat mới. Mỗi chu kỳ chỉ một lượt qua lại: `python kl.py handoff` in ra một gói
+chat mới. Mỗi vòng chỉ một lượt qua lại: `python kl.py handoff` in ra một gói
 cho chat (mục tiêu, điểm số, các file), AI trả lời bằng một thẻ và các file đã sửa,
 và `python kl.py apply reply.md` kiểm tra, chấm điểm, rồi giữ hoặc bỏ.
 
@@ -162,7 +162,7 @@ và `python kl.py apply reply.md` kiểm tra, chấm điểm, rồi giữ hoặc
    nhưng chỉ người dùng được sửa chúng.
 5. Không bao giờ commit bằng tay: chỉ `python kl.py keep` mới commit. Với
    mọi tuyên bố về tiến độ, hãy dán nguyên văn `python kl.py report`.
-6. Đường nhanh, hai lệnh mỗi chu kỳ: `python kl.py next` (một bản tóm tắt), viết
+6. Đường nhanh, hai lệnh mỗi vòng: `python kl.py next` (một bản tóm tắt), viết
    thẻ và sửa, rồi `python kl.py try card.md` (cổng kiểm tra, chấm điểm, giữ hoặc
    bỏ; nó nói khi nào cần phán quyết của Auditor).
 
@@ -230,8 +230,8 @@ một trang, không gọi model. Trang có một dòng tóm tắt và một bi�
 |---|---|---|---|
 | Proof run | Đánh giá nhiễu, ngây thơ vs keeploop | Cùng 20 đề xuất, 25 seed: giữ 2.76 vs 0.44 thay đổi không có lợi thật; cái giá là bỏ 2.64 vs 1.28 cải thiện thật | [Proof run](docs/proof/PROOF.md) |
 | Demo offline | Cấu hình đồ chơi | 3 lần keep, 1 lần discard, 1 lần crash thành bài học L-001; không cần AI | [Bản ghi demo](docs/DEMO-OUTPUT.txt) |
-| Nghiên cứu marketing | Báo cáo insight người tiêu dùng | 1 chu kỳ thật: 0.970000 → 1.000000, kiểm toán APPROVED, được giữ lại | [marketing-research](examples/marketing-research/) |
-| Tối ưu prompt | Prompt AI/LLM | 8 chu kỳ headless, giữ 2, bỏ 6 (một lần đạt 0.915 bị từ chối khi chạy lại). Dev 0.873333 → 0.900000; holdout 0.835 → 0.855 | [prompt-optimization](examples/prompt-optimization/) |
+| Nghiên cứu marketing | Báo cáo insight người tiêu dùng | 1 vòng thật: 0.970000 → 1.000000, kiểm toán APPROVED, được giữ lại | [marketing-research](examples/marketing-research/) |
+| Tối ưu prompt | Prompt AI/LLM | 8 vòng headless, giữ 2, bỏ 6 (một lần đạt 0.915 bị từ chối khi chạy lại). Dev 0.873333 → 0.900000; holdout 0.835 → 0.855 | [prompt-optimization](examples/prompt-optimization/) |
 
 Dựng bất kỳ ví dụ nào thành một sandbox bằng `kl init --example <name> <new short folder>`
 (khi đã cài `kl`) hoặc `python tools/make_sandbox.py examples/<name> <new short folder>`
@@ -239,7 +239,7 @@ Dựng bất kỳ ví dụ nào thành một sandbox bằng `kl init --example <
 
 ## Vì sao tin được các lần giữ
 
-<p align="center"><img src="docs/assets/keeploop-gate.gif" alt="Cổng giữ, dạng hoạt hình: một trục số với điểm tốt nhất, dải nhiễu màu vàng tới ngưỡng best + 2σ, và ba thay đổi thật từ lần chạy noisy-eval. Chu kỳ 7 đạt 0.755 so với best 0.754, nằm trong dải, bị reset. Chu kỳ 8 đạt 0.793 và 0.786 khi chạy lại, cả hai vượt ngưỡng 0.777, được commit; best lên 0.786 và ngưỡng lên 0.809. Chu kỳ 14 đạt 0.795, cao hơn chu kỳ 8, nhưng nằm trong dải mới, bị reset." width="760"></p>
+<p align="center"><img src="docs/assets/keeploop-gate.gif" alt="Cổng giữ, dạng hoạt hình: một trục số với điểm tốt nhất, dải nhiễu màu vàng tới ngưỡng best + 2σ, và ba thay đổi thật từ lần chạy noisy-eval. Vòng 7 đạt 0.755 so với best 0.754, nằm trong dải, bị reset. Vòng 8 đạt 0.793 và 0.786 khi chạy lại, cả hai vượt ngưỡng 0.777, được commit; best lên 0.786 và ngưỡng lên 0.809. Vòng 14 đạt 0.795, cao hơn vòng 8, nhưng nằm trong dải mới, bị reset." width="760"></p>
 
 Trong keeploop, nhiễu đánh giá là luật commit: một thay đổi chỉ được giữ khi nó
 vượt điểm tốt nhất nhiều hơn độ nhiễu đo được của chính bài đánh giá (best + 2σ).
@@ -310,8 +310,8 @@ flowchart LR
 Một Analyst viết một thẻ, một Engineer thực hiện đúng thay đổi đó, các cổng
 bằng code và `evaluate.py` kiểm tra nó, và một Auditor phiên mới đọc diff khi
 thay đổi lớn hoặc mức tăng nhỏ. `kl` không biết ai viết kết quả kiểm tra bạn
-dán vào, nên hãy cho Auditor một phiên riêng. Chỉ `kl keep` mới commit. Chu
-kỳ đầy đủ, vòng critic, bài học, trend scout và việc chỉnh tốc độ nằm trong
+dán vào, nên hãy cho Auditor một phiên riêng. Chỉ `kl keep` mới commit. Vòng
+đầy đủ, vòng critic, bài học, trend scout và việc chỉnh tốc độ nằm trong
 [hướng dẫn](docs/GUIDE.md#how-a-cycle-works).
 
 ## Dùng cho công việc của bạn: pack

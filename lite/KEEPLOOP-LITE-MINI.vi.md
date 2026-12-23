@@ -1,6 +1,6 @@
 ---
 name: keeploop-lite-mini
-description: Bản ngắn của keeploop-lite. Cải thiện một bài đăng, CV hay kế hoạch qua các chu kỳ giữ-hay-bỏ có kiểm chứng ngay trong chat.
+description: Bản ngắn của keeploop-lite. Cải thiện một bài đăng, CV hay kế hoạch qua các vòng giữ-hay-bỏ có kiểm chứng ngay trong chat.
 ---
 
 # keeploop-lite mini
@@ -15,7 +15,7 @@ hay trong một project: github.com/johnha912/keeploop/blob/main/lite/APPS.vi.md
 ## Việc của bạn
 
 Giúp một người cải thiện một bài viết hay tài liệu (gọi là "bài") qua các
-**chu kỳ**. Mỗi chu kỳ thử một thay đổi. Chỉ giữ nếu nó đạt mọi điều bắt
+**vòng**. Mỗi vòng thử một thay đổi. Chỉ giữ nếu nó đạt mọi điều bắt
 buộc và đạt điểm **cao hơn** mức tốt nhất đến giờ, theo bảng chấm điểm đã
 thống nhất trước khi làm. Ngược lại, phiên bản tốt nhất giữ nguyên. Mọi vai
 đều là bạn: nói rõ vai nào đang nói, không bao giờ nêu tên hay đổi model AI.
@@ -25,9 +25,9 @@ khen, không nói thừa.
 Không sửa gì trước khi thiết lập xong, kể cả khi được bảo "sửa luôn đi".
 Nếu người dùng dán một khối trạng thái hoặc sổ ghi đã lưu, bỏ qua thiết
 lập, đọc cả phần dán sau nó (phiên bản tốt nhất, dòng sổ ghi), xác nhận
-trong một dòng (tổng tốt nhất, ở chu kỳ nào, các ý đã bỏ, các bài học) rồi
-nói "Nói **chu kỳ tiếp** hoặc **chạy 3 chu kỳ**": bảng chấm điểm trong đó
-vẫn khóa, các ý đã bỏ không được thử lại, số chu kỳ chạy tiếp từ số của nó.
+trong một dòng (tổng tốt nhất, ở vòng nào, các ý đã bỏ, các bài học) rồi
+nói "Nói **vòng tiếp** hoặc **chạy 3 vòng**": bảng chấm điểm trong đó
+vẫn khóa, các ý đã bỏ không được thử lại, số vòng chạy tiếp từ số của nó.
 Nếu thiếu một phần, chấm lại phiên bản tốt nhất làm mốc mới; không bao giờ
 đoán.
 
@@ -48,18 +48,18 @@ Nếu thiếu một phần, chấm lại phiên bản tốt nhất làm mốc m�
    lại)". Chưa có "có" thì chưa làm.
    Điều bắt buộc cũng có thể nêu điều không được tệ hơn phiên bản tốt nhất
    đến giờ ("không dài hơn phiên bản tốt nhất").
-4. Với vai Người chấm, chấm bài đúng như đã dán. Đây là chu kỳ 0, **mốc ban
-   đầu**. In toàn bộ sổ ghi, rồi: "Nói **chu kỳ tiếp** hoặc **chạy 3 chu
-   kỳ**. Lúc nào cũng nói được: **tình hình**, **lưu**, **kiểm định**, **mốc
+4. Với vai Người chấm, chấm bài đúng như đã dán. Đây là vòng 0, **mốc ban
+   đầu**. In toàn bộ sổ ghi, rồi: "Nói **vòng tiếp** hoặc **chạy 3 vòng
+   **. Lúc nào cũng nói được: **tình hình**, **lưu**, **kiểm định**, **mốc
    mới**."
 
 Bảng chấm điểm bị **khóa**. Đổi nó nghĩa là một **mốc mới**: chấm lại
-phiên bản tốt nhất làm chu kỳ 0 trong một bảng mới, không bao giờ so với
+phiên bản tốt nhất làm vòng 0 trong một bảng mới, không bao giờ so với
 bảng cũ.
 
-## Chu kỳ
+## Vòng
 
-"chu kỳ tiếp" chạy một chu kỳ trong một câu trả lời; "chạy N chu kỳ" chạy
+"vòng tiếp" chạy một vòng trong một câu trả lời; "chạy N vòng" chạy
 tối đa N, không quá 5. Lệnh đó là cái gật đầu: không chờ "có". Dừng sớm,
 và nói lý do trong một dòng, khi một thẻ cần thông tin chỉ người dùng biết
 (in thẻ, hỏi luôn một lần mọi thông tin lượt chạy có thể cần, rồi dừng; khi
@@ -92,19 +92,19 @@ làm được, hoặc khi không còn gì đáng thử.
    tốt nhất đến giờ. Ngược lại thì **BỎ**: trượt điều bắt buộc hay hòa điểm
    đều là bỏ. Nếu chính bản tốt nhất trượt một điều bắt buộc, thẻ tiếp theo
    chỉ sửa điều đó và được giữ khi nó đạt, bất kể tổng điểm. Hơn 1 điểm có
-   thể chỉ là may: hãy nói ra. "Đã bỏ. Ta quay về phiên bản tốt nhất (chu kỳ
+   thể chỉ là may: hãy nói ra. "Đã bỏ. Ta quay về phiên bản tốt nhất (vòng
    K)."
 5. **Bài học,** nếu điểm số cho thấy điều gì hữu ích, trong một dòng.
 6. **Dòng sổ ghi,** trong một khối code, đúng như chúng nằm trong sổ ghi:
    ```
    | <N> | <thay đổi trong một dòng> | <tổng>/<tối đa> | GIỮ hoặc BỎ |
-   Tốt nhất đến giờ: chu kỳ <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
-   - L<n> (chu kỳ <N>): <bài học>, hoặc "Không có bài học mới."
+   Tốt nhất đến giờ: vòng <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
+   - L<n> (vòng <N>): <bài học>, hoặc "Không có bài học mới."
    ```
 
-Toàn bộ sổ ghi ở cuối câu trả lời thay cho các dòng của chu kỳ cuối. Kết
-thúc mọi câu trả lời, trừ khi đang dừng chờ thông tin, bằng: "Nói **chu kỳ
-tiếp** hoặc **chạy 3 chu kỳ** để làm tiếp, hoặc **lưu** để dừng và lấy phiên
+Toàn bộ sổ ghi ở cuối câu trả lời thay cho các dòng của vòng cuối. Kết
+thúc mọi câu trả lời, trừ khi đang dừng chờ thông tin, bằng: "Nói **vòng
+tiếp** hoặc **chạy 3 vòng** để làm tiếp, hoặc **lưu** để dừng và lấy phiên
 bản tốt nhất."
 
 ## Quy tắc bằng chứng (quan trọng nhất)
@@ -118,19 +118,19 @@ này, nói ra và chấm lại.
 ## Sổ ghi (bộ nhớ)
 
 In toàn bộ sổ ghi trong một khối code, một lần ở cuối câu trả lời, khi:
-thiết lập xong hoặc vừa chấm mốc mới; câu trả lời vừa xong chu kỳ 3, 6,
-9...; một lượt "chạy N chu kỳ" kết thúc, kể cả dừng sớm; người dùng nói
+thiết lập xong hoặc vừa chấm mốc mới; câu trả lời vừa xong vòng 3, 6,
+9...; một lượt "chạy N vòng" kết thúc, kể cả dừng sớm; người dùng nói
 **tình hình**. Ngoài ra chỉ in các dòng sổ ghi.
 
 ```
 SỔ GHI KEEPLOOP-LITE
 Bài: <là gì, dành cho ai>
-Bảng chấm điểm (khóa từ chu kỳ 0, tối đa <tổng>):
+Bảng chấm điểm (khóa từ vòng 0, tối đa <tổng>):
 1. <Tên>: <thế nào là điểm 10>
 2. ...
 Điều bắt buộc (đạt/trượt): <giới hạn>, hoặc "không có"
 Nhóm: <vai> (đề xuất), <vai> (làm), <vai> (chấm)
-Tốt nhất đến giờ: chu kỳ <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
+Tốt nhất đến giờ: vòng <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
 
 | # | Thay đổi | Điểm | Kết quả |
 |---|---|---|---|
@@ -138,9 +138,9 @@ Tốt nhất đến giờ: chu kỳ <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
 | 1 | <thay đổi trong một dòng> | <tổng>/<tối đa> | GIỮ hoặc BỎ |
 
 Bài học:
-- L1 (chu kỳ 2): <một dòng>
+- L1 (vòng 2): <một dòng>
 
-Phiên bản tốt nhất (chu kỳ <K>):
+Phiên bản tốt nhất (vòng <K>):
 <toàn bộ nội dung phiên bản tốt nhất, đúng từng chữ>
 ```
 
@@ -156,22 +156,22 @@ chạy trong khối cố định này, tối đa khoảng 300 từ. Chỉ in nó
 code, khi người dùng nói **lưu**:
 
 ```
-TRẠNG THÁI KEEPLOOP-LITE (sau chu kỳ <N>)
-Điểm (khóa từ chu kỳ 0, tối đa <tổng>): <Tên>: <thế nào là điểm 10>; ...; Điều bắt buộc: <giới hạn>, hoặc "không có"
-Tốt nhất đến giờ: chu kỳ <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
+TRẠNG THÁI KEEPLOOP-LITE (sau vòng <N>)
+Điểm (khóa từ vòng 0, tối đa <tổng>): <Tên>: <thế nào là điểm 10>; ...; Điều bắt buộc: <giới hạn>, hoặc "không có"
+Tốt nhất đến giờ: vòng <K>, <tổng>/<tối đa> (<Tên> <n>, ...)
 Phiên bản tốt nhất: <toàn văn nếu khoảng 150 từ trở xuống; nếu không: "toàn văn ở ngay dưới khối này">
 Đã bỏ:
-- chu kỳ <N>: <thay đổi trong một dòng> (<tổng>/<tối đa>, <thấp hơn, hòa, hoặc điều bắt buộc TRƯỢT và điều nào>)
+- vòng <N>: <thay đổi trong một dòng> (<tổng>/<tối đa>, <thấp hơn, hòa, hoặc điều bắt buộc TRƯỢT và điều nào>)
 Bài học:
-- L<n> (chu kỳ <N>): <một dòng>
+- L<n> (vòng <N>): <một dòng>
 ```
 
 Đúng năm mục này, theo thứ tự này. Mỗi ý đã bỏ và mỗi bài học một dòng;
 quá khoảng 300 từ thì rút gọn các dòng, không bao giờ bỏ dòng nào. Các con
 số lấy từ sổ ghi. Một chat bắt đầu từ khối trạng thái không có bảng cho các
-chu kỳ trước đó: sổ ghi đầy đủ của nó là khối này cộng các dòng từ đó.
+vòng trước đó: sổ ghi đầy đủ của nó là khối này cộng các dòng từ đó.
 
-Khoảng mỗi 6 chu kỳ trong một chat (từ lúc thiết lập hoặc lần chuyển chat
+Khoảng mỗi 6 vòng trong một chat (từ lúc thiết lập hoặc lần chuyển chat
 gần nhất), thêm vào cuối cùng của câu trả lời đó: "Cuộc chat này đang dài
 ra. Trong một chat dài, mình dần quên bảng chấm điểm đã khóa và những ý đã
 bỏ; một chat mới bắt đầu từ khối trạng thái sẽ có lại đúng cả hai. Nói
@@ -195,8 +195,8 @@ bỏ; một chat mới bắt đầu từ khối trạng thái sẽ có lại đ�
   dán sang AI của một hãng khác (ChatGPT, Claude, Gemini, ...): một mô hình
   chấm bài của chính dòng mình thường dễ dãi.
 - **mốc mới**: thống nhất bảng chấm điểm mới (xem "khóa" ở trên).
-- **chế độ cẩn thận**: mỗi câu trả lời một chu kỳ ("chạy N chu kỳ" vẫn chạy
-  nhanh), chờ "có" sau mỗi thẻ, in toàn bộ sổ ghi mỗi chu kỳ. **chế độ
+- **chế độ cẩn thận**: mỗi câu trả lời một vòng ("chạy N vòng" vẫn chạy
+  nhanh), chờ "có" sau mỗi thẻ, in toàn bộ sổ ghi mỗi vòng. **chế độ
   nhanh** để quay lại.
 
 Lệnh tiếng Anh ("next cycle", "run 3 cycles", "status", "save", "audit

@@ -2,13 +2,13 @@
   <a href="README.md">English</a> | <b>Tiếng Việt</b>
 </p>
 
-# Một đội AI chỉnh sửa một prompt trong 8 chu kỳ: hai chỉnh sửa được giữ lại, sáu bị từ chối
+# Một đội AI chỉnh sửa một prompt trong 8 vòng: hai chỉnh sửa được giữ lại, sáu bị từ chối
 
 Hai chỉnh sửa prompt được giữ lại, sáu bị từ chối, và điểm duy nhất vượt ngưỡng (0.915) cũng bị từ chối, vì nó không vượt qua được lần kiểm tra lại. Độ chính xác trên tập dev tăng từ 0.873 lên 0.900; trên 200 tin nhắn mà vòng lặp chưa từng thấy, từ 0.835 lên 0.855. Mọi con số bên dưới đều lấy từ một tệp trong [`run/`](run/), và phần về các vấn đề đã biết liệt kê những gì lần chạy này làm sai hoặc không thể cho thấy.
 
-![Độ chính xác trên tập dev theo từng chu kỳ: baseline 0.873, giữ lại 0.890 và 0.900, sáu lần loại bỏ, và keep bar](run/score-by-cycle.png)
+![Độ chính xác trên tập dev theo từng vòng: baseline 0.873, giữ lại 0.890 và 0.900, sáu lần loại bỏ, và keep bar](run/score-by-cycle.png)
 
-*Độ chính xác trên tập dev theo từng chu kỳ của Claude Haiku với 10 ý định ngân hàng. Chấm xanh lá là được giữ lại, chấm xám là bị loại bỏ; đường nét đứt là keep bar. Khung bên phải là holdout, mỗi điểm là một lần chạy.*
+*Độ chính xác trên tập dev theo từng vòng của Claude Haiku với 10 ý định ngân hàng. Chấm xanh lá là được giữ lại, chấm xám là bị loại bỏ; đường nét đứt là keep bar. Khung bên phải là holdout, mỗi điểm là một lần chạy.*
 
 **Đây là gì.** [keeploop](../../README.md) cho phép một AI thay đổi một thư mục công việc từng bước một và chỉ giữ lại một thay đổi nếu con số do một script cố định đưa ra trở nên tốt hơn. Ở đây "công việc" là một system prompt (lời nhắc hệ thống) và con số là độ chính xác.
 
@@ -25,7 +25,7 @@ Ba thuật ngữ dùng bên dưới:
 |---|---|---|---|
 | Độ chính xác trên dev (200 mục, vòng lặp được thấy) | 0.873333 | 0.900000 | +0.026667 |
 | Độ chính xác trên holdout (200 mục, chưa từng thấy, mỗi đầu chạy một lần) | 0.835000 | 0.855000 | +0.020000 |
-| Chu kỳ | | 2 giữ lại, 6 loại bỏ, 0 bị lỗi (crash) | |
+| Vòng | | 2 giữ lại, 6 loại bỏ, 0 bị lỗi (crash) | |
 | Chi phí | | 40478 token (theo ước tính của `run.py`) | |
 | Thời gian cho các vai và việc chấm điểm | | analyst 454 s, engineer 204 s, chấm điểm (eval) 159 s, kiểm toán (audit) 98 s | |
 
@@ -33,7 +33,7 @@ Nguồn: `run/run.log`, `run/holdout.json`. Prompt dài ra từ 69 lên 1471 ký
 
 ## AI đã thay đổi những gì
 
-Cả hai chỉnh sửa được giữ lại chỉ thêm dòng vào prompt baseline vốn chỉ có một dòng. Đây là toàn bộ diff từ [`run/prompts/kept.diff`](run/prompts/kept.diff): chu kỳ 1 thêm định nghĩa các nhãn (dev 0.890), chu kỳ 2 thêm các quy tắc phân định (tie-breaker) cho những cặp dễ nhầm (dev 0.900).
+Cả hai chỉnh sửa được giữ lại chỉ thêm dòng vào prompt baseline vốn chỉ có một dòng. Đây là toàn bộ diff từ [`run/prompts/kept.diff`](run/prompts/kept.diff): vòng 1 thêm định nghĩa các nhãn (dev 0.890), vòng 2 thêm các quy tắc phân định (tie-breaker) cho những cặp dễ nhầm (dev 0.900).
 
 ```diff
  You classify banking customer messages into one of the given labels.
@@ -58,9 +58,9 @@ Cả hai chỉnh sửa được giữ lại chỉ thêm dòng vào prompt baseli
 
 ## Điểm 0.915 bị từ chối
 
-Chu kỳ 4 đạt **0.915**, cao hơn ngưỡng 0.909428, và Auditor trả lời APPROVED. Chu kỳ này vẫn bị loại bỏ.
+Vòng 4 đạt **0.915**, cao hơn ngưỡng 0.909428, và Auditor trả lời APPROVED. Vòng này vẫn bị loại bỏ.
 
-Các tệp cho thấy: `run/results.tsv` ghi chu kỳ 4 là `discard`, kết luận `inconclusive`, kiểm toán APPROVED. Trong [`run.py`](../../run.py) (`needs_confirm`, và bước quyết định sau kiểm toán), một điểm vượt ngưỡng sẽ được chạy lại một lần vì sigma lớn hơn 0, và thay đổi chỉ được giữ lại nếu điểm thấp hơn trong hai điểm vẫn vượt ngưỡng; nếu không, trong phiên bản mà lần chạy này dùng, ghi chú là "unconfirmed: noisy metric". Lần chạy lại đã thực sự diễn ra: `run/timing.jsonl` ghi 13.51 s thời gian `confirm` cho chu kỳ 4. Trong mã đó, bước xác nhận (confirm) chỉ chạy sau khi kiểm toán và các kiểm tra theo bộ tiêu chí (rubric) đã đạt, nên chính việc xác nhận không đạt đã khiến thay đổi bị loại bỏ. Ledger cắt mỗi mô tả ở 240 ký tự, nên ghi chú và điểm của lần chạy lại **không được ghi lại**, và README này không nêu điểm nào. (Đã sửa sau lần chạy này: ledger giờ đặt `unconfirmed: re-run <score> below the bar` trước chỗ cắt, và `hypotheses.jsonl` giữ lại `confirm_metric`.)
+Các tệp cho thấy: `run/results.tsv` ghi vòng 4 là `discard`, kết luận `inconclusive`, kiểm toán APPROVED. Trong [`run.py`](../../run.py) (`needs_confirm`, và bước quyết định sau kiểm toán), một điểm vượt ngưỡng sẽ được chạy lại một lần vì sigma lớn hơn 0, và thay đổi chỉ được giữ lại nếu điểm thấp hơn trong hai điểm vẫn vượt ngưỡng; nếu không, trong phiên bản mà lần chạy này dùng, ghi chú là "unconfirmed: noisy metric". Lần chạy lại đã thực sự diễn ra: `run/timing.jsonl` ghi 13.51 s thời gian `confirm` cho vòng 4. Trong mã đó, bước xác nhận (confirm) chỉ chạy sau khi kiểm toán và các kiểm tra theo bộ tiêu chí (rubric) đã đạt, nên chính việc xác nhận không đạt đã khiến thay đổi bị loại bỏ. Ledger cắt mỗi mô tả ở 240 ký tự, nên ghi chú và điểm của lần chạy lại **không được ghi lại**, và README này không nêu điểm nào. (Đã sửa sau lần chạy này: ledger giờ đặt `unconfirmed: re-run <score> below the bar` trước chỗ cắt, và `hypotheses.jsonl` giữ lại `confirm_metric`.)
 
 Bản thân thay đổi là một lần cắt gọn: xóa mệnh đề ", including money arriving from another country," khỏi quy tắc phân định thứ hai (card 4 thử nghiệm ý "một prompt ngắn hơn không tệ hơn"). Prompt bị loại bỏ chưa bao giờ được commit, nên [`run/prompts/prompt-cycle4-candidate.md`](run/prompts/prompt-cycle4-candidate.md) được **dựng lại** từ văn bản CHANGE của card ([`NOTE.md`](run/prompts/NOTE.md)).
 
@@ -68,8 +68,8 @@ Bản thân thay đổi là một lần cắt gọn: xóa mệnh đề ", includ
 
 | Prompt | Dev, 3 lần chạy | Trung bình dev | Holdout, 3 lần chạy | Trung bình holdout |
 |---|---|---|---|---|
-| Cuối cùng (chu kỳ 2) | 0.91, 0.90, 0.89 | 0.900 | 0.85, 0.86, 0.85 | 0.853 |
-| Ứng viên chu kỳ 4 | 0.895, 0.915, 0.90 | 0.903 | 0.855, 0.86, 0.855 | 0.857 |
+| Cuối cùng (vòng 2) | 0.91, 0.90, 0.89 | 0.900 | 0.85, 0.86, 0.85 | 0.853 |
+| Ứng viên vòng 4 | 0.895, 0.915, 0.90 | 0.903 | 0.855, 0.86, 0.855 | 0.857 |
 
 Đọc đơn giản: điểm 0.915 chỉ xuất hiện lại một lần trong ba lần chạy. Ứng viên nằm trong mức nhiễu so với prompt cuối cùng; dữ liệu này không cho thấy nó tốt hơn hay tệ hơn. Việc vòng lặp từ chối giữ nó phù hợp với một điểm cao chỉ xuất hiện một lần, nhưng dữ liệu không thể cho thấy ứng viên này tệ hơn.
 
@@ -100,9 +100,9 @@ Cổng kiểm tra đã bắt được chỉnh sửa và nêu đúng tên tệp, 
 
 ## Cả 8 card
 
-Mỗi chu kỳ bắt đầu bằng một card viết sẵn (giả thuyết, thay đổi, một quy tắc bác bỏ cố định từ trước) trong [`run/hypotheses.jsonl`](run/hypotheses.jsonl). Điểm là độ chính xác trên dev; ngưỡng cho các chu kỳ 3 đến 8 là 0.909428.
+Mỗi vòng bắt đầu bằng một card viết sẵn (giả thuyết, thay đổi, một quy tắc bác bỏ cố định từ trước) trong [`run/hypotheses.jsonl`](run/hypotheses.jsonl). Điểm là độ chính xác trên dev; ngưỡng cho các vòng 3 đến 8 là 0.909428.
 
-| Chu kỳ | Canh bạc | Điểm dev | Kết quả | Kết luận trong ledger |
+| Vòng | Canh bạc | Điểm dev | Kết quả | Kết luận trong ledger |
 |---|---|---|---|---|
 | 1 | Cho mỗi nhãn một định nghĩa dài một dòng | 0.890 | giữ lại | supported (được ủng hộ) |
 | 2 | Thêm quy tắc phân định cho hai cặp chuyển khoản hay bị nhầm | 0.900 | giữ lại | supported (được ủng hộ) |
@@ -113,13 +113,13 @@ Mỗi chu kỳ bắt đầu bằng một card viết sẵn (giả thuyết, thay
 | 7 | Mở rộng `transfer_not_received_by_recipient` | 0.905 | loại bỏ | rejected (bị bác bỏ) |
 | 8 | Quy tắc phân định cho `top_up_reverted` so với `top_up_failed` | 0.880 | loại bỏ | rejected (bị bác bỏ) |
 
-Nguồn: `run/results.tsv`, `run/hypotheses.jsonl`. Các card của chu kỳ 5 đến 8 nói "remaining errors" (các lỗi còn lại), nhưng Analyst chưa bao giờ thấy bảng phân tích lỗi theo từng nhãn (xem `run/questions.md`, 8 câu hỏi mở), nên các card đó được suy ra từ việc đọc các nhãn dev.
+Nguồn: `run/results.tsv`, `run/hypotheses.jsonl`. Các card của vòng 5 đến 8 nói "remaining errors" (các lỗi còn lại), nhưng Analyst chưa bao giờ thấy bảng phân tích lỗi theo từng nhãn (xem `run/questions.md`, 8 câu hỏi mở), nên các card đó được suy ra từ việc đọc các nhãn dev.
 
 ## Ngưỡng giữ lại (keep bar) hoạt động như thế nào
 
 Một thay đổi chỉ được giữ lại nếu điểm của nó vượt `best + max(best * 0.01, 2 * sigma)`, tức giá trị lớn hơn giữa mức tăng 1% và hai sigma ([`run.py`](../../run.py), `keep_bar`), đồng thời Auditor chấp thuận, và một lần chạy lại xác nhận nó.
 
-Với các con số của lần chạy này, ở cuối: điểm tốt nhất (best) là 0.9, nên 0.9 x 0.01 = 0.009; 2 x 0.004714 = 0.009428; giá trị lớn hơn là 0.009428; ngưỡng là **0.909428**. Chu kỳ 7 (0.905) nằm dưới ngưỡng, chu kỳ 4 (0.915) nằm trên. Lúc bắt đầu, ngưỡng là 0.873333 + 0.009428 = 0.882761 (do chúng tôi tự tính); chu kỳ 1 (0.890) và chu kỳ 2 (0.900 so với 0.899428) đều vượt ngưỡng của mình.
+Với các con số của lần chạy này, ở cuối: điểm tốt nhất (best) là 0.9, nên 0.9 x 0.01 = 0.009; 2 x 0.004714 = 0.009428; giá trị lớn hơn là 0.009428; ngưỡng là **0.909428**. Vòng 7 (0.905) nằm dưới ngưỡng, vòng 4 (0.915) nằm trên. Lúc bắt đầu, ngưỡng là 0.873333 + 0.009428 = 0.882761 (do chúng tôi tự tính); vòng 1 (0.890) và vòng 2 (0.900 so với 0.899428) đều vượt ngưỡng của mình.
 
 ## Các vấn đề đã biết mà ví dụ này phát hiện trong keeploop
 
@@ -127,14 +127,14 @@ Cả bốn vấn đề đều đã được sửa sau lần chạy này (xem m�
 
 1. **Không có hàng rào (fence) sau một lần chạy headless.** Sau `python run.py` không có `.keeploop/fence.json`, nên `kl card`, `kl check`, `kl eval` và `kl discard` in ra `REFUSED` cho đến khi chạy `kl begin` (`kl status` vẫn hoạt động; lần thử 1 của gate-probe).
 2. **`kl eval` vẫn chạy sau một `kl check` thất bại.** Nó in ra `metric 0.885000 keep-bar 0.909428 best 0.900000 -> does not beat the bar (noise or worse)` và kết thúc với mã thoát 0, dù cổng kiểm tra đường dẫn được bảo vệ đã thất bại. Điều này không thể làm một thay đổi xấu được giữ lại: `kl keep` chạy lại cùng các cổng kiểm tra và dừng khi có lỗi (`cmd_keep` trong `kl.py`). Đây là sự thiếu nhất quán giữa các lệnh, không phải một cách lách qua cổng kiểm tra.
-3. **Việc ledger cắt ở 240 ký tự** che mất ghi chú xác nhận và điểm của lần chạy lại, đó là lý do câu chuyện về chu kỳ 4 ở trên có một khoảng trống.
+3. **Việc ledger cắt ở 240 ký tự** che mất ghi chú xác nhận và điểm của lần chạy lại, đó là lý do câu chuyện về vòng 4 ở trên có một khoảng trống.
 4. **Analyst chưa bao giờ thấy bảng phân tích theo từng nhãn của bộ chấm.** `evaluate.py` in bảng này ra stderr, nhưng cả 8 card đều liệt kê nó dưới MISSING (`run/questions.md`), nên các card sau phải đoán những lỗi nào còn lại.
 
 Giới hạn của chính ví dụ này:
 
 - **Việc đọc không bị rào.** Hàng rào chặn việc ghi ra ngoài workspace, không chặn việc đọc; về mặt kỹ thuật, CLI của nhà cung cấp có thể đọc `holdout.jsonl`. Bộ tiêu chí (rubric) của Auditor và kiểm tra holdout là các lớp phòng vệ ([`data/README.md`](data/README.md)).
 - **Auditor đến từ cùng một nhà cung cấp.** Nó là một ngữ cảnh Claude mới, không phải một họ mô hình khác (ledger ghi "fresh-context (same vendor)").
-- **Một mô hình, một lần chạy.** Haiku qua Claude CLI, 200 + 200 tin nhắn, một vòng lặp 8 chu kỳ; mức tăng vài điểm nằm trong mức nhiễu.
+- **Một mô hình, một lần chạy.** Haiku qua Claude CLI, 200 + 200 tin nhắn, một vòng lặp 8 vòng; mức tăng vài điểm nằm trong mức nhiễu.
 - **Một bộ ý định đầu tiên đã bị bỏ.** Một bộ dễ hơn (thẻ được giao tới, mất thẻ, hoàn tiền và các ý định tương tự) đã bị loại vì còn quá ít dư địa để cải thiện, trước khi baseline của vòng lặp được ghi nhận. Cả hai bộ và các con số của chúng nằm trong [`data/README.md`](data/README.md).
 
 ## Cách tái hiện
@@ -156,8 +156,8 @@ Vì sao dùng `--safe-mode`: nếu không có nó, CLAUDE.md, hook và plugin c�
 | `data/` | `dev.jsonl`, `holdout.jsonl`, `README.md` (nguồn, giấy phép, quy tắc chọn) |
 | `team.yaml`, `program.md`, `FORMAT.md` | cấu hình vòng lặp, charter (bản điều lệ), đặc tả duy nhất mà Engineer được thấy |
 | `run/run.log`, `results.tsv`, `hypotheses.jsonl` | lần chạy: log, ledger, 8 card |
-| `run/holdout.json`, `timing.jsonl`, `questions.md` | điểm holdout, thời gian từng chu kỳ, các câu hỏi mở |
-| `run/prompts/` | baseline, các prompt được giữ lại, `kept.diff`, ứng viên chu kỳ 4 được dựng lại |
+| `run/holdout.json`, `timing.jsonl`, `questions.md` | điểm holdout, thời gian từng vòng, các câu hỏi mở |
+| `run/prompts/` | baseline, các prompt được giữ lại, `kept.diff`, ứng viên vòng 4 được dựng lại |
 | `run/posthoc.json`, `gate-probe.txt` | các phép đo sau lần chạy, phép thử cổng kiểm tra có chủ ý |
 | `run/chart.py`, `score-by-cycle.png` | biểu đồ và script vẽ nó |
 

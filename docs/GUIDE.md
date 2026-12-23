@@ -688,7 +688,6 @@ docs/SPEC.md  parameters, formats, invariants
 
 - API vendors (Anthropic, OpenAI, Google) behind the same interface
 - A scheduled GitHub Action that runs the loop and opens a PR per run
-- Race mode: two vendors solve the same card in isolation
 
 Versions follow [SemVer](https://semver.org); see [CHANGELOG.md](../CHANGELOG.md).
 
