@@ -581,6 +581,12 @@ def probe(vendor: Vendor, role: str) -> tuple[bool | None, str]:
                 return True, f"answers and can edit files ({took})"
             return False, ("answers, but its edit did not happen: this CLI version may need another "
                            f"flag or a login. Its last words: {res.stderr or said}")
+        if "APPROVED" not in res.text.upper() and not changed:
+            # Grok ends its run at a refused edit: ask again for the word alone (audits ask no edit)
+            try:
+                res = vendor.complete("Reply with exactly one word: APPROVED", role=role, max_tokens=1000, cwd=ws)
+            except VendorUnavailable as exc:
+                return False, str(exc)
         if "APPROVED" not in res.text.upper():
             return False, f"ran, but did not answer the question (not logged in?). Its last words: {said}"
         if changed:

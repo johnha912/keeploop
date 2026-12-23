@@ -150,6 +150,17 @@ class TestDoctorAi(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("Please log in", why)
 
+    def test_probe_accepts_a_cli_that_stops_at_a_refused_edit(self):
+        """Grok ends a headless run at a blocked write: it works as an Auditor all the same."""
+        class Stops(vendors.Vendor):
+            name = "stops"
+
+            def complete(self, prompt, *, role, max_tokens, cwd=None):
+                said = "permission required: Write was not run" if "hello.txt" in prompt else "APPROVED"
+                return vendors.VendorResult(said, 1, 1, "m", 0.0)
+        self.assertEqual(vendors.probe(Stops(), "auditor")[0], True)
+        self.assertFalse(vendors.probe(Stops(), "engineer")[0])
+
     def test_a_timeout_ends_the_whole_process_tree(self):
         mark = Path(self._tmp.name) / "late.txt"
         child = f"import time; time.sleep(2.5); open({mark.as_posix()!r}, 'w').write('x')"
