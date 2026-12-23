@@ -244,4 +244,4 @@ def load_team(path: Path) -> dict:
 
 if __name__ == "__main__":
     setup()
-    print("prepare: done. Next: python run.py --mock --iterations 3")
+    print("prepare: done. Next: your AI reads AGENTS.md. (A demo with no AI: python run.py --mock --iterations 3)")

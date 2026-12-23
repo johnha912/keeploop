@@ -16,7 +16,9 @@ Existing files are never overwritten: a template that would replace your
 evaluate.py is written next to it as evaluate.quickstart.py instead.
 """
 
+import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -122,6 +124,7 @@ if __name__ == "__main__":
 '''),
     "prompt": ("a prompt's accuracy on a labelled set", '''
 import json
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -136,7 +139,7 @@ WORKERS, TIMEOUT_S = 4, 120
 
 
 def ask(system: str, case: dict) -> bool:
-    p = subprocess.run(MODEL_CMD, input=f"{system}\\n\\n{case['input']}", capture_output=True,
+    p = subprocess.run([shutil.which(MODEL_CMD[0]) or MODEL_CMD[0], *MODEL_CMD[1:]], input=f"{system}\\n\\n{case['input']}", capture_output=True,
                        text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_S)
     if p.returncode != 0:
         raise RuntimeError(f"model command exited {p.returncode}: {p.stderr[-300:]}")
@@ -209,9 +212,20 @@ PROMPT_CASES = ('{"input": "Classify the sentiment: I love it", "expected": "pos
                 '{"input": "Classify the sentiment: It broke on day one", "expected": "negative"}\n')
 
 
+# AI commands that read a prompt on stdin, print the answer and change nothing.
+MODEL_CMDS = (["claude", "-p"], ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check"],
+              ["copilot", "--silent", "--no-ask-user"], ["qwen", "--approval-mode", "plan"], ["grok", "-p"],
+              ["vibe", "-p", "--approval-policy", "ask"], ["opencode", "run", "--agent", "plan"])
+
+
+def model_cmd() -> list[str]:
+    """The first AI command installed here, for an evaluate.py that asks a model."""
+    return next((c for c in MODEL_CMDS if shutil.which(c[0])), MODEL_CMDS[0])
+
+
 def template_text(name: str) -> str:
     what, body = TEMPLATES[name]
-    return HEADER.format(what=what, name=name) + body
+    return HEADER.format(what=what, name=name) + body.replace('["claude", "-p"]', json.dumps(model_cmd()), 1)
 
 
 def _git_top(path: Path) -> Path | None:
@@ -274,17 +288,34 @@ def quickstart(name: str, workspace: Path | None, dest: Path | None, *, rewrite:
 
 # --- keeploop-lite ledger -> CLI project ----------------------------------------
 
+# The ledger's labels in each language of lite/, and what `kl import-lite` calls them.
+LITE_LABELS = (
+    ("KEEPLOOP-LITE LEDGER", ("SỔ GHI KEEPLOOP-LITE", "REGISTRO KEEPLOOP-LITE", "CATATAN KEEPLOOP-LITE")),
+    ("Artifact:", ("Sản phẩm:", "Bài:", "Artefacto:", "Artefato:", "Texto:", "Artefak:", "Naskah:", "Work:")),
+    ("Scorecard", ("Bảng chấm điểm", "Rúbrica", "Critérios", "Rubrik")),
+    ("Gates (pass/fail):", ("Cổng (đạt/trượt):", "Điều bắt buộc (đạt/trượt):", "Requisitos (pasa/no pasa):",
+                            "Requisitos (passa/não passa):", "Syarat (lolos/gagal):", "Must-haves (pass/fail):")),
+    ("Team:", ("Nhóm:", "Equipo:", "Equipe:", "Tim:")),
+    ("Lessons:", ("Bài học:", "Lecciones:", "Lições:", "Pelajaran:")),
+    ("Best version", ("Phiên bản tốt nhất", "Mejor versión", "Melhor versão", "Versi terbaik")),
+)
+
+
 def parse_lite(text: str) -> dict:
-    """A KEEPLOOP-LITE LEDGER block (lite/KEEPLOOP-LITE.md, section 7) -> its fields."""
+    """A KEEPLOOP-LITE LEDGER block (lite/KEEPLOOP-LITE.md, section 7) -> its fields.
+    The same block in any language of lite/ works: its labels are turned into English."""
+    for en, others in LITE_LABELS:  # only at the start of a line, never inside the person's text
+        text = re.sub(rf"^(?:{'|'.join(map(re.escape, others))})", en, text, flags=re.M)
     if "KEEPLOOP-LITE LEDGER" not in text:
-        raise SystemExit("refused: no `KEEPLOOP-LITE LEDGER` block in that file")
+        raise SystemExit("refused: no keeploop-lite ledger in that file. In the chat, say **status** "
+                         "(not save) to print the full ledger, and copy that")
     body = text.rsplit("KEEPLOOP-LITE LEDGER", 1)[1]  # the latest ledger in the file
     body = body.split("```", 1)[0] if "```" in body else body
 
     def field(name):
         m = re.search(rf"^{name}:\s*(.*)$", body, re.M)
         return m.group(1).strip() if m else ""
-    sc = re.search(r"^Scorecard[^\n]*max\s*(\d+)[^\n]*\n((?:\d+\..*\n?)+)", body, re.M)
+    sc = re.search(r"^Scorecard[^\n]*(?:max|tối đa|m[aá]x|maks)\.?\s*(\d+)[^\n]*\n((?:\d+\..*\n?)+)", body, re.M)
     if not sc:
         raise SystemExit("refused: the ledger has no numbered Scorecard")
     criteria = [re.sub(r"^\d+\.\s*", "", x).strip() for x in sc.group(2).strip().splitlines()]
@@ -313,6 +344,7 @@ Usage:  python evaluate.py <workspace-dir>
 """
 
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -322,7 +354,7 @@ ARTIFACT = "artifact.md"
 CRITERIA = {criteria!r}
 MAX_WORDS = {max_words!r}   # from the gates; None = no word limit
 GATES = {gates!r}
-JUDGE_CMD = ["claude", "-p"]
+JUDGE_CMD = {judge!r}
 REPEATS, TIMEOUT_S = 3, 180
 
 
@@ -332,7 +364,7 @@ def judge(text: str) -> float:
               f"description. Be strict and do not reward length.\\n\\nCriteria:\\n{{lines}}\\n\\n"
               f"Text:\\n<<<\\n{{text}}\\n>>>\\n\\nAnswer with exactly one line per criterion: "
               f"`<number>. <score>` and nothing else.")
-    p = subprocess.run(JUDGE_CMD, input=prompt, capture_output=True, text=True, encoding="utf-8",
+    p = subprocess.run([shutil.which(JUDGE_CMD[0]) or JUDGE_CMD[0], *JUDGE_CMD[1:]], input=prompt, capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=TIMEOUT_S)
     if p.returncode != 0:
         raise RuntimeError(f"judge exited {{p.returncode}}: {{p.stderr[-300:]}}")
@@ -382,10 +414,11 @@ def import_lite(ledger_file: Path, dest: Path, *, rewrite: bool, src: Path | Non
     subprocess.run(["git", "add", "-A"], cwd=ws, check=True)
     subprocess.run(["git", *GIT_AUTHOR, "commit", "-qm", "keeploop: best version from the lite session"],
                    cwd=ws, check=True)
-    m = re.search(r"under (\d+) words", led["gates"], re.I)
+    m = re.search(r"(?:under|dưới|menos de|di bawah|kurang dari)\s+(\d+)\s+(?:words|từ|chữ|palabras|palavras|kata)",
+                  led["gates"], re.I)
     (root / "evaluate.py").write_text(LITE_EVAL.format(
         max_total=10 * len(led["criteria"]), criteria=led["criteria"],
-        max_words=int(m.group(1)) if m else None, gates=led["gates"]), encoding="utf-8")
+        max_words=int(m.group(1)) if m else None, gates=led["gates"], judge=model_cmd()), encoding="utf-8")
     _set_workspace(root / "team.yaml", "../artifact")
     team = root / "team.yaml"
     team.write_text(team.read_text(encoding="utf-8").replace(

@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -239,6 +240,23 @@ class TestQuickstart(Tmp):
         self.assertIn("MAX_WORDS = 30", src)
         self.assertEqual(py(ROOT / "kl.py", "import-lite", ROOT / "README.md",
                             self.tmp / "x").returncode, 1)
+
+    def test_import_lite_reads_every_language(self):
+        """`kl import-lite` is promised in every README, so it reads each language's ledger."""
+        for p in sorted((ROOT / "lite").glob("EXAMPLE*.md")):
+            with self.subTest(file=p.name):
+                led = quickstart.parse_lite(p.read_text(encoding="utf-8"))
+                self.assertTrue(led["artifact"] and led["team"] and led["lessons"] and led["gates"], led)
+                self.assertEqual(led["max"], 10 * len(led["criteria"]))
+                self.assertGreaterEqual(len(led["rows"]), 3)
+
+    def test_a_template_that_asks_a_model_uses_the_ai_you_have(self):
+        with mock.patch.object(quickstart.shutil, "which", lambda n: "/bin/x" if n == "qwen" else None):
+            text = quickstart.template_text("prompt")
+        self.assertIn('MODEL_CMD = ["qwen", "--approval-mode", "plan"]', text)
+        ast.parse(text)
+        with mock.patch.object(quickstart.shutil, "which", lambda n: None):
+            self.assertIn('MODEL_CMD = ["claude", "-p"]', quickstart.template_text("prompt"))
 
 
 class TestGlobalLessons(Tmp):

@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -31,7 +32,7 @@ if "--edit" in sys.argv:
     open(os.path.join(os.environ.get("PWD") or os.getcwd(), "hello.txt"), "w").write("hello")
 if "--quiet-fail" in sys.argv:
     sys.stderr.write("\\x1b[31mlog in first\\x1b[0m\\n")
-print("APPROVED")
+print("Please log in" if "--login" in sys.argv else "APPROVED")
 """
 
 
@@ -41,11 +42,11 @@ class Calls(unittest.TestCase):
     def call(self, name, role, prompt="do it", model=None, binary="/bin/x"):
         seen = {}
 
-        def fake(argv, **kw):
-            seen.update(argv=argv, **kw)
+        def fake(argv, stdin, timeout_s, **kw):
+            seen.update(argv=argv, input=stdin, **kw)
             return subprocess.CompletedProcess(argv, 0, "ok", "")
         with mock.patch.object(vendors.shutil, "which", lambda n: binary), \
-                mock.patch.object(vendors.subprocess, "run", fake):
+                mock.patch.object(vendors, "run_tree", fake):
             vendors.get_vendor(name, model=model).complete(prompt, role=role, max_tokens=9, cwd=ROOT)
         return seen
 
@@ -100,6 +101,16 @@ class TestFamilies(unittest.TestCase):
         self.assertEqual(problems("gpt-x"), [])
         self.assertIn("same model family", problems("claude-x")[0])
         self.assertIn("set roles.auditor.model", problems(None)[0])
+        self.assertIn("does not know whose model", problems("mystery-9")[0])
+
+    def test_custom_vendors_state_their_family(self):
+        mine = {"mine": {"cmd": "mine", "family": "Claude"}, "blank": {"cmd": "blank"}}
+
+        def problems(eng, aud):
+            return vendors.audit_route_problems({"engineer": {"vendor": eng}, "auditor": {"vendor": aud}},
+                                                mine, lambda n: True)
+        self.assertIn("same model family", problems("mine", "claude-cli")[0])
+        self.assertIn("engineer vendor blank: unknown", problems("blank", "codex-cli")[0])
 
 
 class TestVerdictsAndCards(unittest.TestCase):
@@ -133,8 +144,28 @@ class TestDoctorAi(unittest.TestCase):
         self.assertIn("log in first", why)
         self.assertNotIn("\x1b", why)
         ok, why = vendors.probe(self.vendor(read="--edit"), "auditor")
-        self.assertFalse(ok)
+        self.assertIsNone(ok)  # usable: the loop checks after each call
         self.assertIn("read-only role", why)
+        ok, why = vendors.probe(self.vendor(read="--login"), "auditor")  # exit 0, but no answer
+        self.assertFalse(ok)
+        self.assertIn("Please log in", why)
+
+    def test_a_timeout_ends_the_whole_process_tree(self):
+        mark = Path(self._tmp.name) / "late.txt"
+        child = f"import time; time.sleep(2.5); open({mark.as_posix()!r}, 'w').write('x')"
+        parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
+        with self.assertRaises(subprocess.TimeoutExpired):
+            vendors.run_tree([sys.executable, "-c", parent], "", 1)
+        time.sleep(2.5)
+        self.assertFalse(mark.exists(), "a CLI kept working after its timeout")
+
+    def test_a_failure_names_the_keys_that_were_hidden(self):
+        self.fake.write_text("raise SystemExit('no credentials')", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"OTHER_API_KEY": "s3cret"}):
+            ok, why = vendors.probe(self.vendor(), "engineer")
+        self.assertFalse(ok)
+        self.assertIn("OTHER_API_KEY", why)
+        self.assertNotIn("s3cret", why)
 
     def test_the_command_needs_no_ai_and_reports_each_one(self):
         p = Project(self._tmp.name)
@@ -142,6 +173,43 @@ class TestDoctorAi(unittest.TestCase):
         self.assertIn("none is needed", p.out)
         self.assertEqual(p.kl("doctor", "--ai", "no-such-cli"), 1)
         self.assertIn("FAIL no-such-cli as engineer", p.out)
+
+
+class TestKlUsesTheConfiguredModel(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+
+    def test_kl_audit_runs_the_auditors_model(self):
+        def edit(t):
+            return t.replace("  auditor:\n    vendor: mock", "  auditor:\n    vendor: codex-cli\n    model: m-7", 1)
+        p = Project(self._tmp.name, edit_team=edit)
+        self.assertEqual(p.kl("begin"), 0, p.out)
+        self.assertEqual(p.card(), 0, p.out)
+        p.edit(learning_rate=0.03)
+        seen = []
+
+        def fake(self, prompt, **kw):
+            seen.append(self.model)
+            return vendors.VendorResult("APPROVED", 1, 1, self.name, 0.1)
+        with mock.patch.object(vendors.CliVendor, "available", lambda v: True), \
+                mock.patch.object(vendors.CliVendor, "complete", fake):
+            self.assertEqual(p.kl("audit", "--vendor", "codex-cli"), 0, p.out)
+        self.assertEqual(seen, ["m-7"])
+
+    def test_begin_refuses_a_run_that_belongs_to_another_workspace(self):
+        p = Project(self._tmp.name)
+        self.assertEqual(p.kl("begin"), 0, p.out)
+        other = Path(self._tmp.name) / "other"
+        other.mkdir()
+        (other / "a.txt").write_text("a", encoding="utf-8")
+        for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=a", "-c", "user.email=a@b", "commit", "-qm", "i"]):
+            subprocess.run(["git", *args], cwd=other, check=True, capture_output=True)
+        team = p.work / "team.yaml"
+        team.write_text(re.sub(r"(?m)^workspace: .*$", lambda m: f"workspace: {other.as_posix()}",
+                               team.read_text(encoding="utf-8")), encoding="utf-8")
+        self.assertEqual(p.kl("begin", "--accept-changes"), 1)
+        self.assertIn("belongs to another workspace", p.out)
 
 
 class TestSkillFiles(unittest.TestCase):

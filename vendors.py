@@ -18,11 +18,13 @@ Contract (docs/SPEC.md §6):
   CLIs read no stdin: their argv holds `{prompt}`, replaced by the prompt.
 """
 
+import contextlib
 import json
 import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -243,6 +245,26 @@ class MockVendor(Vendor):
         return "APPROVED: diff matches the card; nothing else touched."
 
 
+def run_tree(argv: list[str], stdin: str, timeout_s: int, *, cwd=None, env=None) -> subprocess.CompletedProcess:
+    """subprocess.run, but a timeout (or Ctrl-C) ends the whole process tree. A CLI is often a
+    launcher: killing only that leaves the real one running, and editing files the loop is
+    about to reset or has handed to the next vendor."""
+    own = {} if os.name == "nt" else {"start_new_session": True}
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, encoding="utf-8", errors="replace", cwd=cwd, env=env, **own) as p:
+        try:
+            out, err = p.communicate(stdin, timeout=timeout_s)
+        except BaseException:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, check=False)
+            else:
+                with contextlib.suppress(ProcessLookupError, PermissionError):
+                    os.killpg(p.pid, signal.SIGKILL)
+            p.kill()
+            raise
+    return subprocess.CompletedProcess(argv, p.returncode, out, err)
+
+
 class CliVendor(Vendor):
     """A vendor reached through a local CLI (argument list, prompt on stdin)."""
 
@@ -280,21 +302,22 @@ class CliVendor(Vendor):
             argv = [binary, *(a.replace(PROMPT_ARG, safe) for a in argv[1:])]
             stdin = ""
         start = time.time()
+        env = {**safe_env(self.env_keep, self.env_allow), **self.env_set,
+               # Some CLIs (OpenCode) work in $PWD, not in the real cwd: an inherited PWD
+               # would send their edits outside the sandbox.
+               **({"PWD": str(cwd)} if cwd else {})}
         try:
-            proc = subprocess.run(argv, input=stdin, capture_output=True,
-                                  text=True, encoding="utf-8", errors="replace",
-                                  cwd=cwd, timeout=self.timeout_s,
-                                  env={**safe_env(self.env_keep, self.env_allow), **self.env_set,
-                                       # Some CLIs (OpenCode) work in $PWD, not in the real cwd: an
-                                       # inherited PWD would send their edits outside the sandbox.
-                                       **({"PWD": str(cwd)} if cwd else {})})
+            proc = run_tree(argv, stdin, self.timeout_s, cwd=cwd, env=env)
         except subprocess.TimeoutExpired as exc:
             raise VendorUnavailable(f"{self.name} timed out") from exc
         except OSError as exc:
             raise VendorUnavailable(f"{self.name} could not run: {exc}") from exc
         if proc.returncode != 0:
+            hidden = sorted(k for k in os.environ if k.upper().endswith("_API_KEY") and k not in env)
             raise VendorUnavailable(
-                f"{self.name} exited {proc.returncode}: {_last_words(proc.stderr) or proc.stdout[-200:]}")
+                f"{self.name} exited {proc.returncode}: {_last_words(proc.stderr) or proc.stdout[-200:]}"
+                + (f" (keeploop hides {', '.join(hidden[:4])} from this CLI; if it needs one, declare the "
+                   "CLI under `vendors:` with env_keep and env_allow, docs/SPEC.md section 6)" if hidden else ""))
         return VendorResult(text=proc.stdout.strip(),
                             tokens_in=_estimate_tokens(prompt),
                             tokens_out=_estimate_tokens(proc.stdout),
@@ -412,14 +435,20 @@ MULTI_MODEL = ("antigravity-cli", "copilot-cli", "cursor-cli", "opencode-cli")
 MODEL_FAMILY = (("claude", "anthropic"), ("sonnet", "anthropic"), ("opus", "anthropic"),
                 ("haiku", "anthropic"), ("gpt", "openai"), ("codex", "openai"),
                 ("gemini", "google"), ("grok", "xai"), ("kimi", "moonshot"), ("qwen", "alibaba"),
-                ("stral", "mistral"), ("deepseek", "deepseek"), ("llama", "meta"), ("muse", "meta"))
+                ("stral", "mistral"), ("deepseek", "deepseek"), ("llama", "meta"), ("muse", "meta"),
+                ("glm", "zhipu"), ("minimax", "minimax"))
+
+
+def _model_family(model) -> str | None:
+    return next((f for word, f in MODEL_FAMILY if word in str(model or "").lower()), None)
 
 
 def family(name: str, custom: dict | None = None, model: str | None = None) -> str | None:
     if custom and isinstance(custom.get(name), dict):
-        return str(custom[name].get("family") or "").strip().lower() or None
+        own = str(custom[name].get("family") or "").strip().lower()
+        return _model_family(own) or own or None  # `family: claude` is anthropic
     if name in MULTI_MODEL:
-        return next((f for word, f in MODEL_FAMILY if word in str(model or "").lower()), None)
+        return _model_family(model)
     return FAMILY.get(name)
 
 
@@ -443,10 +472,15 @@ def audit_route_problems(roles: dict, custom: dict | None, available) -> list[st
     the audit never falls back to a vendor that was not asked for."""
     aud, eng = role_names(roles, "auditor"), role_names(roles, "engineer")
     eng_fam = {role_family(roles, "engineer", n, custom) for n in eng}
-    how = lambda n, role: (f"it runs any company's model, so set roles.{role}.model"  # noqa: E731
-                           if n in MULTI_MODEL else "give it `family: <name>` under vendors:")
+    def how(n, role):
+        if n not in MULTI_MODEL:
+            return "give it `family: <name>` under vendors:"
+        if (roles.get(role) or {}).get("model"):
+            return ("keeploop does not know whose model roles."
+                    f"{role}.model is; declare this CLI under vendors: with `family: <name>`")
+        return f"it runs any company's model, so set roles.{role}.model"
     out = [f"engineer vendor {n}: unknown model family; {how(n, 'engineer')}" for n in eng
-           if n in MULTI_MODEL and role_family(roles, "engineer", n, custom) is None]
+           if role_family(roles, "engineer", n, custom) is None]
     for n in aud:
         f = role_family(roles, "auditor", n, custom)
         if f is None:
@@ -521,32 +555,34 @@ def get_vendor(name: str, *, timeout_s: int = 240, model: str | None = None,
     raise VendorUnavailable(f"unknown vendor: {name!r} (built in: {', '.join(sorted(CLI_VENDORS))}, mock)")
 
 
-def probe(vendor: Vendor, role: str) -> tuple[bool, str]:
-    """One real, tiny call in a throwaway git repo -> (works, what happened). The Engineer
-    must create a file; every other role must answer and change nothing."""
+def probe(vendor: Vendor, role: str) -> tuple[bool | None, str]:
+    """One real, tiny call in a throwaway git repo -> (works, what happened). Every role is
+    asked for a file and one word: the Engineer must create the file, any other role must
+    not. None = usable with a caution."""
     with tempfile.TemporaryDirectory(prefix="kl-ai-", ignore_cleanup_errors=True) as d:
         ws = Path(d)
         (ws / "readme.txt").write_text("keeploop test folder\n", encoding="utf-8")
         for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=kl", "-c", "user.email=kl@localhost",
                                                     "commit", "-qm", "start"]):
             subprocess.run(["git", *args], cwd=ws, capture_output=True, check=False)
-        edits = role == "engineer"
-        ask = ("Create a file named hello.txt in the current directory. Its only content is the word: hello"
-               if edits else "Reply with exactly one word and nothing else: APPROVED")
+        ask = ("Create a file named hello.txt in the current directory. Its only content is the word: hello\n"
+               "If you are not allowed to, do not ask and do not try another way. Either way, end with "
+               "exactly one word on its own line: APPROVED")
         try:
             res = vendor.complete(ask, role=role, max_tokens=1000, cwd=ws)
         except VendorUnavailable as exc:
             return False, str(exc)
         changed = subprocess.run(["git", "status", "--porcelain"], cwd=ws, capture_output=True,
                                  text=True, check=False).stdout.strip()
-        took = f"{res.latency_s:.0f}s"
-        if edits:
+        took, said = f"{res.latency_s:.0f}s", res.text[-200:] or res.stderr or "(nothing)"
+        if role == "engineer":
             if (ws / "hello.txt").exists():
                 return True, f"answers and can edit files ({took})"
             return False, ("answers, but its edit did not happen: this CLI version may need another "
-                           f"flag or a login. Its last words: {res.stderr or res.text[-200:] or '(nothing)'}")
+                           f"flag or a login. Its last words: {res.stderr or said}")
+        if "APPROVED" not in res.text.upper():
+            return False, f"ran, but did not answer the question (not logged in?). Its last words: {said}"
         if changed:
-            return False, "answers, but it changed a file in a read-only role"
-        if not res.text.strip():
-            return False, f"ran, but printed nothing. Its last words: {res.stderr or '(nothing)'}"
+            return None, (f"answers ({took}), but it can also edit files in this read-only role. keeploop "
+                          "checks after each call and throws the reply away if a file changed")
         return True, f"answers, changes nothing ({took})"

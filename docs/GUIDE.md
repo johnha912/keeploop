@@ -212,7 +212,7 @@ next line is what the loop itself spends per cycle (an estimate from the prompt
 and reply size, for headless runs), so you can set what it won next to what it
 cost. Both come from the ledger; nothing extra runs.
 
-### Another model family reads every diff (opt-in)
+### Another company's AI does the audit (opt-in)
 
 A model grading its own family's work tends to be lenient. To make the Auditor a
 different family from the Engineer, name it and switch the rule on:

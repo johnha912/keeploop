@@ -50,7 +50,9 @@ gate, record and refuse. You do the thinking. Nothing counts as done until
 `kl` says so. This file is complete on its own: it works in any tool that
 reads AGENTS.md, with or without subagents.
 
-Run every command from the repo root: `python kl.py <command>`.
+Run every command from the repo root: `python kl.py <command>` (`python3` if there is no
+`python`). If your sandbox blocks the network, a folder beside the project or `.git`, ask the
+user to allow it: the loop commits to a git worktree next to their project.
 
 **The user never types `kl`.** You run it. The user talks in plain words.
 When they ask to improve, speed up, fix or tune anything a number can
@@ -98,9 +100,9 @@ only what `kl` prints.
 ## Pointing keeploop at the user's own repo (first time)
 
 Out of the box the workspace is the demo `.keeploop/workspace`. To improve
-the user's own project, the human makes these changes before `kl begin`.
-You draft each one for them to approve and save, and give them any command
-ready to paste; you never write them yourself (see Hard rules):
+the user's own project, these changes come before `kl begin`. Draft each one, show it,
+and write it only after the human approves that exact text; from `kl begin` on you never
+touch these files (see Hard rules). Use a fresh keeploop folder per project:
 
 1. A separate git worktree of their project for the loop, so a reset never
    touches their working copy: `git -C <their repo> worktree add <path> -b keeploop`.
@@ -153,7 +155,7 @@ see your reasoning, only the card, the diff and the metric.
 
 ## Hard rules
 
-- Never edit protected paths, `evaluate.py`, `holdout.py`, `program.md`, `team.yaml`, or anything in `.keeploop/`. Only the human does.
+- After `kl begin`, never edit protected paths, `evaluate.py`, `holdout.py`, `program.md`, `team.yaml`, or anything in `.keeploop/`, and add no file to this folder. Only the human does. Your tool's own settings go in before `kl begin`.
 - Never commit by hand. Only `kl keep` commits. Asserting that something improved changes nothing.
 - Anything unknown goes under `MISSING:`, which lands in `.keeploop/questions.md` for the human. Never guess, never fill a gap with a fluent claim.
 - Any progress claim to the user pastes the output of `python kl.py report` verbatim. Never quote numbers from memory.
@@ -185,7 +187,7 @@ In this interactive mode you have the same file rights as `kl`. Its fence snapsh
 
 ## Command list
 
-`begin` `next` `try` `handoff` `apply` `status` `card` `debate` `check` `eval` `audit --vendor` `keep` `discard` `report` `slow` `recall` `map` `lesson` `scout` `staff` `pack new` `cite` `init` `run`. `python kl.py --help` has one line each.
+`doctor` `doctor --ai` `level` `begin` `next` `try` `handoff` `apply` `status` `card` `debate` `check` `eval` `audit --vendor` `keep` `discard` `report` `slow` `recall` `map` `lesson` `scout` `staff` `pack new` `cite` `init` `run`. `python kl.py --help` has one line each.
 <!-- END AGENTS.md -->
 
 ## 4. Chat-mode rules (you have no files and no terminal)

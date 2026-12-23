@@ -54,6 +54,7 @@ import json
 import math
 import re
 import statistics
+import subprocess
 import time
 from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
@@ -263,9 +264,20 @@ def _stop_on_fail(c, fail) -> None:
 
 # --- commands ---------------------------------------------------------------
 
+def _has_commit(workspace, commit: str) -> bool:
+    try:
+        return R.git(workspace, "cat-file", "-t", commit).strip() == "commit"
+    except subprocess.CalledProcessError:
+        return False
+
+
 def cmd_begin(c, a) -> int:
     if problem := R.workspace_error(c.root, c.workspace):
         raise Refuse(problem)
+    best = R._read_json(c.state / "best.json")
+    if best.get("commit") and not _has_commit(c.workspace, best["commit"]):
+        raise Refuse(f"the run saved in {c.state} belongs to another workspace, not {c.workspace}. For a new "
+                     f"project, rename that folder (it keeps the old run) and run `{kl()} begin` again")
     mark = c.state / "tampered.txt"  # left by a run.py that stopped on a broken fence
     if mark.exists() and not a.accept_changes:
         raise Refuse(f"the last run.py stopped on a broken fence ({mark}): a human must "
@@ -275,7 +287,6 @@ def cmd_begin(c, a) -> int:
         _fence_check(c)  # a resumed session must not launder an earlier change
         if fence.get("best_sha") != _sha_file(c.state / "best.json"):
             raise Refuse("best.json changed outside kl; inspect it, then --accept-changes")
-    best = R._read_json(c.state / "best.json")
     if best.get("metric") is None:
         summary, error = R.take_baseline(
             c.state, c.loop_cfg, lambda script="evaluate.py": _evaluate(c, script), (c.root / "holdout.py").exists(),
@@ -504,14 +515,17 @@ def cmd_audit(c, a) -> int:
         if metric is None:
             raise Refuse(f"evaluation crashed: {error}")
     extra = {"custom": c.team["vendors"]} if isinstance(c.team.get("vendors"), dict) else {}
+    model, spec = a.model, c.roles.get("auditor") or {}
+    if not model and a.vendor in vendors.role_names(c.roles, "auditor"):
+        model = (spec.get("heavy_model") if heavy else None) or spec.get("model")
     if c.loop_cfg["cross_vendor_audit"]:
         eng = vendors.role_names(c.roles, "engineer")
-        mine = vendors.family(a.vendor, _custom(c), a.model or (c.roles.get("auditor") or {}).get("model"))
+        mine = vendors.family(a.vendor, _custom(c), model)
         if mine is None or mine in {vendors.role_family(c.roles, "engineer", n, _custom(c)) for n in eng}:
             raise Refuse(f"loop.cross_vendor_audit: {a.vendor} ({mine or 'unknown family'}) is not "
                          f"another model family than the engineer ({', '.join(eng)})")
     try:
-        v = vendors.get_vendor(a.vendor, timeout_s=c.loop_cfg["vendor_timeout_s"], model=a.model, **extra)
+        v = vendors.get_vendor(a.vendor, timeout_s=c.loop_cfg["vendor_timeout_s"], model=model, **extra)
         if not v.available():
             raise vendors.VendorUnavailable(f"{a.vendor} is not installed")
         prompt = _audit_prompt(c, cy, best, diff, heavy, metric)
@@ -1706,11 +1720,14 @@ def ai_doctor(c, names: str) -> int:
     that renamed a flag, or was never logged in, is found here and not mid-loop."""
     found = [n for n in vendors.CLI_VENDORS if _vendor_answers(c, n)]
     print("AI CLIs found on this computer: " + (", ".join(found) or "none"))
+    def models(role, name):  # what team.yaml would really run, the Auditor's heavy_model too
+        spec = (c.roles.get(role) or {}) if name in vendors.role_names(c.roles, role) else {}
+        return [spec.get("model")] + ([spec["heavy_model"]] if role == "auditor" and spec.get("heavy_model") else [])
     if names:
-        jobs = [(n.strip(), r, None) for n in names.split(",") if n.strip() for r in ("engineer", "auditor")]
+        pairs = [(n.strip(), r) for n in names.split(",") if n.strip() for r in ("engineer", "auditor")]
     else:
-        jobs = [(n, r, (c.roles.get(r) or {}).get("model")) for r in ("analyst", "engineer", "auditor")
-                for n in vendors.role_names(c.roles, r)]
+        pairs = [(n, r) for r in ("analyst", "engineer", "auditor") for n in vendors.role_names(c.roles, r)]
+    jobs = [(n, r, m) for n, r in pairs for m in models(r, n)]
     jobs = [j for j in dict.fromkeys(jobs) if j[0] != "mock"]
     if not jobs:
         print("team.yaml names no AI CLI, and none is needed: the AI you are chatting with does the\n"
@@ -1724,8 +1741,9 @@ def ai_doctor(c, names: str) -> int:
             ok, text = vendors.probe(v, role)
         except vendors.VendorUnavailable as exc:
             ok, text = False, str(exc)
-        bad += not ok
-        print(f"{'OK  ' if ok else 'FAIL'} {name} as {role}: {text}")
+        bad += ok is False
+        mark = "NOTE" if ok is None else "OK  " if ok else "FAIL"
+        print(f"{mark} {name} as {role}{f' ({model})' if model else ''}: {text}", flush=True)
     return 1 if bad else 0
 
 
@@ -1775,8 +1793,11 @@ def audit_doctor(c) -> tuple[list[str], list[str]]:
         return ["CONFIG ERROR: loop.cross_vendor_audit: " + p for p in problems], []
     fam = lambda role: ", ".join(f"{n} ({vendors.role_family(roles, role, n, custom)})"  # noqa: E731
                                  for n in vendors.role_names(roles, role))
-    return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: "
-                "another model family reads every diff"]
+    if vendors.role_names(roles, "engineer") == ["mock"]:
+        return [], [f"cross-vendor audit: auditor {fam('auditor')}; the engineer is the AI you chat with, and "
+                    "kl cannot tell whose it is: check that the auditor comes from another company"]
+    return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: another model family "
+                "does the audits (heavy and borderline changes; every keep with audit_every_keep: true)"]
 
 
 def guard_doctor(guards: list, best: dict, loop_cfg: dict) -> tuple[list[str], list[str]]:
