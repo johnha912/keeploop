@@ -67,7 +67,7 @@ h2 span { display: block; color: var(--ink2); font-weight: 800; }
   <h2 style="margin-top:14px">One brief in.<span>One decision out.</span></h2>
   <div class="cardx term" style="left:0;width:1150px;top:300px;height:470px" id="term"></div>
   <div style="position:absolute;left:1210px;top:300px;width:550px">
-    <div class="lab">in Claude Code</div><div class="pill" style="margin-top:12px">/keeploop 3</div>
+    <div class="lab">or just tell your AI</div><div class="pill" style="margin-top:12px">"run 3 keeploop cycles"</div>
     <div class="lab" style="margin-top:40px">in a chat</div><div class="pill" style="margin-top:12px">"run 3 cycles"</div>
     <div class="lab" style="margin-top:40px">no repo access</div><div class="pill" style="margin-top:12px">kl handoff · kl apply</div>
     <div class="cap" style="margin-top:6px">one paste out, one reply in</div></div>
@@ -95,11 +95,11 @@ h2 span { display: block; color: var(--ink2); font-weight: 800; }
 
 <section id="s7">
   <div class="kick">06 · works where you already are</div>
-  <h2 style="margin-top:14px">Chat or code.<span>No new app to learn.</span></h2>
-  <div style="position:absolute;left:0;top:320px;width:820px"><div class="lab" style="margin-bottom:18px">chat apps · paste one file</div>
-    <span class="pill">ChatGPT</span><span class="pill">Gemini</span><span class="pill">Claude</span><span class="pill">Perplexity</span></div>
-  <div style="position:absolute;left:900px;top:320px;width:900px"><div class="lab" style="margin-bottom:18px">coding agents · one prompt</div>
-    <span class="pill">Claude Code</span><span class="pill">Codex</span><span class="pill">Cursor</span><span class="pill">Copilot</span><span class="pill">Gemini CLI</span></div>
+  <h2 style="margin-top:14px">Your AI. Chat or code.<span>No new app to learn.</span></h2>
+  <div style="position:absolute;left:0;top:320px;width:820px"><div class="lab" style="margin-bottom:18px">your AI chat · paste one file</div>
+    <span class="pill">a post</span><span class="pill">a CV</span><span class="pill">a plan</span><span class="pill">an email</span></div>
+  <div style="position:absolute;left:900px;top:320px;width:900px"><div class="lab" style="margin-bottom:18px">your coding AI · one prompt</div>
+    <span class="pill">in the terminal</span><span class="pill">in the editor</span></div>
   <div class="note" style="position:absolute;left:0;top:600px;font-size:28px">keeploop itself is not an AI: a small Python tool with no dependencies, no telemetry and no API keys.</div>
 </section>
 
@@ -133,7 +133,7 @@ const R1 = [["ceo", "CEO", "works with you"], ["analyst", "Analyst", "proposes"]
 
 /* s2: the interview (lite/EXAMPLE.md, illustrative) */
 const chat = document.getElementById("chat");
-const M2 = X.chat.map((m, i) => mk(chat, "msg " + (m.who === "AI" ? "ai" : "me"), m.text, `top:${24 + i * 96}px`));
+const M2 = X.chat.map((m, i) => mk(chat, "msg " + (m.who === "AI" ? "ai" : "me"), m.text, `top:${24 + i * 114}px`));
 document.getElementById("s2cap").textContent = X.chat_source;
 
 /* s3: two teams */
