@@ -27,35 +27,35 @@ sys.path.insert(0, str(ROOT))
 LANG = {
     "en": {"head": "KEEPLOOP-LITE STATE", "after": "(after cycle {n})",
            "fields": ["Score (locked since cycle 0", "Best so far:", "Best version:", "Discarded:", "Lessons:"],
-           "save": "**save**: print the state block", "save_mini": "**save**: the state block only",
+           "save": "**save**: print the state block", "save_mini": "**save**: the state block, the best version in full",
            "six": "About every 6 cycles", "cap": "300 words", "best_line": "Best so far: cycle 3,",
            "ledger_head": "KEEPLOOP-LITE LEDGER", "ledger_best": "Best version (cycle 3):",
            "pass": "PASS", "fail": "FAIL",
            "other_ai": "an AI from another company", "no_worse": "must not get worse than the best"},
-    "vi": {"head": "TRẠNG THÁI KEEPLOOP-LITE", "after": "(sau chu kỳ {n})",
-           "fields": ["Điểm (khóa từ chu kỳ 0", "Tốt nhất đến giờ:", "Phiên bản tốt nhất:", "Đã bỏ:", "Bài học:"],
-           "save": "**lưu**: chỉ in khối trạng thái", "save_mini": "**lưu**: chỉ in khối trạng thái",
-           "six": "hoảng mỗi 6 chu kỳ", "cap": "300 từ", "best_line": "Tốt nhất đến giờ: chu kỳ 3,",
-           "ledger_head": "SỔ GHI KEEPLOOP-LITE", "ledger_best": "Phiên bản tốt nhất (chu kỳ 3):",
+    "vi": {"head": "TRẠNG THÁI KEEPLOOP-LITE", "after": "(sau vòng {n})",
+           "fields": ["Điểm (khóa từ vòng 0", "Tốt nhất đến giờ:", "Phiên bản tốt nhất:", "Đã bỏ:", "Bài học:"],
+           "save": "**lưu**: in khối trạng thái", "save_mini": "**lưu**: in khối trạng thái",
+           "six": "hoảng mỗi 6 vòng", "cap": "300 từ", "best_line": "Tốt nhất đến giờ: vòng 3,",
+           "ledger_head": "SỔ GHI KEEPLOOP-LITE", "ledger_best": "Phiên bản tốt nhất (vòng 3):",
            "pass": "ĐẠT", "fail": "TRƯỢT",
            "other_ai": "AI của một hãng khác", "no_worse": "không được tệ hơn phiên bản tốt nhất"},
     "es": {"head": "ESTADO KEEPLOOP-LITE", "after": "(después del ciclo {n})",
            "fields": ["Puntuación (fija desde el ciclo 0", "Lo mejor hasta ahora:", "Mejor versión:", "Descartados:", "Lecciones:"],
-           "save": "**guardar**: imprime el bloque de estado", "save_mini": "**guardar**: solo el bloque de estado",
+           "save": "**guardar**: imprime el bloque de estado", "save_mini": "**guardar**: el bloque de estado, la mejor versión",
            "six": "cada 6 ciclos", "cap": "300 palabras", "best_line": "Lo mejor hasta ahora: ciclo 3,",
            "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Mejor versión (ciclo 3):",
            "pass": "PASA", "fail": "NO PASA",
            "other_ai": "IA de otra empresa", "no_worse": "no puede empeorar frente a la mejor"},
     "pt-BR": {"head": "ESTADO KEEPLOOP-LITE", "after": "(depois do ciclo {n})",
               "fields": ["Pontuação (travada desde o ciclo 0", "Melhor até agora:", "Melhor versão:", "Descartados:", "Lições:"],
-              "save": "**salvar**: mostre o bloco de estado", "save_mini": "**salvar**: só o bloco de estado",
+              "save": "**salvar**: mostre o bloco de estado", "save_mini": "**salvar**: o bloco de estado, a melhor versão",
               "six": "cada 6 ciclos", "cap": "300 palavras", "best_line": "Melhor até agora: ciclo 3,",
               "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Melhor versão (ciclo 3):",
               "pass": "PASSA", "fail": "NÃO PASSA",
            "other_ai": "IA de outra empresa", "no_worse": "não pode piorar em relação à melhor"},
     "id": {"head": "STATUS KEEPLOOP-LITE", "after": "(setelah siklus {n})",
            "fields": ["Skor (dikunci sejak siklus 0", "Terbaik sejauh ini:", "Versi terbaik:", "Dibuang:", "Pelajaran:"],
-           "save": "**simpan**: tampilkan blok status", "save_mini": "**simpan**: hanya blok status",
+           "save": "**simpan**: tampilkan blok status", "save_mini": "**simpan**: blok status, versi terbaik",
            "six": "setiap 6 siklus", "cap": "300 kata", "best_line": "Terbaik sejauh ini: siklus 3,",
            "ledger_head": "CATATAN KEEPLOOP-LITE", "ledger_best": "Versi terbaik (siklus 3):",
            "pass": "LOLOS", "fail": "GAGAL",
@@ -291,6 +291,41 @@ class TestEveryReadmeNamesEveryLanguage(unittest.TestCase):
                     self.assertIn(f"({raw}{f})", text)
                 if sfx:
                     self.assertIn(f"({raw}README{sfx}.md)", text)
+
+
+class TestSaveItOnce(unittest.TestCase):
+    """Chat apps take a skill as one file named SKILL.md (Gemini insists on that name), and
+    each has its own menu: lite/skill/ holds the upload copy, lite/APPS the steps per app."""
+
+    def test_the_upload_copy_is_the_lite_file(self):
+        found = {p.parent.relative_to(LITE / "skill").as_posix() for p in (LITE / "skill").rglob("SKILL.md")}
+        self.assertEqual(found, {sfx.lstrip(".") or "." for sfx in LANGS.values()})
+        for sfx in LANGS.values():
+            copy = LITE / "skill" / sfx.lstrip(".") / "SKILL.md"
+            self.assertEqual(copy.read_bytes(), (LITE / f"KEEPLOOP-LITE{sfx}.md").read_bytes(),
+                             f"copy lite/KEEPLOOP-LITE{sfx}.md over {copy.relative_to(ROOT)}")
+
+    def test_every_language_has_the_same_apps_page(self):
+        rows = None
+        for lang, sfx in LANGS.items():
+            with self.subTest(lang=lang):
+                text = (LITE / f"APPS{sfx}.md").read_text(encoding="utf-8")
+                apps = re.findall(r"^\| \*\*(.+?)\*\*", text, re.M)
+                rows = rows or apps
+                self.assertEqual(apps, rows)
+                for link in re.findall(r"\]\(([^)]+)\)", text):
+                    self.assertTrue((LITE / link).is_file(), link)
+                    self.assertIn(sfx.lstrip("."), link)  # its own language's files
+                for name in (f"KEEPLOOP-LITE{sfx}.md", f"KEEPLOOP-LITE-MINI{sfx}.md"):
+                    self.assertIn(f"keeploop/blob/main/lite/APPS{sfx}.md", (LITE / name).read_text(encoding="utf-8"))
+        for path in readmes().values():
+            sfx = path.name[len("README"):-len(".md")]
+            self.assertIn(f"(lite/APPS{sfx}.md)", path.read_text(encoding="utf-8"))
+
+    def test_retired_places_to_save_it_are_gone(self):
+        # custom GPTs and Gems left personal accounts in December 2026
+        for p in [*LITE.glob("KEEPLOOP*.md"), *readmes().values(), ROOT / "tools/figure/guide-chat.html"]:
+            self.assertNotRegex(p.read_text(encoding="utf-8"), r"(?i)custom GPT|GPT personali|\bGems?\b", p.name)
 
 
 if __name__ == "__main__":

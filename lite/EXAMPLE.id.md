@@ -16,7 +16,7 @@ sekarang, dan bilang untuk siapa.
 **Bu Sari:** Deskripsi produk saya di TikTok Shop: "Sambal bawang enak.
 Order sekarang!"
 
-**AI:** Terima kasih. Versi yang lebih baik itu harus bisa apa buat Ibu? Apa
+**AI:** Terima kasih. Kalau lebih bagus, hasil apa yang Ibu harapkan? Apa
 yang mengganggu Ibu sekarang?
 
 **Bu Sari:** Orang cuma lewat, terus nanya harga sama ukuran botolnya lewat
@@ -42,7 +42,7 @@ oke? (ya / ubah)
 
 **Bu Sari:** ya
 
-**AI:** **Pembeli yang lagi scroll, penilaian dingin.**
+**AI:** **Pembeli yang lagi scroll, penilaian ulang dari nol.**
 
 | Kriteria | Skor | Bukti (kutipan) |
 |---|---|---|
@@ -59,7 +59,8 @@ Pilihan yang lebih kuat adalah bilang **audit ini**, supaya chat baru yang
 menilai tanpa tahu apa yang kita harapkan.
 
 Bilang **siklus berikutnya**, atau **jalankan 3 siklus** untuk menjalankan
-beberapa dalam satu balasan.
+beberapa dalam satu balasan. Kapan saja: **progres**, **simpan**, **audit
+ini**, **patokan baru**.
 
 ---
 
@@ -85,7 +86,7 @@ ya.
 > Sambal bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di
 > keranjang kuning atau tanya lewat chat toko.
 
-**Pembeli yang lagi scroll, penilaian dingin.**
+**Pembeli yang lagi scroll, penilaian ulang dari nol.**
 
 | Kriteria | Skor | Bukti (kutipan) |
 |---|---|---|
@@ -123,7 +124,7 @@ Kosambi. Resepnya dari almarhumah ibu saya. Sudah 6 tahun jualan.
 > 150 ml, pedas sedang, Rp35.000. Checkout di keranjang kuning atau tanya lewat
 > chat toko.
 
-**Pembeli yang lagi scroll, penilaian dingin.**
+**Pembeli yang lagi scroll, penilaian ulang dari nol.**
 
 | Kriteria | Skor | Bukti (kutipan) |
 |---|---|---|
@@ -143,7 +144,7 @@ lengkapnya:
 
 ```
 CATATAN KEEPLOOP-LITE
-Artefak: Deskripsi produk TikTok Shop untuk sambal bawang botolan buatan rumah, pembeli yang lagi scroll TikTok
+Naskah: Deskripsi produk TikTok Shop untuk sambal bawang botolan buatan rumah, pembeli yang lagi scroll TikTok
 Rubrik (dikunci sejak siklus 0, maks 30):
 1. Pembuka: kalimat pertama bikin penonton berhenti scroll
 2. Info jelas: ukuran botol, tingkat pedas, harga, daya tahan dan cara pesan tertulis semua
@@ -152,7 +153,7 @@ Syarat (lolos/gagal): maksimal 35 kata
 Tim: Spesialis pemasaran TikTok Shop (usul), Penulis deskripsi produk (kerjakan), Pembeli yang lagi scroll (cek)
 Terbaik sejauh ini: siklus 1, 9/30 (Pembuka 2, Info jelas 7, Bikin percaya 0)
 
-| # | Perubahan | Skor | Putusan |
+| # | Perubahan | Skor | Keputusan |
 |---|---|---|---|
 | 0 | Patokan (seperti ditempel) | 3/30 | patokan |
 | 1 | Ukuran, level pedas, harga dan cara pesan dalam satu baris | 9/30 | PERTAHANKAN |
@@ -169,8 +170,8 @@ Sambal bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di keranjang 
 Pilihan yang lebih kuat adalah bilang **audit ini**, supaya chat baru yang
 menilai versi terbaik tanpa tahu apa yang kita harapkan.
 
-Bilang **siklus berikutnya**, **jalankan 3 siklus**, **progres**,
-**simpan**, **audit ini**, atau **patokan baru**.
+Bilang **siklus berikutnya** atau **jalankan 3 siklus** untuk lanjut, atau
+**simpan** untuk berhenti dan mengambil versi terbaikmu.
 
 ---
 
@@ -190,7 +191,7 @@ Butuh darimu: tidak ada (Ibu sudah memberi detailnya di siklus 2)
 > bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di keranjang
 > kuning atau tanya lewat chat toko.
 
-**Pembeli yang lagi scroll, penilaian dingin.**
+**Pembeli yang lagi scroll, penilaian ulang dari nol.**
 
 | Kriteria | Skor | Bukti (kutipan) |
 |---|---|---|
@@ -207,7 +208,7 @@ Ini siklus 3, jadi ini catatan lengkapnya:
 
 ```
 CATATAN KEEPLOOP-LITE
-Artefak: Deskripsi produk TikTok Shop untuk sambal bawang botolan buatan rumah, pembeli yang lagi scroll TikTok
+Naskah: Deskripsi produk TikTok Shop untuk sambal bawang botolan buatan rumah, pembeli yang lagi scroll TikTok
 Rubrik (dikunci sejak siklus 0, maks 30):
 1. Pembuka: kalimat pertama bikin penonton berhenti scroll
 2. Info jelas: ukuran botol, tingkat pedas, harga, daya tahan dan cara pesan tertulis semua
@@ -216,7 +217,7 @@ Syarat (lolos/gagal): maksimal 35 kata
 Tim: Spesialis pemasaran TikTok Shop (usul), Penulis deskripsi produk (kerjakan), Pembeli yang lagi scroll (cek)
 Terbaik sejauh ini: siklus 3, 20/30 (Pembuka 6, Info jelas 7, Bikin percaya 7)
 
-| # | Perubahan | Skor | Putusan |
+| # | Perubahan | Skor | Keputusan |
 |---|---|---|---|
 | 0 | Patokan (seperti ditempel) | 3/30 | patokan |
 | 1 | Ukuran, level pedas, harga dan cara pesan dalam satu baris | 9/30 | PERTAHANKAN |
@@ -231,8 +232,8 @@ Versi terbaik (siklus 3):
 Resep almarhumah ibu, diulek tiap pagi, sudah 6 tahun jualan. Sambal bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di keranjang kuning atau tanya lewat chat toko.
 ```
 
-Bilang **siklus berikutnya**, **jalankan 3 siklus**, **progres**,
-**simpan**, **audit ini**, atau **patokan baru**.
+Bilang **siklus berikutnya** atau **jalankan 3 siklus** untuk lanjut, atau
+**simpan** untuk berhenti dan mengambil versi terbaikmu.
 
 ---
 
@@ -251,7 +252,14 @@ Pelajaran:
 - L1 (siklus 2): Cerita cara bikin menaikkan Bikin percaya dari 0 ke 8, tapi deskripsinya jadi 37 kata. Lain kali, coba dalam satu baris pendek.
 ```
 
+Versi terbaikmu, siap disalin:
+
+> Resep almarhumah ibu, diulek tiap pagi, sudah 6 tahun jualan. Sambal
+> bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di
+> keranjang kuning atau tanya lewat chat toko.
+
 Untuk lanjut: buka chat baru dan tempel file ini, lalu blok ini.
+File ini: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.id.md
 
 *(AI menyarankan pindah chat dengan sendirinya setelah kira-kira 6 siklus
 dalam satu chat. Bu Sari menyimpan setelah siklus 3 karena dia berhenti
@@ -280,7 +288,7 @@ Butuh darimu: tidak ada
 > bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di keranjang
 > kuning atau tanya dulu lewat chat toko.
 
-**Pembeli yang lagi scroll, penilaian dingin.**
+**Pembeli yang lagi scroll, penilaian ulang dari nol.**
 
 | Kriteria | Skor | Bukti (kutipan) |
 |---|---|---|
@@ -299,6 +307,15 @@ Terbaik sejauh ini: siklus 3, 20/30 (Pembuka 6, Info jelas 7, Bikin percaya 7)
 - L2 (siklus 4): Info jelas tetap 7 selama daya tahan belum tertulis. Untuk menaikkannya perlu daya tahan asli dari Bu Sari.
 ```
 
+Bilang **siklus berikutnya** atau **jalankan 3 siklus** untuk lanjut, atau
+**simpan** untuk berhenti dan mengambil versi terbaikmu.
+
+---
+
+**Bu Sari:** Hari ini cukup dulu. simpan
+
+**AI:**
+
 ```
 STATUS KEEPLOOP-LITE (setelah siklus 4)
 Skor (dikunci sejak siklus 0, maks 30): Pembuka: kalimat pertama bikin penonton berhenti scroll; Info jelas: ukuran botol, tingkat pedas, harga, daya tahan dan cara pesan tertulis semua; Bikin percaya: ada detail nyata yang konkret yang menunjukkan sambalnya buatan rumah; Syarat: maksimal 35 kata
@@ -312,8 +329,14 @@ Pelajaran:
 - L2 (siklus 4): Info jelas tetap 7 selama daya tahan belum tertulis. Untuk menaikkannya perlu daya tahan asli dari Bu Sari.
 ```
 
-Bilang **siklus berikutnya**, **jalankan 3 siklus**, **progres**,
-**simpan**, **audit ini**, atau **patokan baru**.
+Versi terbaikmu, siap disalin:
+
+> Resep almarhumah ibu, diulek tiap pagi, sudah 6 tahun jualan. Sambal
+> bawang enak. Botol 150 ml, pedas sedang, Rp35.000. Checkout di
+> keranjang kuning atau tanya lewat chat toko.
+
+Untuk lanjut: buka chat baru dan tempel file ini, lalu blok ini.
+File ini: github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.id.md
 
 ---
 

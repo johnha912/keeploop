@@ -50,12 +50,14 @@ gate, record and refuse. You do the thinking. Nothing counts as done until
 `kl` says so. This file is complete on its own: it works in any tool that
 reads AGENTS.md, with or without subagents.
 
-Run every command from the repo root: `python kl.py <command>`.
+Run every command from the repo root: `python kl.py <command>` (`python3` if there is no
+`python`). If your sandbox blocks the network, a folder beside the project or `.git`, ask the
+user to allow it: the loop commits to a git worktree next to their project.
 
 **The user never types `kl`.** You run it. The user talks in plain words.
 When they ask to improve, speed up, fix or tune anything a number can
 measure ("make the tests faster", "raise the score"), run the cycle below
-yourself, without waiting for `/keeploop`. Default to 3 cycles, then
+yourself, without waiting for a command. Default to 3 cycles, then
 report with `kl report`. First time in a project, if `evaluate.py` is
 still the demo, do not start the loop: ask the user, in plain words, what
 "better" means, how to measure it, what score is good enough (it becomes
@@ -80,8 +82,8 @@ card` and `kl try` refuse it anyway.
 output you have read stays in your context, and a long session lets your
 judgement drift without any warning. After about 5 cycles in one session,
 finish the cycle you are in (until `kl try` has kept or discarded it), then
-stop and ask the user to start a fresh session (in Claude Code: `/clear`,
-then `/keeploop`). There, `python kl.py next` resumes exactly where the run
+stop and ask the user to start a fresh session (`/clear` or `/new` in most
+tools, or a new chat). There, `python kl.py next` resumes exactly where the run
 stopped: the best, the keep bar, the memory and any pending card are on disk,
 so nothing is lost. Never carry a number across sessions in your head; quote
 only what `kl` prints.
@@ -98,9 +100,12 @@ only what `kl` prints.
 ## Pointing keeploop at the user's own repo (first time)
 
 Out of the box the workspace is the demo `.keeploop/workspace`. To improve
-the user's own project, the human makes these changes before `kl begin`.
-You draft each one for them to approve and save, and give them any command
-ready to paste; you never write them yourself (see Hard rules):
+the user's own project, these changes come before `kl begin`. Draft each one, show it,
+and write it only after the human approves that exact text; from `kl begin` on you never
+touch these files (see Hard rules). Use a fresh keeploop folder per project. For a test suite,
+a prompt, a build or a command that prints a number, `python kl.py quickstart
+tests|testtime|prompt|buildtime|command --workspace <their repo>` writes steps 1 to 3 into a
+new folder beside it: show the human its `evaluate.py`, then work in that folder.
 
 1. A separate git worktree of their project for the loop, so a reset never
    touches their working copy: `git -C <their repo> worktree add <path> -b keeploop`.
@@ -109,7 +114,8 @@ ready to paste; you never write them yourself (see Hard rules):
    or absolute), `protect:` for what no change may touch (for example
    `tests`), and the `pack:` that fits.
 3. `evaluate.py` replaced: it gets the workspace path as its only argument
-   and prints one number, higher is better. Delete or replace the demo
+   and prints one number, higher is better (a time: `-math.log10(seconds)`,
+   never `-seconds`, whose noise shrinks with it). Delete or replace the demo
    `holdout.py` too: it scores the demo config and `kl begin` refuses
    while it fails.
 4. The mission in `program.md`.
@@ -117,7 +123,8 @@ ready to paste; you never write them yourself (see Hard rules):
 Then run `python kl.py level --stakes ... --apply` with the user's answer about
 what a wrong change costs, and `python kl.py doctor`: it runs `evaluate.py` a few
 times and says how noisy it is and the smallest gain the keep bar lets through.
-Show its warnings to the human before going on. Then run `python kl.py begin`. Every keep is a commit
+Show its warnings to the human before going on. Then run `python kl.py begin` (it refuses if the
+demo already ran here: the human runs `python kl.py begin --accept-changes`, which starts a new run). Every keep is a commit
 on the `keeploop` branch of that worktree; the human merges the ones they want.
 
 To run a worked example instead: `python tools/make_sandbox.py examples/<name> <new short folder>`
@@ -153,7 +160,7 @@ see your reasoning, only the card, the diff and the metric.
 
 ## Hard rules
 
-- Never edit protected paths, `evaluate.py`, `holdout.py`, `program.md`, `team.yaml`, or anything in `.keeploop/`. Only the human does.
+- After `kl begin`, never edit protected paths, `evaluate.py`, `holdout.py`, `program.md`, `team.yaml`, or anything in `.keeploop/`, and add no file to this folder. Only the human does. Your tool's own settings go in before `kl begin`.
 - Never commit by hand. Only `kl keep` commits. Asserting that something improved changes nothing.
 - Anything unknown goes under `MISSING:`, which lands in `.keeploop/questions.md` for the human. Never guess, never fill a gap with a fluent claim.
 - Any progress claim to the user pastes the output of `python kl.py report` verbatim. Never quote numbers from memory.
@@ -185,7 +192,7 @@ In this interactive mode you have the same file rights as `kl`. Its fence snapsh
 
 ## Command list
 
-`begin` `next` `try` `handoff` `apply` `status` `card` `debate` `check` `eval` `audit --vendor` `keep` `discard` `report` `slow` `recall` `map` `lesson` `scout` `staff` `pack new` `cite` `init` `run`. `python kl.py --help` has one line each.
+`doctor` `doctor --ai` `level` `begin` `next` `try` `handoff` `apply` `status` `card` `debate` `check` `eval` `audit --vendor` `keep` `discard` `report` `slow` `recall` `map` `lesson` `scout` `staff` `pack new` `cite` `init` `run`. `python kl.py --help` has one line each.
 <!-- END AGENTS.md -->
 
 ## 4. Chat-mode rules (you have no files and no terminal)

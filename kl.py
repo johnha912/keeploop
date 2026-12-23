@@ -54,6 +54,7 @@ import json
 import math
 import re
 import statistics
+import subprocess
 import time
 from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
@@ -92,6 +93,9 @@ def kl() -> str:
 
 def load(root: Path) -> SimpleNamespace:
     root = root.resolve()
+    if not (root / "team.yaml").is_file():  # before setup(): it would create .keeploop/ here
+        raise Refuse(f"no team.yaml in {root}: cd into your keeploop folder, or run `{kl()} init` "
+                     "in a new, empty one")
     with contextlib.redirect_stdout(io.StringIO()):
         state = setup(root)
     try:
@@ -263,9 +267,37 @@ def _stop_on_fail(c, fail) -> None:
 
 # --- commands ---------------------------------------------------------------
 
+# A run's own files; lessons, open questions and the scout's proposals outlive it.
+RUN_FILES = ("results.tsv", "hypotheses.jsonl", "best.json", "holdout.json", "scorer_notes.json",
+             "eval_cache.json", "timing.jsonl", "cycle.json", "next.json", "handoff.json",
+             "last-try.txt", "debate")
+
+
+def _archive_run(c) -> Path:
+    """Move the finished run into .keeploop/runs/ and start an empty one: scores from two
+    evaluations must never share a ledger. Nothing is deleted."""
+    n = 1
+    while (dest := c.state / "runs" / f"{n:03d}").exists():
+        n += 1
+    dest.mkdir(parents=True)
+    for name in RUN_FILES:
+        if (c.state / name).exists():
+            (c.state / name).rename(dest / name)
+    with contextlib.redirect_stdout(io.StringIO()):
+        setup(c.root)
+    return dest
+
+
 def cmd_begin(c, a) -> int:
     if problem := R.workspace_error(c.root, c.workspace):
         raise Refuse(problem)
+    best = R._read_json(c.state / "best.json")
+    if why := R.stale_run(c.root, c.workspace, c.team, best):
+        if not a.accept_changes:
+            raise Refuse(f"{why}. Start a new run with `{kl()} begin --accept-changes` (a human's "
+                         f"decision); the old one is kept in {c.state / 'runs'}")
+        print(f"kl: new run: {why}. The old run is in {_archive_run(c)}")
+        best = R._read_json(c.state / "best.json")
     mark = c.state / "tampered.txt"  # left by a run.py that stopped on a broken fence
     if mark.exists() and not a.accept_changes:
         raise Refuse(f"the last run.py stopped on a broken fence ({mark}): a human must "
@@ -275,11 +307,10 @@ def cmd_begin(c, a) -> int:
         _fence_check(c)  # a resumed session must not launder an earlier change
         if fence.get("best_sha") != _sha_file(c.state / "best.json"):
             raise Refuse("best.json changed outside kl; inspect it, then --accept-changes")
-    best = R._read_json(c.state / "best.json")
     if best.get("metric") is None:
         summary, error = R.take_baseline(
             c.state, c.loop_cfg, lambda script="evaluate.py": _evaluate(c, script), (c.root / "holdout.py").exists(),
-            "interactive", best, c.workspace)
+            "interactive", best, c.workspace, c.team)
         if error:
             raise Refuse(error)
         print("kl: " + summary)
@@ -504,14 +535,17 @@ def cmd_audit(c, a) -> int:
         if metric is None:
             raise Refuse(f"evaluation crashed: {error}")
     extra = {"custom": c.team["vendors"]} if isinstance(c.team.get("vendors"), dict) else {}
+    model, spec = a.model, c.roles.get("auditor") or {}
+    if not model and a.vendor in vendors.role_names(c.roles, "auditor"):
+        model = (spec.get("heavy_model") if heavy else None) or spec.get("model")
     if c.loop_cfg["cross_vendor_audit"]:
         eng = vendors.role_names(c.roles, "engineer")
-        mine = vendors.family(a.vendor, _custom(c))
-        if mine is None or mine in {vendors.family(n, _custom(c)) for n in eng}:
+        mine = vendors.family(a.vendor, _custom(c), model)
+        if mine is None or mine in {vendors.role_family(c.roles, "engineer", n, _custom(c)) for n in eng}:
             raise Refuse(f"loop.cross_vendor_audit: {a.vendor} ({mine or 'unknown family'}) is not "
                          f"another model family than the engineer ({', '.join(eng)})")
     try:
-        v = vendors.get_vendor(a.vendor, timeout_s=c.loop_cfg["vendor_timeout_s"], model=a.model, **extra)
+        v = vendors.get_vendor(a.vendor, timeout_s=c.loop_cfg["vendor_timeout_s"], model=model, **extra)
         if not v.available():
             raise vendors.VendorUnavailable(f"{a.vendor} is not installed")
         prompt = _audit_prompt(c, cy, best, diff, heavy, metric)
@@ -874,7 +908,8 @@ def next_text(c) -> str:
     qs = c.state / "questions.md"
     if nq := len(qs.read_text(encoding="utf-8").splitlines()) if qs.exists() else 0:
         out.append(f"open questions: {nq} (ask the human; `{kl()} status` lists them)")
-    out += [f"card skeleton (fill, save outside this repo, edit, then `{kl()} try FILE`):",
+    out += [f"card skeleton (1. fill it, save it outside this repo; 2. change the files in the "
+            f"workspace above; 3. `{kl()} try FILE`):",
             "HYPOTHESIS: " + (nxt[0] if nxt else "?"), "ALTERNATIVES: ?", "CHANGE: ?",
             "EXPECT: ?", f"REJECT IF: metric <= {bar:.6f}", "MISSING: none"]
     return "\n".join(out)
@@ -1106,7 +1141,7 @@ def handoff_text(c, globs, max_chars) -> str:
               if l["standing"] in ("provisional", "ineffective")]
     out += ["", "## Open lessons (rules to follow)",
             *([f"- {l['id']}: {l['guardrail'][:200]}" for l in open_l[:8]] or ["none"])]
-    out += ["", "## Protected paths (never change)", ", ".join(c.protect) or "none"]
+    out += ["", "## Protected paths (never change)", ", ".join(c.protect_listed) or "none"]
     blocks, left, shown = _packet_files(c, globs, max_chars)
     R._write_json(c.state / "handoff.json", {"commit": best["commit"], "files": shown})
     out += ["", "## Workspace files (current, complete)", *blocks]
@@ -1526,6 +1561,8 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("doctor", help="init-time: run evaluate.py N times, report sigma and what it means")
     s.add_argument("--runs", type=int, default=5)
     s.add_argument("--want", type=float, metavar="GAIN", help="the smallest real gain you care about")
+    s.add_argument("--ai", nargs="?", const="", metavar="NAMES", help="test the AI CLIs instead (one tiny "
+                   "real call each): those in team.yaml, or NAMES such as codex-cli,gemini-cli")
     sub.add_parser("quickstart", help="tests | command | prompt | buildtime: a control folder "
                    "with that evaluate.py for your repo")
     sub.add_parser("import-lite", help="continue a keeploop-lite session: LEDGER.md [DIR]")
@@ -1599,7 +1636,9 @@ def doctor_text(runs: list[float], loop_cfg: dict, want: float | None, secs: flo
     if want is not None and want > 0:
         k = math.ceil((z * sd / want) ** 2) if z * sd > want else 1
         out.append(f"to keep a real gain of {want:g}: " + (
-            "already detectable." if k == 1 else
+            ("the bar is under it" + (", but only just: noise moves the score both ways, so a change "
+                                      "worth that much is still discarded often. Less noise keeps more."
+                                      if want < 2 * smallest else ".")) if k == 1 else
             f"the noise is too large. Average {k} repeats inside evaluate.py (sigma falls as "
             f"1/sqrt(repeats); use the median for timings with outliers), fix seeds, or score "
             f"more cases."))
@@ -1699,7 +1738,41 @@ def cmd_level(c, a) -> int:
     return 0
 
 
+def ai_doctor(c, names: str) -> int:
+    """kl doctor --ai: does each AI CLI answer, and can the Engineer's really edit? A CLI
+    that renamed a flag, or was never logged in, is found here and not mid-loop."""
+    found = [n for n in vendors.CLI_VENDORS if _vendor_answers(c, n)]
+    print("AI CLIs found on this computer: " + (", ".join(found) or "none"))
+    def models(role, name):  # what team.yaml would really run, the Auditor's heavy_model too
+        spec = (c.roles.get(role) or {}) if name in vendors.role_names(c.roles, role) else {}
+        return [spec.get("model")] + ([spec["heavy_model"]] if role == "auditor" and spec.get("heavy_model") else [])
+    if names:
+        pairs = [(n.strip(), r) for n in names.split(",") if n.strip() for r in ("engineer", "auditor")]
+    else:
+        pairs = [(n, r) for r in ("analyst", "engineer", "auditor") for n in vendors.role_names(c.roles, r)]
+    jobs = [(n, r, m) for n, r in pairs for m in models(r, n)]
+    jobs = [j for j in dict.fromkeys(jobs) if j[0] != "mock"]
+    if not jobs:
+        print("team.yaml names no AI CLI, and none is needed: the AI you are chatting with does the\n"
+              "work. To test one anyway: " + kl() + " doctor --ai " + (found[0] if found else "codex-cli"))
+        return 0
+    bad = 0
+    for name, role, model in jobs:
+        try:
+            v = vendors.get_vendor(name, timeout_s=c.loop_cfg["vendor_timeout_s"], model=model,
+                                   custom=_custom(c))
+            ok, text = vendors.probe(v, role)
+        except vendors.VendorUnavailable as exc:
+            ok, text = False, str(exc)
+        bad += ok is False
+        mark = "NOTE" if ok is None else "OK  " if ok else "FAIL"
+        print(f"{mark} {name} as {role}{f' ({model})' if model else ''}: {text}", flush=True)
+    return 1 if bad else 0
+
+
 def cmd_doctor(c, a) -> int:
+    if a.ai is not None:
+        return ai_doctor(c, a.ai)
     if problem := R.workspace_error(c.root, c.workspace):
         raise Refuse(problem)
     runs, guards, start = [], [], time.monotonic()
@@ -1741,10 +1814,13 @@ def audit_doctor(c) -> tuple[list[str], list[str]]:
     roles, custom = c.roles, _custom(c)
     if problems := vendors.audit_route_problems(roles, custom, lambda n: _vendor_answers(c, n)):
         return ["CONFIG ERROR: loop.cross_vendor_audit: " + p for p in problems], []
-    fam = lambda role: ", ".join(f"{n} ({vendors.family(n, custom)})"  # noqa: E731
+    fam = lambda role: ", ".join(f"{n} ({vendors.role_family(roles, role, n, custom)})"  # noqa: E731
                                  for n in vendors.role_names(roles, role))
-    return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: "
-                "another model family reads every diff"]
+    if vendors.role_names(roles, "engineer") == ["mock"]:
+        return [], [f"cross-vendor audit: auditor {fam('auditor')}; the engineer is the AI you chat with, and "
+                    "kl cannot tell whose it is: check that the auditor comes from another company"]
+    return [], [f"cross-vendor audit: auditor {fam('auditor')}, engineer {fam('engineer')}: another model family "
+                "does the audits (heavy and borderline changes; every keep with audit_every_keep: true)"]
 
 
 def guard_doctor(guards: list, best: dict, loop_cfg: dict) -> tuple[list[str], list[str]]:
@@ -1776,11 +1852,13 @@ def cmd_quickstart(argv: list[str]) -> int:
         "template. Existing files are never overwritten."))
     p.add_argument("template", choices=list(quickstart.TEMPLATES))
     p.add_argument("dir", nargs="?", type=Path, help="default: <repo>-keeploop beside the repo")
-    p.add_argument("--workspace", type=Path, help="the repo the loop may change (default: cwd)")
+    p.add_argument("--workspace", type=Path, help="your repo (default: cwd); the loop works in a "
+                   "worktree beside it, <repo>-loop")
+    p.add_argument("--in-place", action="store_true", help="work in REPO itself: only for a clone made for the loop")
     a = p.parse_intermixed_args(argv[1:])  # DIR may follow --workspace (Python < 3.12 too)
     try:
         print("\n".join(quickstart.quickstart(a.template, a.workspace, a.dir, rewrite=kl() == "kl",
-                                              src=scaffold.source())))
+                                              src=scaffold.source(), in_place=a.in_place)))
     except SystemExit as exc:
         raise Refuse(str(exc).removeprefix("refused: "))
     return 0

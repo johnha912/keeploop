@@ -139,7 +139,7 @@ def _write_json(path: Path, data: dict) -> None:
 
 
 CARD_LABEL = re.compile(
-    r"^[ \t>*#-]*(HYPOTHESIS|ALTERNATIVES|CHANGE|EXPECT|REJECT IF|MISSING|DIFFERENT|TIER|MEASUREMENT)"
+    r"^[ \t>*#•-]*(HYPOTHESIS|ALTERNATIVES|CHANGE|EXPECT|REJECT IF|MISSING|DIFFERENT|TIER|MEASUREMENT)"
     r"[ \t]*\**[ \t]*:[ \t]*\**", re.I | re.M)
 NO_QUESTION = ("", "none", "n/a", "-")
 # Manifests, lockfiles, CI and migrations: a change here is heavy whatever its size.
@@ -327,8 +327,10 @@ def ask_human(state: Path, cycle: int, missing: str) -> None:
 
 
 def approved(text: str) -> bool:
-    """True only if the verdict STARTS with APPROVED ("NOT APPROVED" is a no)."""
-    return text.strip().lstrip("*#> \t").upper().startswith("APPROVED")
+    """True only if the verdict STARTS with a plain APPROVED. "NOT APPROVED", "APPROVED? No."
+    and "APPROVED once the tests pass" are a no."""
+    return re.match(r"APPROVED\b(?!\W*\?)(?!\W*:\W*(NO|FALSE)\W*$)(?!\W*(IF|ONCE|AFTER|PENDING|UNLESS)\b)",
+                    text.strip().lstrip("*#> \t\u2022-").upper(), re.M) is not None
 
 
 def _sha(p: Path) -> str:
@@ -421,6 +423,23 @@ def parse_protect(raw: str, key: str = "protect") -> list[str]:
         if p.rstrip("/"):
             out.append(p.rstrip("/").casefold())
     return out
+
+
+# Files that steer the next AI session or run commands in it (hooks, MCP servers): an edit
+# there outlives its own cycle, so no change may touch them. `protect: !CLAUDE.md` frees one.
+AGENT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md", ".mcp.json", ".claude", ".gemini", ".codex",
+               ".cursor", ".agents")
+
+
+def protect_lists(raw: str) -> tuple[list[str], list[str]]:
+    """team.yaml `protect:` -> (what the human listed, that plus AGENT_FILES)."""
+    parts = [p.strip() for p in raw.split(",")]
+    freed = {p[1:].strip().strip("/").casefold() for p in parts if p.startswith("!")}
+    if odd := sorted(freed - {f.casefold() for f in AGENT_FILES}):
+        raise ValueError(f"protect: !{odd[0]}: `!` only frees one of {', '.join(AGENT_FILES)}")
+    listed = parse_protect(",".join(p for p in parts if not p.startswith("!")))
+    return listed, listed + [f.casefold() for f in AGENT_FILES
+                             if f.casefold() not in freed and f.casefold() not in listed]
 
 
 def is_protected(path: str, protect: list[str]) -> bool:
@@ -643,7 +662,8 @@ def evaluate_workspace(root: Path, workspace: Path, script: str = "evaluate.py",
     try:
         return float(lines[-1]), ""
     except (ValueError, IndexError):
-        return None, f"evaluation printed no metric: {proc.stdout[:80]!r}"
+        return None, (f"evaluation printed no metric: the last line must be only a number, like "
+                      f"0.83; it printed {proc.stdout[-80:]!r}")
 
 
 def repo_map(workspace: Path, max_chars: int, cache: Path | None = None) -> str:
@@ -655,6 +675,25 @@ def _revert(workspace: Path, to: str = "HEAD") -> None:
     """Drop everything uncommitted (ignored files like .env stay)."""
     git(workspace, "reset", "-q", "--hard", to)
     git(workspace, "clean", "-qfd")
+
+
+def ignored_files(workspace: Path) -> set[str]:
+    """Files git ignores in the workspace: no diff shows them and no reset removes them."""
+    return set(filter(None, git(workspace, "ls-files", "-o", "-i", "--exclude-standard", "-z").split("\0")))
+
+
+def drop_new_ignored(workspace: Path, before: set[str]) -> list[str]:
+    """Delete the ignored files a discarded cycle left behind (a cached answer there would
+    score as a gain in a later cycle). Files that were there before the cycle stay."""
+    new = sorted(ignored_files(workspace) - before)
+    for rel in new:
+        p = workspace / rel
+        p.unlink(missing_ok=True)
+        for d in p.parents:
+            if d == workspace or any(d.iterdir()):
+                break
+            d.rmdir()
+    return new
 
 
 def guarded(root: Path, workspace: Path, role, fn):
@@ -678,7 +717,7 @@ def project_config(root: Path) -> dict:
     """team.yaml -> the settings every entry point needs. ValueError on a bad
     protect/heavy pattern."""
     team = load_team(root / "team.yaml") if (root / "team.yaml").exists() else {}
-    protect = parse_protect(str(team.get("protect") or ""))
+    listed, protect = protect_lists(str(team.get("protect") or ""))
     raw = team["heavy"] if "heavy" in team else DEFAULT_HEAVY  # `heavy:` alone = size only
     loop = {k: v for k, v in team.get("loop", {}).items() if k in CONFIG}
     if loop.get("guard_direction") not in (None, "lower", "higher"):
@@ -687,7 +726,7 @@ def project_config(root: Path) -> dict:
         raise ValueError(f"loop.profile: unknown profile {loop['profile']!r} "
                          f"(known: {', '.join(PROFILES)})")
     return {
-        "team": team, "protect": protect,
+        "team": team, "protect": protect, "protect_listed": listed,  # listed: what prompts show
         "heavy_globs": parse_protect(str(raw or ""), "heavy"),
         # defaults < the profile's preset < the keys written under loop:
         "loop_cfg": {**CONFIG, **PROFILES.get(loop.get("profile"), {}), **loop},
@@ -705,8 +744,8 @@ def workspace_error(root: Path, workspace: Path) -> str | None:
     except (OSError, subprocess.CalledProcessError):
         is_repo = False
     if not is_repo:
-        return (f"workspace {workspace} is not a git repository (run prepare.py "
-                f"or `git init` it)")
+        return (f"workspace {workspace} does not exist, or is not the top folder of a git "
+                f"repository: check `workspace:` in team.yaml")
     if git(workspace, "status", "--porcelain").strip():
         return (f"workspace {workspace} has uncommitted changes: commit or stash "
                 f"first; the loop resets discarded work")
@@ -770,6 +809,9 @@ def audit_prompt(card: str, diff: str, metric: float, best: float, standards: st
     pack's specialist checklists."""
     return (
         f"Card:\n{card}\n\nDiff (capped at 8000 chars):\n{diff[:8000]}\n\n"
+        + (f"The diff is CUT: you see 8000 of {len(diff)} chars. Read the rest of the changed "
+           "files in the current folder before you approve; if you cannot, reply CHANGES "
+           "REQUESTED.\n\n" if len(diff) > 8000 else "") +
         f"Metric: {metric:.6f} (best so far: {best:.6f})\n\n"
         f"{standards}\n\nYou are the Auditor. Checklist: (0) the diff tests the "
         "stated HYPOTHESIS and the CHANGE; flag a change that would pass the "
@@ -854,8 +896,33 @@ def confirm_skippable(metric: float, best: float, sigma: float, heavy: bool,
     return metric - best >= z * sigma_upper(sigma, int(loop_cfg["noise_runs"]))
 
 
+def scorer_id(root: Path, team: dict) -> str:
+    """What produced the scores: evaluate.py's bytes and team.yaml's eval_cmd."""
+    p = root / "evaluate.py"
+    return hashlib.sha256((p.read_bytes() if p.exists() else b"")
+                          + b"\0" + str(team.get("eval_cmd") or "").encode()).hexdigest()
+
+
+def stale_run(root: Path, workspace: Path, team: dict, best: dict) -> str | None:
+    """Why the saved best cannot judge new work (None = it can): its number came from another
+    scorer, or from another workspace. An older state says neither."""
+    if best.get("metric") is None:
+        return None
+    if best.get("scorer") and best["scorer"] != scorer_id(root, team):
+        return "evaluate.py (or eval_cmd) changed since this run's baseline, so its scores no longer compare"
+    try:
+        known = git(workspace, "cat-file", "-t", str(best.get("commit"))).strip() == "commit"
+    except subprocess.CalledProcessError:
+        known = False
+    if not known or (best.get("workspace") not in (None, str(workspace))
+                     and git(workspace, "rev-parse", "HEAD").strip() != best["commit"]):
+        return f"the saved run belongs to another workspace, not {workspace}"
+    return None
+
+
 def take_baseline(state: Path, loop_cfg: dict, evaluate, has_holdout: bool,
-                  role_vendors: str, best: dict, workspace: Path) -> tuple[str, str]:
+                  role_vendors: str, best: dict, workspace: Path,
+                  team: dict | None = None) -> tuple[str, str]:
     """Score the untouched workspace noise_runs times, record best.json (+ the
     hidden holdout baseline) and ledger row 0. Returns (summary, error)."""
     runs, guards = [], []
@@ -880,7 +947,8 @@ def take_baseline(state: Path, loop_cfg: dict, evaluate, has_holdout: bool,
             return "", f"baseline holdout failed: {error}"
         _write_json(state / "holdout.json", {"baseline": held, "eval_baseline": metric})
     best.update(metric=metric, sigma=sigma, noise_runs=n_runs,
-                commit=git(workspace, "rev-parse", "HEAD").strip())
+                commit=git(workspace, "rev-parse", "HEAD").strip(),
+                scorer=scorer_id(state.parent, team or {}), workspace=str(workspace))
     if direction:
         g_mean, g_sigma = statistics.fmean(guards), statistics.pstdev(guards)
         best.update(guard=g_mean, guard_sigma=g_sigma)
@@ -999,7 +1067,7 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
         print(f"run: {exc}")
         return 1
     team, loop_cfg, workspace = cfg["team"], cfg["loop_cfg"], cfg["workspace"]
-    protect, heavy_globs = cfg["protect"], cfg["heavy_globs"]
+    protect, protect_listed, heavy_globs = cfg["protect"], cfg["protect_listed"], cfg["heavy_globs"]
     roles_cfg = team.get("roles", {})
     if iterations is None:
         iterations = loop_cfg["max_iterations"]
@@ -1141,13 +1209,17 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
     best = _read_json(state / "best.json")
     cache = (_read_json(state / "eval_cache.json")
              if loop_cfg["eval_cache"] and (state / "eval_cache.json").exists() else {})
+    if why := stale_run(root, workspace, team, best):
+        print(f"run: {why}. `kl begin --accept-changes` starts a new run and keeps the old one "
+              f"in {state / 'runs'}")
+        return 1
     hold_path = state / "holdout.json"  # never read into a prompt or the ledger
     has_holdout = (root / "holdout.py").exists()
     try:
         if best.get("metric") is None:  # baseline: score the untouched workspace
             summary, error = take_baseline(
                 state, loop_cfg, evaluate, has_holdout,
-                ",".join(f"{r}={n}" for r, n in served().items()), best, workspace)
+                ",".join(f"{r}={n}" for r, n in served().items()), best, workspace, team)
             if error:
                 print(f"run: {error}")
                 return 1
@@ -1218,7 +1290,7 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
         if loop_cfg["auto_cards"] and auto:
             card, source = auto_card(auto[0], heavy_globs), "program.md"
         elif loop_cfg["fused"]:
-            card = card_block(call("engineer", context() + fused_ask(protect)).text)
+            card = card_block(call("engineer", context() + fused_ask(protect_listed)).text)
             built, source = True, "engineer (fused)"
         else:
             card = call("analyst", context() + ANALYST_ASK).text.strip()
@@ -1278,16 +1350,16 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
         # 2. IMPLEMENT (+ QC gates, evaluation, bounded repair) -----------
         eng_prompt = (
             f"Experiment card:\n{card}\n\n{standards}\n\nProtected paths (never "
-            f"touch): {', '.join(protect) or '(none)'}\n\nYou are the Engineer. "
+            f"touch): {', '.join(protect_listed) or '(none)'}\n\nYou are the Engineer. "
             "Implement exactly the card by editing files in the current "
             "directory, nothing else. Run the project's own tests/eval yourself "
             "if you can before finishing.")
-        first, problem, lesson, heavy = None, "", L_NO_CHANGE, False
+        first, problem, lesson, heavy, said = None, "", L_NO_CHANGE, False, ""
         for attempt in range(loop_cfg["engineer_repairs"] + 1):
             if attempt or not built:  # a fused call already made the first attempt
-                call("engineer", eng_prompt if not attempt else (
+                said = call("engineer", eng_prompt if not attempt else (
                     f"{eng_prompt}\n\nYour last attempt failed: {problem}. The "
-                    "workspace still holds your change; fix it."))
+                    "workspace still holds your change; fix it.")).stderr
             changed, diff, heavy, fail = qc_gates(workspace, base, protect, heavy_globs,
                                                   loop_cfg, slop)
             if fail:
@@ -1295,6 +1367,9 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
                 return fail[0], None, learn(*fail[2])
             if not changed:
                 problem, lesson = "no files were changed", L_NO_CHANGE
+                if said:  # a CLI that refuses edits still exits 0: its reason is on stderr
+                    print(f"run: the engineer's CLI changed nothing. Its last words: {said}\n"
+                          "run: `python kl.py doctor --ai` tests whether it can edit files")
             else:
                 metric, error = evaluate()  # 3. EVALUATE
                 if metric is not None:
@@ -1337,6 +1412,9 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             heavy),
             heavy=heavy)
         forced["audited"] = True
+        if qc_gates(workspace, base, protect, heavy_globs, loop_cfg, slop)[1] != diff:
+            notes.append("the auditor changed the workspace: its verdict and its edit are dropped")
+            return "crash", metric, lesson_id
         audit_ok = approved(res.text)
         say("audit", " ".join(res.text.split())[:70])
         notes.append("audit: " + " ".join(res.text.split())[:60])
@@ -1406,6 +1484,7 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
             v.served = None
         status, metric, lesson_id = "crash", None, ""
         base = git(workspace, "rev-parse", "HEAD").strip()
+        ignored = ignored_files(workspace)
         try:
             status, metric, lesson_id = cycle(n, base)
         except vendors.VendorUnavailable as exc:  # infrastructure, not a mistake
@@ -1424,6 +1503,8 @@ def run(root: Path, *, mock: bool, iterations: int | None = None,
         finally:  # a keep moved HEAD on purpose; anything else goes back to base
             if not stop:  # never run git in a repo whose config may be poisoned
                 _revert(workspace, best["commit"] if status == "keep" else base)
+                if status != "keep":
+                    drop_new_ignored(workspace, ignored)
         if parsed:  # the pre-registered hypothesis gets its verdict
             verdict = forced.get("verdict") or verdict_of(
                 status, metric, bar(best_before))

@@ -6,7 +6,7 @@
 
 ![Bảng tổng quan: Fieldnote nên gia nhập bằng nhóm thảo luận do Zara dẫn đầu, định vị theo xu hướng và độ vừa vặn, và kiểm chứng lựa chọn này bằng một khảo sát trước](report/charts/00-board.png)
 
-Đây là một nghiên cứu social listening (lắng nghe mạng xã hội) về những gì người dùng Reddit công khai nói về Aritzia, Zara, H&M, Shein và Uniqlo, viết cho một khách hàng hư cấu là Fieldnote Apparel, đang cân nhắc cách gia nhập thị trường Mỹ và Canada năm 2027. Một chu kỳ keeploop thật (keeploop là một bộ lệnh nhỏ dùng để đo, chặn cổng và ghi lại mọi thay đổi trong một thư mục công việc) đã siết chặt báo cáo; nửa sau của trang này trình bày chu kỳ đó cùng các con số thật. Hãy bắt đầu từ phần "Dữ liệu cho thấy gì"; bạn không cần nền tảng machine learning nào.
+Đây là một nghiên cứu social listening (lắng nghe mạng xã hội) về những gì người dùng Reddit công khai nói về Aritzia, Zara, H&M, Shein và Uniqlo, viết cho một khách hàng hư cấu là Fieldnote Apparel, đang cân nhắc cách gia nhập thị trường Mỹ và Canada năm 2027. Một vòng keeploop thật (keeploop là một bộ lệnh nhỏ dùng để đo, chặn cổng và ghi lại mọi thay đổi trong một thư mục công việc) đã siết chặt báo cáo; nửa sau của trang này trình bày vòng đó cùng các con số thật. Hãy bắt đầu từ phần "Dữ liệu cho thấy gì"; bạn không cần nền tảng machine learning nào.
 
 Các báo cáo: báo cáo động là [`report/dashboard.html`](report/dashboard.html) (hãy mở cục bộ bằng trình duyệt; GitHub không hiển thị được tệp này). Báo cáo tĩnh là [`report/report.pdf`](report/report.pdf) (30 trang A4). Toàn văn nằm ở [`report.md`](report.md), còn cách thu thập và phân tích dữ liệu nằm ở [`data/README.md`](data/README.md).
 
@@ -108,9 +108,9 @@ Nguồn: `data/metrics.json` (`modules.trend`; lưu ý riêng của nó và ghi 
 
 **Bước tiếp theo được khuyến nghị:** một khảo sát thực địa trên mẫu đại diện những người mua thuộc Gen Z và Millennial ở Mỹ và Canada, để xác thực mức độ nhận biết, mức sở hữu, chân dung, điểm đánh giá thuộc tính và quy mô của phân khúc do Zara dẫn đầu.
 
-## Phân tích bổ sung (thêm sau chu kỳ đã kiểm toán; chưa được kiểm toán)
+## Phân tích bổ sung (thêm sau vòng đã kiểm toán; chưa được kiểm toán)
 
-Được xây từ cùng dữ liệu, không thu thập mới, chỉ dùng các subreddit tổng hợp, và lưu dưới khóa cấp cao nhất `supplementary` trong `data/metrics.json`. Đây là các proxy từ văn bản mạng xã hội công khai, không phải các phép đo từ khảo sát, và chu kỳ keeploop bên dưới không chấm điểm hay kiểm toán chúng. Các khoảng là Wilson 95%. Phương pháp: [`data/README.md`](data/README.md), mục "Supplementary analysis".
+Được xây từ cùng dữ liệu, không thu thập mới, chỉ dùng các subreddit tổng hợp, và lưu dưới khóa cấp cao nhất `supplementary` trong `data/metrics.json`. Đây là các proxy từ văn bản mạng xã hội công khai, không phải các phép đo từ khảo sát, và vòng keeploop bên dưới không chấm điểm hay kiểm toán chúng. Các khoảng là Wilson 95%. Phương pháp: [`data/README.md`](data/README.md), mục "Supplementary analysis".
 
 ### Phễu thương hiệu (proxy từ social listening)
 
@@ -153,7 +153,7 @@ Giới hạn:
 
 ## Các vấn đề đã biết trong báo cáo được giữ lại
 
-Những vấn đề này được phát hiện sau khi giữ lại, nhờ các kiểm tra khoảng của bước dựng biểu đồ và nhờ Auditor. Mỗi vấn đề cần thêm một chu kỳ, mà chu kỳ đó không thể được giữ lại cho đến khi điểm số có thêm khoảng trống (xem "Điều bạn nên biết trước khi tin kết quả này"). `report.md` đã giữ lại không bị thay đổi.
+Những vấn đề này được phát hiện sau khi giữ lại, nhờ các kiểm tra khoảng của bước dựng biểu đồ và nhờ Auditor. Mỗi vấn đề cần thêm một vòng, mà vòng đó không thể được giữ lại cho đến khi điểm số có thêm khoảng trống (xem "Điều bạn nên biết trước khi tin kết quả này"). `report.md` đã giữ lại không bị thay đổi.
 
 - **(a) Tiêu đề mô-đun 5.** Nó nói Shein và Zara có nhiều câu tiêu cực hơn Aritzia, Uniqlo hay H&M, nhưng khoảng tiêu cực của Zara (14.8% đến 22.5%) chồng lên của H&M (7.5% đến 15.1%). Shein (19.5% đến 28.3%) tách khỏi H&M, nên chỉ phần Zara so với H&M là không được chống đỡ. (Tiêu đề mô-đun 5 trong README này chỉ nêu Aritzia và Uniqlo, điều mà các khoảng có chống đỡ.)
 - **(b) Mô-đun 6.** Nó nói Phân khúc 1 tiêu cực hơn nhóm do Uniqlo dẫn đầu, nhưng các khoảng chồng lên nhau (12.9% đến 23.1% so với 8.6% đến 17.5%). So với nhóm do Aritzia dẫn đầu (4.4% đến 10.1%) thì khoảng cách vẫn đứng vững.
@@ -298,9 +298,9 @@ Trước khi sửa, bộ chấm tìm thấy hai khẳng định không có ngu�
 2. **Điểm số lại bão hòa.** Sau khi giữ lại, điểm tốt nhất là 1.000000 và ngưỡng là 1.010000, mức mà không báo cáo nào đạt được. Auditor tìm thấy một vấn đề còn lại: phần Summary nói "positioned on trend", nhưng mô-đun 4 gắn phong cách/xu hướng với Uniqlo. Một bản sửa cho điều đó không thể được giữ lại cho đến khi con người cho điểm số thêm khoảng trống (một kiểm tra mới hoặc chặt hơn). Đây là card tiếp theo (nó được nêu trong ALTERNATIVES của card ở trên). **Nó chưa được chạy.**
 3. **Các ghi chú nhỏ của Auditor, không chặn.** (i) "Who posts there is not measured in this data" hơi quá tuyệt đối, vì tuổi, giới tính và quốc gia do một số ít tác giả tự khai; "barely measured" sẽ chính xác hơn. (ii) Mệnh đề "skews young, male and US" đã bị xóa cũng sai hướng về giới tính: 11 trên 13 tác giả nêu giới tính là nữ (đã xác nhận trong `data/metrics.json`, `modules.profiling.gender_of_brand_mentioning_authors`). (iii) Tiêu đề mô-đun 3 đã giữ nói rằng các "shares" của Gen Z và Millennial chồng lên nhau, nhưng thứ chồng lên nhau là các khoảng (các tỷ lệ là 57.6% và 39.4%); phần thân báo cáo nói đúng là "intervals".
 
-### Toàn bộ bản ghi của chu kỳ (nguyên văn)
+### Toàn bộ bản ghi của vòng (nguyên văn)
 
-Bản ghi nguyên văn là [`run/cycle-2/transcript.txt`](run/cycle-2/transcript.txt): mọi lệnh `kl` của chu kỳ và kết quả của chúng, gồm cả bảng điểm từng mục kiểm trước và sau chỉnh sửa. Bản ghi này được ghi lại trước khi ví dụ có `program.md` riêng, nên các dòng `next hypothesis to test:` trong đó hiển thị charter demo chung của framework, không phải nghiên cứu này. Sandbox tạo hôm nay đọc [`program.md`](program.md) và mở đầu bằng giả thuyết đầu tiên của nghiên cứu này (dẫn nguồn hoặc bỏ các nhận định về việc ai đăng bài trên Reddit).
+Bản ghi nguyên văn là [`run/cycle-2/transcript.txt`](run/cycle-2/transcript.txt): mọi lệnh `kl` của vòng và kết quả của chúng, gồm cả bảng điểm từng mục kiểm trước và sau chỉnh sửa. Bản ghi này được ghi lại trước khi ví dụ có `program.md` riêng, nên các dòng `next hypothesis to test:` trong đó hiển thị charter demo chung của framework, không phải nghiên cứu này. Sandbox tạo hôm nay đọc [`program.md`](program.md) và mở đầu bằng giả thuyết đầu tiên của nghiên cứu này (dẫn nguồn hoặc bỏ các nhận định về việc ai đăng bài trên Reddit).
 
 Bản ghi có một lỗi của người vận hành: câu truy vấn `kl recall` ban đầu được gõ không có dấu ngoặc kép và `kl` từ chối, sau đó chạy lại có dấu ngoặc kép. Đó là mục 15 trong [`run/LOG.md`](run/LOG.md).
 
@@ -309,8 +309,8 @@ Bản ghi có một lỗi của người vận hành: câu truy vấn `kl recall
 Đây là các bước lấy từ phần đầu `team.yaml` và bản ghi.
 
 1. Tạo sandbox từ thư mục gốc của repo keeploop (khoảng một giây; trên Windows dùng `DEST` ngắn): `python tools/make_sandbox.py examples/marketing-research DEST`. Lệnh này đặt `evaluate.py`, `team.yaml`, `program.md`, `FORMAT.md` và `samples/` của thư mục này vào một bản sao keeploop tại `DEST/kl`, xóa `holdout.py` demo, và tạo `DEST/mr-workspace` thành một repo git mới chứa `brief.md`, `report.md`, `data/metrics.json` và `data/quotes.json`. Chạy các bước còn lại từ `DEST/kl`.
-2. Bắt đầu từ bản nháp. `report.md` trong thư mục này là phiên bản đã được giữ lại. Để có bản nháp đạt 0.970000, hãy áp dụng ngược chỉnh sửa của chu kỳ trong workspace: chạy `git apply -R <repo keeploop>/examples/marketing-research/run/cycle-2/cycle.diff` bên trong `DEST/mr-workspace`, rồi commit tại đó (`git commit -am draft`): `kl begin` từ chối workspace còn thay đổi chưa commit. Nếu bỏ qua bước này, `kl begin` chấm báo cáo đã giữ được 1.000000 và cảnh báo baseline đã chạm trần: không cycle nào được giữ cho tới khi thang điểm có thêm khoảng trống. Chúng tôi đã kiểm tra: báo cáo áp dụng ngược đạt 0.970000 và báo cáo đã giữ đạt 1.000000.
-3. Chạy chu kỳ:
+2. Bắt đầu từ bản nháp. `report.md` trong thư mục này là phiên bản đã được giữ lại. Để có bản nháp đạt 0.970000, hãy áp dụng ngược chỉnh sửa của vòng trong workspace: chạy `git apply -R <repo keeploop>/examples/marketing-research/run/cycle-2/cycle.diff` bên trong `DEST/mr-workspace`, rồi commit tại đó (`git commit -am draft`): `kl begin` từ chối workspace còn thay đổi chưa commit. Nếu bỏ qua bước này, `kl begin` chấm báo cáo đã giữ được 1.000000 và cảnh báo baseline đã chạm trần: không cycle nào được giữ cho tới khi thang điểm có thêm khoảng trống. Chúng tôi đã kiểm tra: báo cáo áp dụng ngược đạt 0.970000 và báo cáo đã giữ đạt 1.000000.
+3. Chạy vòng:
 
 ```text
 python kl.py begin

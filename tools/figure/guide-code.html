@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>keeploop for AI code</title>
-<!-- User guide B: keeploop with a coding AI (Claude Code, Codex, Cursor, Copilot,
-     Gemini CLI). A step-by-step motion deck, 1920x1080, on the GSAP engine in deck.js.
+<!-- User guide B: keeploop with any coding AI. No tool is named: "your AI".
+     A step-by-step motion deck, 1920x1080, on the GSAP engine in deck.js.
      tools/render_guides.py screenshots render(t). Build-time only. The prompt is README.md's Quick start (a); the steps follow
      AGENTS.md and team.yaml. Every `kl` command shown (class "kl") is checked against
      `python kl.py --help`, and every data-src line against its file, before a frame is
@@ -219,14 +219,12 @@ h1 > span { display: block; }
   </div>
   <div class="stage">
     <div class="panel2 card" style="top:60px">
-      <div class="ph2">Works with the coding AI you use</div>
+      <div class="ph2">Works with your AI</div>
       <div class="apps">
-        <div class="app" data-fx="up" data-at="0.5">Claude Code<small>CLAUDE.md · /keeploop</small></div>
-        <div class="app" data-fx="up" data-at="0.62">Codex<small>AGENTS.md</small></div>
-        <div class="app" data-fx="up" data-at="0.74">Cursor<small>AGENTS.md</small></div>
-        <div class="app" data-fx="up" data-at="0.86">Copilot<small>copilot-instructions.md</small></div>
-        <div class="app" data-fx="up" data-at="0.98">Gemini CLI<small>GEMINI.md</small></div>
-        <div class="app" data-fx="up" data-at="1.1" style="color:var(--ink2)">others<small>that read AGENTS.md</small></div>
+        <div class="app" data-fx="up" data-at="0.5">In the terminal<small>a command-line AI</small></div>
+        <div class="app" data-fx="up" data-at="0.7">In the editor<small>an AI that edits files</small></div>
+        <div class="app" data-fx="up" data-at="0.9">In a chat<small>one paste each way</small></div>
+        <div class="app" data-fx="up" data-at="1.1">One guide for all<small>AGENTS.md</small></div>
       </div>
       <div class="foot" data-fx="up" data-at="1.3">keeploop itself is not an AI: a small Python tool that measures and refuses. No dependencies, no telemetry, no API keys.</div>
     </div>
@@ -376,10 +374,10 @@ h1 > span { display: block; }
       </div>
     </div>
     <div class="panel2" style="top:428px;padding:20px 28px" data-fx="up" data-at="2.95">
-      <div class="ph2">In Claude Code</div>
+      <div class="ph2">Or just tell your AI</div>
       <div style="display:flex;align-items:center;gap:20px;margin-top:12px">
-        <span style="font:700 30px var(--mono);background:var(--ink);color:#fff;border-radius:14px;padding:10px 20px"><span data-fx="type" data-at="3.1" data-text="/keeploop 3"></span></span>
-        <span style="font:500 25px/1.35 Inter,sans-serif;color:var(--ink2)">three cycles, then <b style="color:var(--ink)">kl report</b>, pasted word for word</span>
+        <span style="font:700 30px var(--mono);background:var(--ink);color:#fff;border-radius:14px;padding:10px 20px;white-space:nowrap;flex:none"><span data-fx="type" data-at="3.1" data-text="run 3 keeploop cycles"></span></span>
+        <span style="font:500 25px/1.35 Inter,sans-serif;color:var(--ink2)">then you get <b style="color:var(--ink)">kl report</b></span>
       </div>
     </div>
   </div>
@@ -401,7 +399,7 @@ h1 > span { display: block; }
       </div>
     </div>
     <div class="panel2" style="top:236px;padding:22px 30px" data-fx="up" data-at="1.3">
-      <div class="ph2">No repo access? ChatGPT, Gemini, any chat</div>
+      <div class="ph2">Your AI cannot see the repo? Use any chat</div>
       <div class="step3" data-fx="up" data-at="1.5"><span class="no">1</span><div><div class="a kl">kl handoff</div><div class="b">prints one packet for the chat: the goal, the scores, the files</div></div></div>
       <div class="step3" data-fx="up" data-at="1.9"><span class="no">2</span><div><div class="a plain">The chat AI replies</div><div class="b">with a card and the changed files; save it as reply.md</div></div></div>
       <div class="step3" data-fx="up" data-at="2.3"><span class="no">3</span><div><div class="a kl">kl apply reply.md</div><div class="b">checks, evaluates, and keeps or discards it</div></div></div>
@@ -421,7 +419,7 @@ h1 > span { display: block; }
       <div class="ph2">Start in one of three ways</div>
       <div class="step3" data-fx="up" data-at="0.4"><span class="no">a</span><div><div class="a plain">Paste the prompt to your AI</div><div class="b">README.md, Quick start (a)</div></div></div>
       <div class="step3" data-fx="up" data-at="0.6"><span class="no">b</span><div><div class="a kl">kl quickstart tests</div><div class="b">from your own repo, an evaluate.py written for you</div></div></div>
-      <div class="step3" data-fx="up" data-at="0.8"><span class="no">c</span><div><div class="a">/keeploop 3</div><div class="b">in Claude Code, inside the clone</div></div></div>
+      <div class="step3" data-fx="up" data-at="0.8"><span class="no">c</span><div><div class="a plain">Say: run 3 keeploop cycles</div><div class="b">to your AI, inside the clone</div></div></div>
     </div>
   </div>
 </section>

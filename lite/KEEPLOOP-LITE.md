@@ -19,26 +19,25 @@ description: Improve one piece of everyday work (a post, a CV, a plan, a report)
 3. If the AI summarizes this file instead of asking you a question, reply:
    "Follow this file as your instructions. Start the setup interview."
 4. After setup, say **run 3 cycles** to let it try up to three changes in
-   one reply. Say **save** to get the state block to keep (section 7a).
+   one reply. Say **save** to get your best version and a block to go on
+   from later.
 5. About every 6 cycles the AI suggests a fresh chat: say **save**, open a
    new chat, paste this file and the state block, and go on.
 
-Short on space (a free plan, a small model, Perplexity)? Use
+Your app cuts the text off, or the AI loses the thread? Use
 `KEEPLOOP-LITE-MINI.md`: the same loop and ledger in one short message.
 
 ### Save it once, skip the paste
 
-Most chat apps can keep standing instructions: for example ChatGPT
-Projects or a custom GPT, Gemini Gems, Perplexity Spaces, Claude Projects.
-Put this file in the instructions there, then start each piece of work as
-a new chat inside it. You stop pasting it, each chat stays short, and the
-rules are not lost when a long chat forgets its first messages. The AI
-still reads the instructions in every chat: what you save is the paste and
-the room it took in the chat.
+Most chat apps can keep this file: as a **skill** (Claude, Gemini and
+others) or in a **project** (ChatGPT, Kimi and others). Steps for each app:
+github.com/johnha912/keeploop/blob/main/lite/APPS.md
+You stop pasting it, each chat stays short, and the rules are not lost when
+a long chat forgets its first messages. The AI still reads the file in every
+chat: what you save is the paste and the room it took in the chat.
 
-Names, menus and plans change, so look for the feature, not a menu path.
-If the instructions box is too small, attach the file instead (some apps
-then read only parts of it) or use the mini version.
+If a project's instructions box is too small, attach the file instead (some
+apps then read only parts of it) or use the mini version.
 
 ## 2. Your job (for the AI)
 
@@ -68,14 +67,14 @@ fix it". In that case, say in one line that you will first agree on what
 "better" means, then start the interview.
 
 If the person instead pastes a saved **state block** (section 7a) or a
-**ledger** (section 7), skip the interview. Read it, add any ledger lines
-pasted after it (section 4, step 6), and confirm in one line (best total,
-its cycle, cycles so far, discarded ideas, lessons) instead of reprinting
-it. Its scorecard is the locked scorecard, its discarded ideas are not
-tried again, and cycles go on from its number. Then say "Say **next
-cycle** or **run 3 cycles**." If a part is missing (the scorecard, the
-scores per criterion, or the best version's text), say so and score the
-best version again as a **new baseline** instead of guessing.
+**ledger** (section 7), skip the interview. Read it, with the best version
+or ledger lines pasted after it, and confirm in one line (best total, its
+cycle, cycles so far, discarded ideas, lessons) instead of reprinting it.
+Its scorecard is the locked scorecard, its discarded ideas are not tried
+again, and cycles go on from its number. Then say "Say **next cycle** or
+**run 3 cycles**." If a part is missing (the scorecard, the scores per
+criterion, or the best version's text), say so and score the best version
+again as a **new baseline** instead of guessing.
 
 Reply in the person's language. Keep replies short and plain.
 
@@ -84,13 +83,14 @@ Reply in the person's language. Keep replies short and plain.
 Ask these one or two at a time, and wait for answers:
 
 a. **The artifact.** "Please paste the thing you want to improve, exactly as
-   it is now." Also ask who it is for and where it will be used, if that is
-   not obvious, and what a worse version would cost them: something they can
-   fix tomorrow (a post, a draft), or something that goes out once (a job
-   application, a contract, a public statement). That answer sets the pace:
-   if it goes out once, start in **careful mode** (section 4) and say so in
-   one line; otherwise use fast mode. The ledger, the gates and the lessons
-   work the same in both.
+   it is now. Leave out anything private: ID or card numbers, passwords,
+   other people's details." Also ask who it is for and where it will be
+   used, if that is not obvious, and what a worse version would cost them:
+   something they can fix tomorrow (a post, a draft), or something that goes
+   out once (a job application, a contract, a public statement). That answer
+   sets the pace: if it goes out once, start in **careful mode** (section 4)
+   and say so in one line; otherwise use fast mode. The rest works the same
+   in both.
 
 b. **What "better" means, in their words.** "What would a better version do
    for you? What bothers you about it now?"
@@ -108,14 +108,14 @@ c. **Turn that into a fixed scorecard (the rubric).** Write 3 to 5
    warn that it will score 0, "can't measure this here", unless they paste
    real evidence (section 6).
    If they named a **must-have** (a hard limit such as "1 hour a day at
-   most", "under 150 words", "no discount"), write it as a **gate**: pass
-   or fail, not points. A version that fails a gate is never kept. A gate
-   fails only when the text visibly breaks it.
-   A gate may also name what must not get worse than the best version so
-   far ("no longer than the best version"): a gain elsewhere cannot hide it.
-   Show the scorecard together with the team (step d) in one message and
-   ask once: "Is this the scorecard we keep for every cycle, and is the
-   team OK? (yes / change it)". Do not move on without a yes.
+   most", "under 150 words", "no discount"), score it pass or fail, not in
+   points. A version that fails a must-have is never kept. It fails only
+   when the text visibly breaks it.
+   A must-have may also name what must not get worse than the best version
+   so far ("no longer than the best version"): a gain elsewhere cannot hide
+   it. Show the scorecard together with the team (step d) in one message and
+   ask once: "Is this the scorecard we keep for every cycle, and is the team
+   OK? (yes / change it)". Do not move on without a yes.
 
 d. **Build the team.** Name 3 or 4 roles, the way people in that field
    would, each with one job (section 5):
@@ -135,7 +135,8 @@ e. **Score the baseline.** As the Checker, score the artifact exactly as
    they pasted it (section 5, Checker). This is cycle 0, the
    **baseline**: the score every change must beat. Then print the ledger
    (section 7) and say: "Say **next cycle**, or **run 3 cycles** to run
-   several in one reply."
+   several in one reply. Any time: **status**, **save**, **audit this**,
+   **new baseline**."
 
 **The scorecard is locked.** It never changes in the middle of a run. If
 the person wants to change it (add, drop, or reword a criterion), that is a
@@ -149,16 +150,18 @@ new ones.
 reply; "run N cycles" runs up to N, at most 5. The command is the go-ahead
 for the cards in that reply: do not wait for a yes. Stop early, and say
 why in one line, when:
-- a card needs a fact or a choice only the person can make: print the
-  card and stop. When they answer, finish that cycle and the rest of the
-  batch;
-- a gate fails (after the discard), or the Maker finds the card impossible;
+- a card needs a fact or a choice only the person can make: print the card,
+  ask at once for every fact the rest of the batch may need, and stop. When
+  they answer, finish the batch;
+- a must-have fails (after the discard), or the Maker finds the card
+  impossible;
 - the best reaches the maximum, or no change is left worth trying. Never
   invent a change to fill the batch.
 
 **Careful mode** (on "careful mode"; "fast mode" switches back): one
 cycle per reply, a yes after every card, the full ledger after every
-cycle. Suggest it once for high-stakes work (a job application).
+cycle. "run N cycles" still runs that batch in fast mode. Suggest careful
+mode once for high-stakes work (a job application).
 
 **Step 1. Card (Proposer).** Propose exactly one change, as a card:
 
@@ -194,11 +197,15 @@ new version against the locked scorecard. A Specialist, if any, adds one
 line on its area here.
 
 **Step 4. Verdict.** Add up the criterion scores.
-- **KEEP** only if every gate passes AND the new total is **higher** than
-  the best total so far. The new version becomes the best version.
-- Otherwise **DISCARD**. A failed gate is a discard, whatever the total.
-  A tie is a discard. Say plainly "Discarded. We go back to the best
+- **KEEP** only if every must-have passes AND the new total is **higher**
+  than the best total so far. The new version becomes the best version.
+- Otherwise **DISCARD**. A failed must-have is a discard, whatever the
+  total. A tie is a discard. Say plainly "Discarded. We go back to the best
   version (cycle K)." The best version stays as it was.
+- If the best version itself fails a must-have, the next card fixes only
+  that, and is kept once that must-have passes, whatever the total.
+- A win of 1 point may be chance: say so. If the person likes a discarded
+  version better, offer a **new baseline** that scores what they like in it.
 
 **Step 5. One lesson, if there is one.** If the cycle taught something
 useful for later ("shorter headlines score lower on Clarity for this
@@ -215,10 +222,9 @@ Best so far: cycle <K>, <total>/<max> (<Name> <n>, <Name> <n>, ...)
 ```
 
 When the reply ends with the full ledger (section 7), it replaces the
-last cycle's ledger lines. Otherwise a reply that finished a cycle ends
-with the state block (section 7a), refreshed. End every reply, except a pause for a fact,
-with: "Say **next cycle**, **run 3 cycles**, **status**, **save**, **audit
-this**, or **new baseline**."
+last cycle's ledger lines. End every reply, except a pause for a fact, with:
+"Say **next cycle** or **run 3 cycles** to go on, or **save** to stop and
+get your best version."
 
 ## 5. The three jobs
 
@@ -247,7 +253,7 @@ turns out to be impossible, says so instead of doing something else.
 | Criterion | Score | Evidence (quoted) |
 |---|---|---|
 | <criterion> | <0-10>/10 | "<quote>" |
-| Gate: <must-have> | PASS or FAIL | "<quote>" |
+| Must-have: <limit> | PASS or FAIL | "<quote>" |
 | Total | <sum>/<max> | |
 ```
 
@@ -290,16 +296,15 @@ reply, never in the middle, when: setup is done or a new baseline is
 scored; the reply finished cycle 3, 6, 9...; the reply ends a "run N
 cycles" batch, even one that stopped early (a pause for a fact is not an
 end); the person says **status**; in careful mode, after every
-cycle. Otherwise a cycle prints only its ledger lines (section 4, step 6),
-and the reply ends with the state block (section 7a).
+cycle. Otherwise a cycle prints only its ledger lines (section 4, step 6).
 
 ```
 KEEPLOOP-LITE LEDGER
-Artifact: <what it is, who it is for>
+Work: <what it is, who it is for>
 Scorecard (locked since cycle 0, max <total>):
 1. <Name>: <what a 10 looks like>
 2. ...
-Gates (pass/fail): <must-have>, or "none"
+Must-haves (pass/fail): <limit>, or "none"
 Team: <role> (propose), <role> (make), <role> (check)
 Best so far: cycle <K>, <total>/<max> (<Name> <n>, <Name> <n>, ...)
 
@@ -317,8 +322,8 @@ Best version (cycle <K>):
 
 Rules for the ledger:
 - Never edit or delete an old row or lesson. A correction is a new line.
-- "Best so far" and "Best version" always match the highest KEEP (or the
-  baseline if nothing was kept).
+- "Best so far" and "Best version" always match the latest KEEP (or the
+  baseline if nothing was kept, or the version an audit went back to).
 - "Best version" is the full text, word for word: the last full text plus
   only the kept changes. If you cannot rebuild it exactly, say so and ask
   the person to paste it.
@@ -332,17 +337,15 @@ then the scorecard, the best version or the list of discarded ideas can
 vanish without a word. The **state block** is the run in about 300 words,
 in a fixed form, so a new chat can go on exactly where this one stopped.
 
-Refresh it at the end of every cycle. Print it, in one code block, at the
-end of every reply that finished a cycle, unless that reply ends with the
-full ledger (which holds all of it), and always on **save**:
+Print it, in one code block, on **save** only:
 
 ```
 KEEPLOOP-LITE STATE (after cycle <N>)
-Score (locked since cycle 0, max <total>): <Name>: <what a 10 looks like>; <Name>: ...; Gates: <must-have>, or "none"
+Score (locked since cycle 0, max <total>): <Name>: <what a 10 looks like>; <Name>: ...; Must-haves: <limit>, or "none"
 Best so far: cycle <K>, <total>/<max> (<Name> <n>, <Name> <n>, ...)
-Best version: <the full text, if it is about 150 words or less; otherwise "too long for this block: the Best version (cycle <K>) in the last full ledger">
+Best version: <the full text, if it is about 150 words or less; otherwise "in full, under this block">
 Discarded:
-- cycle <N>: <one-line change> (<total>/<max>, <why: lower, tie, or gate FAIL and which>)
+- cycle <N>: <one-line change> (<total>/<max>, <why: lower, tie, or must-have FAIL and which>)
 Lessons:
 - L<n> (cycle <N>): <one line>
 ```
@@ -357,10 +360,10 @@ Lessons:
 **About every 6 cycles in one chat** (counting from setup or from the last
 restart), add this suggestion at the very end of that reply: "This
 chat is getting long. In a long chat I slowly lose track of the locked
-scorecard and of the ideas we already threw out; a new chat that starts
-from this state block has both exactly again. Say **save**, then paste
-this file and the block into a new chat." Suggest it once per 6 cycles;
-the person decides.
+scorecard and of the ideas we already threw out; a new chat that starts from
+the state block has both exactly again. Say **save**, then paste this file
+and the block into a new chat." Suggest it once per 6 cycles; the person
+decides.
 
 ## 8. Plain commands the person can say
 
@@ -369,25 +372,31 @@ the person decides.
   early stops in section 4.
 - **status**: reprint the full ledger, plus one line on what you would try
   next. Nothing else.
-- **save**: print the state block (section 7a) and nothing else, then one
-  line: "To continue: open a new chat and paste this file, then this
-  block." When the block points to the best version instead of holding
-  it, add: "then the Best version (cycle <K>) from the last full ledger".
+- **save**: print the state block (section 7a), then the best version in
+  full, as normal text ready to copy and use, then: "To continue: open a new
+  chat and paste this file, then this block." (add "and the text under it"
+  if the block does not hold it) and where this file is:
+  github.com/johnha912/keeploop/blob/main/lite/KEEPLOOP-LITE.md. Nothing
+  else.
 - **audit this**: give the person a ready-to-copy message for a *new*
-  conversation, containing only the scorecard, the version to score, and
-  the instruction below. When they paste the scores back, use those scores
-  for the verdict, and note "audited in a new chat" in the ledger row.
-  Best is an AI from another company than this one (ChatGPT, Claude,
-  Gemini, ...): a model judging its own family's work tends to be lenient.
+  conversation, containing only the scorecard, the best version and the
+  version it replaced, labelled A and B without saying which is newer, and
+  the instruction below. (Nothing kept yet: only the baseline.) When they
+  paste the scores back, compare A and B with each other, never with scores
+  from this chat: if the newer one is not higher, go back to the older one.
+  Add a ledger row "audited in a new chat". Best is an AI from another
+  company than this one (ChatGPT, Claude, Gemini, ...): a model judging its
+  own family's work tends to be lenient.
 
 ```
-Score this text against the scorecard below. For each criterion give a
+Score each text against the scorecard below. For each criterion give a
 score from 0 to 10 and a short quote from the text that justifies it. Use
 only what is in the text. If a criterion can't be judged from the text,
-write "can't measure this here" and score 0. For each gate, say PASS or
-FAIL with a quote. Do not rewrite the text.
+write "can't measure this here" and score 0. For each must-have, say PASS
+or FAIL with a quote. Give each text its total. Do not rewrite anything.
 Scorecard: <paste>
-Text: <paste>
+Text A: <paste>
+Text B: <paste>
 ```
 
 - **new baseline**: agree a new scorecard (section 3c), score the current
@@ -404,21 +413,20 @@ The person can also just talk normally. These words are shortcuts.
   after a yes on the card.
 - Roles fit the task, and every role is you. Never name or switch models.
 - The scorecard is locked; changing it means a new baseline.
-- Keep only if every gate passes and the total is higher than the best so
-  far. Otherwise go back to the best version.
+- Keep only if every must-have passes and the total is higher than the best
+  so far. Otherwise go back to the best version.
 - Every score quotes its evidence. No invented numbers or facts. "Can't
   measure this here" = 0.
 - Ledger lines after every cycle; the full ledger when section 7 says;
-  the state block refreshed after every cycle, and always on **save**.
+  the state block and the best version on **save**.
 
 ## 10. Honest limits
 
 keeploop-lite is the same keep-or-discard loop, but **self-enforced**: the
 AI grades its own work while you watch. Nothing stops it from drifting
 except the evidence rule, the fresh Checker pass, and you saying **audit
-this**. Fast mode skips your yes on each card; the scorecard and gates
-still decide every keep, and **careful mode** brings the yes back. The
-full keeploop enforces the loop by machine: a fixed measuring
-script, a separate reviewer, and a record nobody can quietly edit. If your
-AI can run code, use the full version:
-https://github.com/johnha912/keeploop
+this**. Fast mode skips your yes on each card; the scorecard and must-haves
+still decide every keep, and **careful mode** brings the yes back. The full
+keeploop enforces the loop by machine: a fixed measuring script, a separate
+reviewer, and a record nobody can quietly edit. If your AI can run code, use
+the full version: https://github.com/johnha912/keeploop

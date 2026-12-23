@@ -38,7 +38,7 @@ REPO_URL = "https://github.com/johnha912/keeploop"
 # What `kl init` writes, relative to the source; globs allowed.
 FRAMEWORK = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "BOOTSTRAP.md", "program.md",
              "team.yaml", "evaluate.py", ".claude/settings.json", ".claude/agents/*.md",
-             ".claude/skills/*/SKILL.md", "packs/**/*"]
+             ".claude/skills/*/SKILL.md", ".agents/skills/*/SKILL.md", "packs/**/*"]
 # The ones a project cannot run without (kl init refuses a source that lacks one).
 REQUIRED = ["AGENTS.md", "program.md", "team.yaml", "evaluate.py", "packs/software/pack.yaml"]
 GITIGNORE = ".keeploop/\n__pycache__/\n"
@@ -135,6 +135,22 @@ def _put(src: Path, rel: str, dest: Path, *, rewrite: bool, overwrite: bool = Fa
     return True
 
 
+# A clone's control folder holds no code, and AGENTS.md there says `python kl.py ...`:
+# these files pass such a command on to the clone.
+SHIMS = {"kl.py": [], "run.py": ["run"], "lessons.py": ["lesson"]}
+SHIM = '''"""Written by keeploop: runs the clone's kl.py on this folder. If you move the clone, fix CLONE."""
+import subprocess
+import sys
+from pathlib import Path
+
+CLONE = Path({clone!r})
+if not (CLONE / "kl.py").is_file():
+    sys.exit(f"keeploop is not in {{CLONE}} any more: write its new path in CLONE, in {{__file__}}")
+sys.exit(subprocess.call([sys.executable, str(CLONE / "kl.py"), "--root", str(Path(__file__).resolve().parent),
+                          *{args!r}, *sys.argv[1:]]))
+'''
+
+
 def init(dest: Path, *, rewrite: bool, src: Path | None = None) -> tuple[list[str], list[str]]:
     """Write the framework files into dest -> (written, kept: already there, untouched)."""
     src = src or source()
@@ -148,6 +164,11 @@ def init(dest: Path, *, rewrite: bool, src: Path | None = None) -> tuple[list[st
     if not (dest / ".gitignore").exists():
         (dest / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
         written.append(".gitignore")
+    if not rewrite and (src / "kl.py").is_file():
+        for name, args in SHIMS.items():
+            if not (dest / name).exists():
+                (dest / name).write_text(SHIM.format(clone=str(src.resolve()), args=args), encoding="utf-8")
+                written.append(name)
     return written, kept
 
 

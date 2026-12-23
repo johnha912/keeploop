@@ -29,8 +29,7 @@ files you edit are copied into your folder, never read from the install):
 ```bash
 pip install .                 # from a clone; pipx works the same way
 mkdir my-loop && cd my-loop
-kl init                       # AGENTS.md, program.md, team.yaml, demo evaluate.py, packs/, .claude/
-kl begin                      # the demo baseline
+kl init                       # AGENTS.md, program.md, team.yaml, demo evaluate.py, packs/, .claude/, .agents/
 ```
 
 `kl init` never overwrites a file; it lists what it kept and warns when the
@@ -45,12 +44,16 @@ and there are no flags to learn. Your AI reads the org chart, runs the
 team, and asks you in plain words when it needs something, such as what
 "better" means the first time.
 
-| Your AI | What it reads | Shortcut (optional) |
-|---|---|---|
-| Claude Code | `CLAUDE.md` → `AGENTS.md`, plus subagents in `.claude/agents` | `/keeploop 3` |
-| Codex, Cursor, Copilot, Jules, Aider, Zed, Amp… | `AGENTS.md` | — |
-| Gemini CLI | `GEMINI.md` → `AGENTS.md` | — |
-| Anything else | `AGENTS.md` (self-contained) | roles run as fresh sessions if your tool has no subagents |
+| Your AI | What it reads by itself |
+|---|---|
+| Claude Code | `CLAUDE.md` → `AGENTS.md`, the `keeploop` skill (`/keeploop 3`) and subagents in `.claude/` |
+| Codex, Cursor, Antigravity, Kimi Code, Muse Code, Qwen Code, Mistral Vibe | `AGENTS.md` and the `keeploop` skill in `.agents/skills` |
+| Grok, OpenCode, Copilot, and other tools that read `AGENTS.md` | `AGENTS.md` |
+| Gemini CLI | `GEMINI.md` → `AGENTS.md`, and the skill in `.agents/skills` |
+| Anything else that can edit files and run commands | say: "read AGENTS.md and follow it" |
+
+You need nothing from this table: "make the tests faster" works in all of them. If
+your tool has no subagents, it runs each role as a fresh session or a separate step.
 
 In Claude Code, `.claude/settings.json` pre-approves the read-and-measure
 `kl` commands so you are not asked a dozen times per cycle (the trend
@@ -125,25 +128,27 @@ cat .keeploop/results.tsv                  # one row per cycle; kl only appends
 python kl.py recall "crash"                # L-001: what crashed, and the rule it left behind
 ```
 
-## Use it with a chat AI (no install)
+## Improve a code project from a chat app
 
-Consumer chat apps (the Gemini app, ChatGPT and similar) cannot open a
-GitHub link, read your files or run a terminal. For them, keeploop ships
-[`BOOTSTRAP.md`](../BOOTSTRAP.md): one self-contained file that says what
-keeploop does, when it triggers, carries `AGENTS.md` verbatim and adds
-chat-mode rules.
+For a post, a CV or a plan you need none of this: use
+[keeploop-lite](../lite/APPS.md), one file and no install.
 
-1. Open `BOOTSTRAP.md`, copy the whole file and paste it into a new chat.
-2. The AI summarises the cycle and the hard rules, then asks what you want
-   to improve.
-3. You stay in the loop: the AI cannot run anything, so it gives you one
-   `python kl.py ...` command at a time. You run it in a clone of this repo
-   and paste the output back. It never invents a command or a number; what
-   it does not know goes under `MISSING:` for you to answer.
+For code, a chat app (ChatGPT, the Gemini app and similar) cannot run a terminal
+on your computer, so you run two commands and carry the text both ways. You need
+Python 3.10+, git and a clone of this repo that is [set up for your
+project](#use-it-on-your-own-repo).
 
-This needs Python 3.10+ and git on your machine for the commands, but no
-AI tool with file access. `BOOTSTRAP.md` is regenerated whenever
-`AGENTS.md` changes (the steps are at the bottom of that file).
+1. Open [`BOOTSTRAP.md`](../BOOTSTRAP.md), copy the whole file and paste it into a
+   new chat. It holds `AGENTS.md` and the rules for a chat without a terminal. The
+   AI says how it works, then asks what you want to improve.
+2. Each cycle, run `python kl.py handoff` and paste what it prints: the goal, the
+   scores and the files.
+3. Save the AI's reply to a file and run `python kl.py apply reply.md`. It checks,
+   scores and keeps or discards the change, and says what to do next.
+
+The AI never invents a command or a number: what it does not know goes under
+`MISSING:` for you to answer. `BOOTSTRAP.md` is regenerated whenever `AGENTS.md`
+changes (the steps are at the bottom of that file).
 
 ## How a cycle works
 
@@ -208,7 +213,7 @@ next line is what the loop itself spends per cycle (an estimate from the prompt
 and reply size, for headless runs), so you can set what it won next to what it
 cost. Both come from the ledger; nothing extra runs.
 
-### Another model family reads every diff (opt-in)
+### Another company's AI does the audit (opt-in)
 
 A model grading its own family's work tends to be lenient. To make the Auditor a
 different family from the Engineer, name it and switch the rule on:
@@ -218,13 +223,16 @@ roles:
   engineer:
     vendor: claude-cli
   auditor:
-    vendor: codex-cli       # or gemini-cli, or your own CLI with `family:` under vendors:
+    vendor: codex-cli       # or grok-cli, qwen-cli, vibe-cli… or your own CLI with `family:`
 loop:
   cross_vendor_audit: true
 ```
 
 With it on, keeploop refuses to start rather than quietly falling back to another
-auditor when the one you named is not installed, and `kl doctor` says so. It costs
+auditor when the one you named is not installed, and `kl doctor` says so. Cursor,
+Copilot, OpenCode and Antigravity run any company's model, so also set `model:` for
+that role. `python kl.py doctor --ai` then makes one small real call per role and says
+whether each AI answers and whether the Engineer's can edit. It costs
 no extra call: the Auditor still runs only on changes that beat the keep bar.
 
 ### A second number that must not get worse: the guard
@@ -283,7 +291,7 @@ is on disk (the best version, the keep bar, the ledger, the lessons), and in
 the new session `kl next` picks the run up exactly where it stopped.
 
 Rule of thumb: a fresh session about every 5 cycles. Your AI is told to stop
-and ask you at that point; in Claude Code that is `/clear`, then `/keeploop`.
+and ask you at that point; that is `/clear` or `/new` in most tools, or a new chat.
 In a chat app with `kl handoff`, open a new chat, paste BOOTSTRAP.md and a
 new packet.
 
@@ -395,16 +403,22 @@ hash check on delivery became the fence.
 
 ## Use it on your own repo
 
+The short way, for a test suite, a prompt, a build time or any command that prints a
+number: in your repo, run `kl quickstart tests` (or `testtime`, `prompt`, `buildtime`,
+`command`; from a clone, `python <clone>/kl.py quickstart tests`). It makes the worktree
+`../<repo>-loop`, writes `evaluate.py` and `team.yaml` in `../<repo>-keeploop`, and prints
+the next command. By hand:
+
 1. Give the loop its own worktree, so it never resets work you care about:
    ```bash
-   git worktree add ../myrepo-keeploop -b keeploop
+   git worktree add ../myrepo-loop -b keeploop
    ```
 2. Write `evaluate.py`. It receives the workspace path and prints one
-   number, higher is better: test pass rate, benchmark score, bundle size
-   inverted, lint-clean ratio.
+   number, higher is better: test pass rate, benchmark score, lint-clean ratio.
+   For a time or a size, print `-math.log10(x)`.
 3. Edit `team.yaml`:
    ```yaml
-   workspace: ../myrepo-keeploop
+   workspace: ../myrepo-loop
    protect: tests, evaluate.py
    pack: software
    roles:
@@ -418,8 +432,9 @@ hash check on delivery became the fence.
 4. Write your mission in `program.md`. The scout reads it too.
 5. Optional: write `holdout.py` (same contract as `evaluate.py`, scored on
    data the evaluation does not use).
-6. Open the folder in your AI and run `/keeploop 3` (or "follow AGENTS.md
-   and run 3 cycles"), or run headless with `python run.py --iterations 3`.
+6. Open the folder in your AI and say "run 3 keeploop cycles", or run
+   headless with `python run.py --iterations 3` (first `python kl.py doctor --ai`:
+   does each AI you named answer, and can it edit?).
    Then read `python kl.py report`, `.keeploop/questions.md` and the git
    log.
 
@@ -578,7 +593,7 @@ keeploop is a reference implementation you run on your own machine, at
 your own risk (MIT, no warranty). What it does to protect you:
 
 - **keeploop never executes text from a model or a web page.** Vendor CLIs
-  get the prompt on stdin and only the Engineer gets edit rights. What a
+  get the prompt on stdin (as an argument for the three that read none) and only the Engineer gets edit rights. What a
   CLI does inside its own permission mode is up to that CLI and your
   settings.
 - **Two modes, two levels of trust.** In `run.py` the loop owns every
@@ -603,7 +618,7 @@ your own risk (MIT, no warranty). What it does to protect you:
   loop makes; external diff drivers and textconv are off for the diffs it
   reads.
 - **Clean start, safe reset.** A dirty workspace is refused; ignored files
-  such as `.env` are never deleted.
+  such as `.env` that were there before a cycle are never deleted.
 
 Read [SECURITY.md](../SECURITY.md) before connecting a real vendor. Report
 vulnerabilities privately through GitHub's Security tab.
@@ -648,14 +663,15 @@ AGENTS.md     the org chart your AI reads: roles, the cycle, hard rules
 CLAUDE.md     pointers to AGENTS.md for tools with their own file name
 GEMINI.md
 .github/copilot-instructions.md
-.claude/      optional Claude Code subagents and the /keeploop skill
+.claude/      optional Claude Code subagents and the keeploop skill
+.agents/      the same skill, where Codex, Cursor, Gemini CLI and others look
 kl.py         the toolbox: begin, card, debate, check, eval, keep, discard,
               report, slow, recall, map, staff, pack, cite, lesson, scout
 run.py        the headless loop and its QC gates
 prepare.py    setup, every global constant, the version
 program.md    the charter every agent reads (you edit it)
 team.yaml     workspace, protected paths, roles → vendors, budgets, staffing
-vendors.py    mock, claude/codex/gemini presets, any CLI from team.yaml
+vendors.py    mock, presets for 12 AI CLIs, any CLI from team.yaml
 lessons.py    lessons, guardrails, replay checks, recall
 codemap.py    cached code index for kl map
 bm25.py       the one ranker behind recall and the ui-design search
@@ -672,7 +688,6 @@ docs/SPEC.md  parameters, formats, invariants
 
 - API vendors (Anthropic, OpenAI, Google) behind the same interface
 - A scheduled GitHub Action that runs the loop and opens a PR per run
-- Race mode: two vendors solve the same card in isolation
 
 Versions follow [SemVer](https://semver.org); see [CHANGELOG.md](../CHANGELOG.md).
 

@@ -19,7 +19,7 @@ import json
 import subprocess
 from pathlib import Path
 
-__version__ = "0.3.5"  # the single source; pyproject reads it, see CHANGELOG.md
+__version__ = "0.4.0"  # the single source; pyproject reads it, see CHANGELOG.md
 
 ROOT = Path(__file__).resolve().parent
 STATE_DIR = ROOT / ".keeploop"
@@ -244,4 +244,4 @@ def load_team(path: Path) -> dict:
 
 if __name__ == "__main__":
     setup()
-    print("prepare: done. Next: python run.py --mock --iterations 3")
+    print("prepare: done. Next: your AI reads AGENTS.md. Demo without an AI: python run.py --mock --iterations 5")

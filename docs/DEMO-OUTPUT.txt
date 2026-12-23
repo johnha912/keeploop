@@ -9,7 +9,7 @@ PART 1 - headless mode: PYTHONDONTWRITEBYTECODE=1 python prepare.py && python ru
 
 --- console ---
 prepare: created results.tsv, lessons.jsonl, guardrails.md, workspace, best.json, scout_seen.json in <repo>\.keeploop
-prepare: done. Next: python run.py --mock --iterations 3
+prepare: done. Next: your AI reads AGENTS.md. (A demo with no AI: python run.py --mock --iterations 3)
 prepare: <repo>\.keeploop already initialized, nothing overwritten
 run: baseline metric = 0.828178  sigma = 0.000000 (3 runs)  holdout baseline recorded
 cycle 1: keep  metric=0.942  best=0.942000  tokens=3501  time a=0s e=0s v=0s q=0s

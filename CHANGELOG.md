@@ -21,10 +21,71 @@ release. The one-time PyPI setup and the steps are in
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### In short
+
+keeploop for the AI you have, not only Claude, and easier to start with. No key of
+`team.yaml` and no file format was removed. A cycle makes the same AI calls and
+evaluations as before; the offline demo still counts 17259 tokens.
+
+### Added
+
+- **12 AI command-line tools** instead of 3: Claude Code, Codex, Gemini CLI, Antigravity,
+  Copilot, Cursor, Grok, Kimi, Muse, OpenCode, Qwen and Vibe. Eleven were run as real
+  programs against a local stand-in for the AI; Cursor and Antigravity only up to their
+  login. docs/SPEC.md section 6 has the versions.
+- **`kl doctor --ai`** makes a tiny real call per role and says whether each AI tool
+  answers, whether the Engineer's can edit, and whether a read-only role can.
+- **The keeploop skill in `.agents/skills/`**, where tools other than Claude Code look.
+- **keeploop-lite, saved once** in the chat apps of today: `lite/APPS.md` has the steps for
+  each app (skills and projects; custom GPTs and Gems left personal accounts), and
+  `lite/skill/` the file to upload. In all five languages.
+- **`kl quickstart testtime`**: make a test suite faster. It counts the tests, so a change
+  that drops one is discarded.
+- SECURITY.md: a plain page for a company: what leaves the machine, and who receives it.
+
 ### Changed
 
-- Every README links GitHub Discussions in its top navigation row: questions and ideas
-  have a place to go; bugs still go to Issues.
+- **`kl quickstart` works in a copy.** It makes a git worktree, `<repo>-loop` on branch
+  `keeploop`, and never touches your checkout; take the kept changes with `git merge
+  keeploop`. For a clone made for the loop, `--in-place`.
+- **A new `evaluate.py` starts a new run.** `kl begin --accept-changes` measures a new
+  baseline when `evaluate.py`, `eval_cmd` or the workspace is another one, and keeps the
+  old run in `.keeploop/runs/`.
+- **Always protected**: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.mcp.json`, `.claude`,
+  `.gemini`, `.codex`, `.cursor`, `.agents`. If one of them is what you want improved,
+  write `protect: !CLAUDE.md`.
+- `evaluate.py` and the AI tools no longer see `DATABASE_URL` or variables ending in
+  `_KEY`, `_PAT` or `_DSN` (an AI tool keeps its own vendor's). If your evaluation needs
+  one, set it inside `evaluate.py`.
+- The `buildtime` template prints `-log10(seconds)`; a big speed-up measured in negative
+  seconds left a bar nothing could reach.
+- **keeploop-lite in plainer words**: "must-have" for "gate"; it asks for all facts at
+  once; **save** gives your best version ready to copy, plus the block to go on. The
+  block no longer prints after every cycle.
+- Vietnamese: a cycle is now "vòng", not "chu kỳ": say **chạy 3 vòng**, **vòng tiếp**.
+- READMEs: two doors on the first screen (a chat app, or an AI that runs commands), and
+  fewer claims: "keeps far fewer lucky results", and the proof is called a simulation.
+- Every README links GitHub Discussions in its top navigation row.
+- The two guide GIFs and videos name no AI app or tool any more: they say "your AI".
+- GUIDE: "Race mode" is off the roadmap.
+
+### Fixed
+
+- The Codex and Gemini CLI presets failed with their current versions.
+- The demo's best score stayed the bar after `evaluate.py` was replaced, so a change that
+  gained nothing could be kept.
+- `kl discard` after `kl quickstart` could delete uncommitted work in your own checkout.
+- OpenCode's edits could land outside the workspace, in the folder you started from.
+- An AI tool that timed out left child processes that went on editing.
+- `kl audit` used the tool's default model instead of the one in `team.yaml`.
+- `run.py`: an ignored file from a discarded change could score as a gain later; an
+  Auditor's own edit could be committed; "APPROVED? No." counted as a yes; a diff cut at
+  8000 characters was audited as if it were whole.
+- From a clone, the commands that `kl init` and `kl quickstart` print now work in the new
+  folder. `kl` in a folder without `team.yaml` creates nothing.
+- `kl import-lite` reads the ledger in all five languages.
 
 ## [0.3.5] - 2026-12-06
 
@@ -80,9 +141,9 @@ otherwise unchanged; every new key is optional and off by default.
 - **Simplified Chinese (zh-CN).** `README.zh-CN.md`, `lite/KEEPLOOP-LITE.zh-CN.md`,
   `lite/KEEPLOOP-LITE-MINI.zh-CN.md`, `lite/EXAMPLE.zh-CN.md` and the `README.zh-CN.md`
   of the three example packs are gone, and so is every link to them (the language bars,
-  the lite lists in the other READMEs, `llms.txt`). Raw links to these files on `main`
-  now return 404; the 0.3.3 release still has them. keeploop-lite ships in English,
-  Vietnamese, Spanish, Brazilian Portuguese and Indonesian. No code changes.
+  the lite lists in the other READMEs, `llms.txt`). Raw links to these files
+  now return 404. keeploop-lite ships in English, Vietnamese, Spanish, Brazilian
+  Portuguese and Indonesian. No code changes.
 
 ## [0.3.3] - 2026-11-12
 

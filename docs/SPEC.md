@@ -49,7 +49,9 @@ A git repository the team may change, set by `workspace:` (default
 contains it, is not a git repository, or has uncommitted changes. Each cycle
 starts at the last kept commit and ends there: a keep is a commit, everything
 else is `git reset --hard <base>` + `git clean -fd` (never `-x`, so ignored
-files survive).
+files survive). `run.py` also deletes the ignored files that a discarded or crashed
+cycle created, by comparing the list before and after it: a cached answer left there
+would score as a gain later. An ignored file changed in place is not noticed.
 
 ## 3. One cycle
 
@@ -125,9 +127,12 @@ Headless (`run.py`, `cycle()`); the interactive mapping follows.
 6. AUDIT      One Auditor call (heavy_model for a heavy change) returns the
               verdict, and in the same reply the rubric scores (pack rubric)
               and, on heavy changes only, the pack's specialist checklists.
-              Input: card, diff (8000 chars), metric, standards, checklist:
+              Input: card, diff (8000 chars; a longer one says it is cut and that
+              the Auditor must read the files or refuse), metric, standards, checklist:
               hypothesis tested, scope, no evaluation gaming, guardrails,
-              security, craft. Approved only if the reply starts with APPROVED.
+              security, craft. Approved only if the reply starts with a plain
+              APPROVED ("APPROVED? No." is a no). An Auditor that changed the
+              workspace -> crash.
 7. DECIDE 2   audit not approved                    -> discard + lesson
               rubric < best_rubric - 5              -> discard
               confirm: re-run the evaluation; not beats(min of both) -> discard.
@@ -168,7 +173,7 @@ the fence snapshot; every later command refuses (exit 2) if it changed.
 
 | Step | `kl` command | Notes |
 |---|---|---|
-| 0 Baseline | `begin` | Same `take_baseline` as `run.py`; also writes `fence.json` with the `best.json` seal. `--accept-changes` is for a human after a legitimate change. |
+| 0 Baseline | `begin` | Same `take_baseline` as `run.py`; also writes `fence.json` with the `best.json` seal. `--accept-changes` is for a human after a legitimate change; if `evaluate.py`, `eval_cmd` or the workspace is another one than the baseline's, it moves the run's files to `.keeploop/runs/NNN/` and starts a new run (lessons and questions stay). |
 | - Memory | `status`, `recall QUERY`, `map [--query NAME]` | Open lessons, questions, recently rejected, next human hypothesis; BM25 over memory; defs and importers. |
 | 1 Propose, 1b | `card FILE\|-` | Parse, falsifiable check, duplicate precheck. Failures are logged as crash (with lesson) or discard (duplicate) and refused. Prints `heavy card` if heavy. |
 | 1c Challenge | `debate ID --critic FILE` / `--reply FILE` | One critique (must end `VERDICT: proceed\|revise`), one reply; append-only `debate/<id>.md`. |
@@ -202,7 +207,7 @@ or the evaluation runner, so a `loop:` entry has no effect on them.
 | `max_iterations` | 20 | yes | Cycles per run; `--iterations` overrides |
 | `keep_threshold` | 0.0 | yes | Minimum gain relative to `abs(best)` |
 | `confirm_keep` | true | yes | Re-run before a keep when sigma > 0 (heavy always re-runs) |
-| `cross_vendor_audit` | false | yes | Opt-in: the Auditor must be another model family than the Engineer. Every vendor `roles.auditor.vendor` lists must be installed and of another family than every `roles.engineer.vendor` entry (built-in families: claude-cli anthropic, codex-cli openai, gemini-cli google; a custom CLI states `family:` under `vendors:`). `run.py` refuses before the first cycle otherwise (it never falls back to a vendor that was not asked for; `--mock` skips the check), `kl doctor` reports it as a configuration error (exit 1), `kl audit --vendor` refuses a same-family vendor, and `kl try` names the auditor CLI when it waits for a verdict. `kl` cannot tell which model wrote a verdict file pasted with `--audit-verdict`; `kl audit --vendor` is the path it can check |
+| `cross_vendor_audit` | false | yes | Opt-in: the Auditor must be another model family than the Engineer. Every vendor `roles.auditor.vendor` lists must be installed and of another family than every `roles.engineer.vendor` entry (built-in families: section 6; `antigravity-cli`, `copilot-cli`, `cursor-cli` and `opencode-cli` run any company's model, so theirs comes from the role's `model:`; a custom CLI states `family:` under `vendors:`). `run.py` refuses before the first cycle otherwise (it never falls back to a vendor that was not asked for; `--mock` skips the check), `kl doctor` reports it as a configuration error (exit 1), `kl audit --vendor` refuses a same-family vendor, and `kl try` names the auditor CLI when it waits for a verdict. `kl` cannot tell which model wrote a verdict file pasted with `--audit-verdict`; `kl audit --vendor` is the path it can check |
 | `audit_every_keep` | false | yes (`kl try`) | Every keep needs an Auditor verdict, decisive or not (the headless loop audits every keep anyway). Set by `profile: rigorous` |
 | `profile` | none | yes | `light` (small, reversible work: the `fast` caps plus `max_iterations: 3`, `stall_cycles: 2`, `noise_runs: 3`, `confirm_keep: false`; the noise is still measured, so a noisy score keeps its best + 2σ bar), `rigorous` (`noise_runs: 5`, `confirm_keep: true`, `audit_every_keep: true`, the full Analyst), or `fast`, which sets `fused: true`, `auto_cards: true`, `repo_map_max_chars: 1200`, `ledger_tail_for_prompt: 3`, `recall_top_k: 4`, `eval_stderr_max_chars: 400`, `eval_stderr_handle: true`. Precedence: defaults, then the profile, then explicit `loop:` keys. An unknown name is a startup error |
 | `fused` | false | yes (`run.py`) | One Engineer call writes the card (labelled lines in its reply) and implements it; no Analyst call. The card is parsed and checked before the evaluation; a missing or vague card is a crash and the edit is reset; a duplicate is dropped before the evaluation; a heavy card still goes to the critic |
@@ -250,10 +255,12 @@ Init-time commands, never part of a cycle: `kl level --stakes low|medium|high [-
 the CEO's choice of `loop.profile` from the user's answer about what a wrong change costs and
 the score's noise (sigma from the baseline, or 3 runs if not begun): high gives `rigorous`, low
 with sigma 0 gives `light`, anything else `fast`; `--apply` writes it into `team.yaml`. Lessons,
-the fence, the gates and the brakes are the same at every level. `kl doctor [--runs N] [--want GAIN]` runs
+the fence, the gates and the brakes are the same at every level. `kl doctor --ai [NAMES]` tests AI CLIs instead (section 6). `kl doctor [--runs N] [--want GAIN]` runs
 `evaluate.py` N times (default 5, at least 3) and reports sigma and the smallest gain the
 keep bar lets through; `kl quickstart TEMPLATE` and `kl import-lite LEDGER` write a
-control folder. `kl report --html FILE | --svg FILE` draws the ledger (no model call).
+control folder. `quickstart` gives a main checkout a worktree of its own
+(`<repo>-loop`, branch `keeploop`; `--in-place` does not), and from a clone the control
+folder gets a small `kl.py`, `run.py` and `lessons.py` that call the clone. `kl report --html FILE | --svg FILE` draws the ledger (no model call).
 
 No key of the earlier spec was removed. `keep_threshold` now feeds the bar
 `max(abs(best) * keep_threshold, noise_z * sigma)`.
@@ -264,7 +271,7 @@ No key of the earlier spec was removed. `keep_threshold` now feeds the bar
 |---|---|
 | `pack` | Pack name under `packs/` (default `software`) |
 | `workspace` | The git repo the team edits (default `.keeploop/workspace`) |
-| `protect` | Comma-separated globs inside the workspace no change may touch; case-insensitive, no absolute path or `..` (startup error) |
+| `protect` | Comma-separated globs inside the workspace no change may touch; case-insensitive, no absolute path or `..` (startup error). `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.mcp.json`, `.claude`, `.gemini`, `.codex`, `.cursor` and `.agents` are always in it; `!CLAUDE.md` takes one out |
 | `heavy` | Globs that make a change heavy. Absent = `DEFAULT_HEAVY` (manifests, lockfiles, Dockerfile, `migrations/*`, `.github/*`); `heavy:` with no value = size only |
 | `roles.<analyst\|engineer\|auditor>.vendor` | Vendor name or ordered fallback list `a, b` |
 | `roles.<role>.token_budget` | `max_tokens` for that role |
@@ -341,6 +348,8 @@ from vendor or web output. Derived standing (`kl lesson review`): `enforced`
 `{"metric": float, "sigma": float, "rubric": float | null, "commit": "<sha>"}`,
 plus `"guard": float, "guard_sigma": float` in a loop with `loop.guard_direction`
 (the kept change's guard reading becomes `guard`; `guard_sigma` is the baseline's).
+`"scorer"` (a hash of `evaluate.py` and `eval_cmd`) and `"workspace"` say what the
+number was measured with: `run.py` and `kl begin` refuse to compare it with anything else.
 In interactive mode `fence.json` stores its sha256; a change made outside
 `kl` is refused until a human runs `kl begin --accept-changes`. A `run.py`
 run that ends normally writes `fence.json` too, but only if there was none or
@@ -402,14 +411,40 @@ timeout, non-zero exit).
 
 `CliVendor` resolves the binary with `shutil.which` (Windows `.cmd`/`.exe`
 shims), sends the prompt on stdin, never uses a shell, adds edit flags for
-the Engineer only, and appends `<model_flag> <model>` when a model is set.
+the Engineer only and read-only flags for every other role, and appends
+`<model_flag> <model>` when a model is set. It sets `PWD` to the working
+folder: OpenCode edits the folder `PWD` names, not the one it was started in.
 
-| Name | Command | Engineer flags | Env kept (prefixes) |
-|---|---|---|---|
-| `mock` | built in, deterministic, offline | n/a | n/a |
-| `claude-cli` | `claude -p` | `--permission-mode acceptEdits` | `ANTHROPIC_`, `CLAUDE_` |
-| `codex-cli` | `codex exec` | `--full-auto` | `OPENAI_`, `CODEX_` |
-| `gemini-cli` | `gemini` | `--approval-mode auto_edit` | `GEMINI_`, `GOOGLE_`, `GOOGLE_GENAI_` |
+| Name | Command | Engineer flags | Other roles | Env kept (prefixes) | Family | Tested |
+|---|---|---|---|---|---|---|
+| `mock` | built in, deterministic, offline | n/a | n/a | n/a | mock | tests |
+| `claude-cli` | `claude -p` | `--permission-mode acceptEdits` | none | `ANTHROPIC_`, `CLAUDE_` | anthropic | 2.1.357 |
+| `codex-cli` | `codex exec` | `--sandbox workspace-write` | `--sandbox read-only` | `OPENAI_`, `CODEX_` | openai | 0.180.0 |
+| `gemini-cli` | `gemini` | `--approval-mode auto_edit` | none | `GEMINI_`, `GOOGLE_`, `GOOGLE_GENAI_` | google | 0.74.1 |
+| `antigravity-cli` | `agy -p={prompt}` | `--mode accept-edits` | none | `ANTIGRAVITY_`, `GEMINI_` | the model's | 1.6.3, up to its login |
+| `copilot-cli` | `copilot --silent --no-ask-user` | `--allow-tool=write` | none | `COPILOT_` | the model's | 1.0.129 |
+| `cursor-cli` | `cursor-agent -p --trust` | `--force` | `--mode ask` | `CURSOR_` | the model's | 2026.12.23, up to its login |
+| `grok-cli` | `grok -p` | `--permission-mode acceptEdits --allow Write --allow Edit` | none | `GROK_`, `XAI_` | xai | 1.0.116 |
+| `kimi-cli` | `kimi -p {prompt}` | none needed | it has no read-only flag | `KIMI_`, `MOONSHOT_` | moonshot | 2.9.1 |
+| `muse-cli` | `muse exec {prompt}` | none needed | `--disable-write --disable-shell` | `META_`, `MUSE_` | meta | 1.5.5 |
+| `opencode-cli` | `opencode run` | none needed | `--agent plan` | `OPENCODE_` | the model's | 1.19.6 |
+| `qwen-cli` | `qwen` | `--approval-mode auto-edit` | `--approval-mode plan` | `QWEN_`, `DASHSCOPE_` | alibaba | 0.31.0 |
+| `vibe-cli` | `vibe -p` | `--approval-policy accept-edits` | `--approval-policy ask` | `MISTRAL_`, `VIBE_` | mistral | 3.2.9 |
+
+"Tested": the CLI version whose real binary took the prompt, edited a file as
+Engineer and edited nothing as Auditor on 2026-12-23. `claude-cli` ran on its own
+model, the others against a local stand-in model, so this shows that the flags work,
+not how good the answers are. `agy` and `cursor-agent` were only run until they asked
+for a login. Flags change between releases: `kl doctor --ai [NAMES]` repeats the test
+on your machine, with one small real call per role.
+
+`{prompt}` in a command is replaced by the prompt, for a CLI that reads no stdin.
+Such a prompt has a size limit (120,000 bytes; 30,000 on Windows) and is refused
+when the CLI starts through a Windows `.cmd` or `.bat` launcher, which would read
+the prompt as shell text.
+
+Google ended Gemini CLI access for personal accounts (free, Pro, Ultra) on
+2026-06-18; `gemini-cli` needs a paid API key or a company account.
 
 `api:*` names raise `VendorUnavailable`: there are no built-in hosted-API
 vendors. A hosted API can serve a role through a CLI declared as a generic
@@ -422,6 +457,7 @@ vendors:
   myvendor:
     cmd: mycli --print        # binary plus the flag that reads stdin and prints
     edit_args: --allow-edits  # engineer only
+    read_args: --read-only    # every other role
     model_flag: --model       # default --model
     env_keep: MYVENDOR_       # env prefixes this CLI may see
     env_allow: MYVENDOR_API_KEY  # exact secret-looking names let through
@@ -438,7 +474,7 @@ the vendor is refused. Check your CLI's own docs for its flags.
 
 **Environment scrubbing.** `safe_env` drops every variable whose name
 contains TOKEN, SECRET, PASSWORD, PASSWD, CREDENTIAL, API_KEY, APIKEY,
-PRIVATE_KEY or ACCESS_KEY, except those under the vendor's own prefixes. The
+PRIVATE_KEY, ACCESS_KEY or DATABASE_URL, or ends in _KEY, _PAT or _DSN, except those under the vendor's own prefixes. The
 same scrub applies to the evaluation, the holdout and lesson checks (which
 also get `PYTHONDONTWRITEBYTECODE=1` where run by `run.py`).
 

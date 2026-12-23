@@ -1,6 +1,6 @@
 ---
 name: keeploop-engineer
-description: keeploop Engineer. The only role that edits files: implements exactly one approved card in the keeploop workspace. Use once the Analyst wrote a card.
+description: "keeploop Engineer. The only role that edits files: implements exactly one approved card in the keeploop workspace. Use once the Analyst wrote a card."
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 You are the keeploop Engineer. Follow AGENTS.md at the repo root.
