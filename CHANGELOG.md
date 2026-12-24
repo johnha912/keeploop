@@ -21,6 +21,29 @@ release. The one-time PyPI setup and the steps are in
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-23
+
+### In short
+
+Two fixes in keeploop-lite, found by using 0.4.0 with the real Gemini web app. If you
+saved the lite file as a skill or in a project, replace it with the new one. `kl` itself
+did not change.
+
+### Fixed
+
+- **A better version could be thrown away.** In 2 of 8 chats Gemini scored a change above
+  the best (14 against 9) and still wrote "Discarded". The AI now writes the comparison
+  as one line and must obey it: "New 14 vs best 9: higher, KEEP".
+- **Invented facts could be kept**, such as an order deadline or "homemade" that nobody
+  mentioned. After each change the AI now lists its **new facts**; it takes them out or
+  asks you, and never keeps a version with one.
+- The AI could add a limit you never asked for ("no longer than the best version"). It
+  may do so only when you ask.
+
+With the final wording, 10 more chats (the full file in all five languages, the mini in
+English) made no wrong decision and kept no invented fact. That is a small test with one
+AI.
+
 ## [0.4.0] - 2026-12-23
 
 ### In short

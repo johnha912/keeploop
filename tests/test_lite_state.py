@@ -31,6 +31,7 @@ LANG = {
            "six": "About every 6 cycles", "cap": "300 words", "best_line": "Best so far: cycle 3,",
            "ledger_head": "KEEPLOOP-LITE LEDGER", "ledger_best": "Best version (cycle 3):",
            "pass": "PASS", "fail": "FAIL",
+           "verdict_line": '"New <total> vs best <total>:', "example": "14 vs 9 is a KEEP", "facts": '"New facts: "',
            "other_ai": "an AI from another company", "no_worse": "must not get worse than the best"},
     "vi": {"head": "TRẠNG THÁI KEEPLOOP-LITE", "after": "(sau vòng {n})",
            "fields": ["Điểm (khóa từ vòng 0", "Tốt nhất đến giờ:", "Phiên bản tốt nhất:", "Đã bỏ:", "Bài học:"],
@@ -38,6 +39,7 @@ LANG = {
            "six": "hoảng mỗi 6 vòng", "cap": "300 từ", "best_line": "Tốt nhất đến giờ: vòng 3,",
            "ledger_head": "SỔ GHI KEEPLOOP-LITE", "ledger_best": "Phiên bản tốt nhất (vòng 3):",
            "pass": "ĐẠT", "fail": "TRƯỢT",
+           "verdict_line": '"Mới <tổng> so với tốt nhất <tổng>:', "example": "14 so với 9 là GIỮ", "facts": '"Thông tin mới: "',
            "other_ai": "AI của một hãng khác", "no_worse": "không được tệ hơn phiên bản tốt nhất"},
     "es": {"head": "ESTADO KEEPLOOP-LITE", "after": "(después del ciclo {n})",
            "fields": ["Puntuación (fija desde el ciclo 0", "Lo mejor hasta ahora:", "Mejor versión:", "Descartados:", "Lecciones:"],
@@ -45,6 +47,7 @@ LANG = {
            "six": "cada 6 ciclos", "cap": "300 palabras", "best_line": "Lo mejor hasta ahora: ciclo 3,",
            "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Mejor versión (ciclo 3):",
            "pass": "PASA", "fail": "NO PASA",
+           "verdict_line": '"Nuevo <total> contra mejor <total>:', "example": "14 contra 9 es CONSERVAR", "facts": '"Datos nuevos: "',
            "other_ai": "IA de otra empresa", "no_worse": "no puede empeorar frente a la mejor"},
     "pt-BR": {"head": "ESTADO KEEPLOOP-LITE", "after": "(depois do ciclo {n})",
               "fields": ["Pontuação (travada desde o ciclo 0", "Melhor até agora:", "Melhor versão:", "Descartados:", "Lições:"],
@@ -52,6 +55,7 @@ LANG = {
               "six": "cada 6 ciclos", "cap": "300 palavras", "best_line": "Melhor até agora: ciclo 3,",
               "ledger_head": "REGISTRO KEEPLOOP-LITE", "ledger_best": "Melhor versão (ciclo 3):",
               "pass": "PASSA", "fail": "NÃO PASSA",
+           "verdict_line": '"Novo <total> contra melhor <total>:', "example": "14 contra 9 é MANTER", "facts": '"Fatos novos: "',
            "other_ai": "IA de outra empresa", "no_worse": "não pode piorar em relação à melhor"},
     "id": {"head": "STATUS KEEPLOOP-LITE", "after": "(setelah siklus {n})",
            "fields": ["Skor (dikunci sejak siklus 0", "Terbaik sejauh ini:", "Versi terbaik:", "Dibuang:", "Pelajaran:"],
@@ -59,6 +63,7 @@ LANG = {
            "six": "setiap 6 siklus", "cap": "300 kata", "best_line": "Terbaik sejauh ini: siklus 3,",
            "ledger_head": "CATATAN KEEPLOOP-LITE", "ledger_best": "Versi terbaik (siklus 3):",
            "pass": "LOLOS", "fail": "GAGAL",
+           "verdict_line": '"Baru <total> lawan terbaik <total>:', "example": "14 lawan 9 berarti PERTAHANKAN", "facts": '"Fakta baru: "',
            "other_ai": "AI dari perusahaan lain", "no_worse": "tidak boleh lebih buruk daripada versi terbaik"},
 }
 
@@ -321,6 +326,15 @@ class TestSaveItOnce(unittest.TestCase):
         for path in readmes().values():
             sfx = path.name[len("README"):-len(".md")]
             self.assertIn(f"(lite/APPS{sfx}.md)", path.read_text(encoding="utf-8"))
+
+    def test_the_ai_writes_the_comparison_and_the_new_facts(self):
+        # Gemini (December 2026) discarded 14 against a best of 9, and added an order
+        # deadline nobody gave: the comparison and the new facts must be written out
+        for lang, sfx in discover().items():
+            for name in (f"KEEPLOOP-LITE{sfx}.md", f"KEEPLOOP-LITE-MINI{sfx}.md"):
+                text = " ".join((LITE / name).read_text(encoding="utf-8").split())
+                for key in ("verdict_line", "example", "facts"):
+                    self.assertIn(LANG[lang][key], text, name)
 
     def test_retired_places_to_save_it_are_gone(self):
         # custom GPTs and Gems left personal accounts in December 2026

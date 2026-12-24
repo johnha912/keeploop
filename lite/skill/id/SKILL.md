@@ -117,12 +117,13 @@ c. **Ubah itu menjadi rubrik tetap.** Tulis 3 sampai 5 kriteria dari
    jam sehari", "di bawah 150 kata", "tanpa diskon"), nilainya lolos atau
    gagal, bukan poin. Versi yang gagal di satu syarat tidak pernah
    dipertahankan. Gagal hanya kalau teksnya jelas terlihat melanggarnya.
-   Syarat juga bisa menyebut hal yang tidak boleh lebih buruk daripada versi
-   terbaik sejauh ini ("tidak lebih panjang dari versi terbaik"): kenaikan di
-   tempat lain tidak bisa menutupinya.
-   Tampilkan rubrik bersama tim (langkah d) dalam satu pesan dan tanyakan
-   sekali: "Apakah ini rubrik yang kita pakai untuk setiap siklus, dan
-   timnya sudah oke? (ya / ubah)". Jangan lanjut tanpa jawaban ya.
+   Hanya kalau orang itu memintanya, syarat juga bisa menyebut hal yang
+   tidak boleh lebih buruk daripada versi terbaik sejauh ini ("tidak lebih
+   panjang dari versi terbaik"): kenaikan di tempat lain tidak bisa
+   menutupinya. Tampilkan rubrik bersama tim (langkah d) dalam satu pesan
+   dan tanyakan sekali: "Apakah ini rubrik yang kita pakai untuk setiap
+   siklus, dan timnya sudah oke? (ya / ubah)". Jangan lanjut tanpa jawaban
+   ya.
 
 d. **Bentuk tim.** Beri nama 3 atau 4 peran, seperti cara orang di bidang
    itu menyebutnya, masing-masing dengan satu tugas (bagian 5):
@@ -204,13 +205,19 @@ sejauh ini (bukan dari versi yang dibuang) dan kerjakan hanya perubahan di
 kartu. Kalau naskahnya sekitar 100 kata atau kurang, atau sebagian besar
 berubah, tampilkan versi baru selengkapnya. Kalau tidak, tampilkan hanya
 setiap bagian yang berubah, sebagai baris `Sebelum:` dan `Sesudah:` dalam
-kalimat utuh.
+kalimat utuh. Lalu tulis "Fakta baru: " dan setiap angka, jam, tempat, nama,
+tawaran atau sifat ("buatan rumah", "coba gratis") yang tidak diberikan
+orang itu, atau "tidak ada". Kalau bukan "tidak ada", hapus sekarang atau
+tanyakan: versi dengan fakta baru tidak pernah dipertahankan.
 
 **Langkah 3. Penilaian (Penilai, penilaian ulang dari nol).** Lihat bagian 5. Nilai
 versi baru dengan rubrik yang dikunci. Spesialis, kalau ada, menambah satu
 baris tentang bidangnya di sini.
 
-**Langkah 4. Keputusan.** Jumlahkan skor semua kriteria.
+**Langkah 4. Keputusan.** Jumlahkan skor semua kriteria, lalu tulis
+perbandingannya dalam satu baris dan patuhi: "Baru <total> lawan terbaik
+<total>: lebih tinggi, PERTAHANKAN", atau "tidak lebih tinggi, BUANG", atau
+"syarat gagal, BUANG". 14 lawan 9 berarti PERTAHANKAN.
 - **PERTAHANKAN** hanya kalau semua syarat lolos DAN total baru **lebih
   tinggi** daripada total terbaik sejauh ini. Versi baru menjadi versi
   terbaik.

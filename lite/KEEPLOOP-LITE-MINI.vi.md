@@ -46,8 +46,8 @@ Nếu thiếu một phần, chấm lại phiên bản tốt nhất làm mốc m�
    xuất, Người làm, và Người chấm đọc như người sẽ đọc bài. Hỏi một lần:
    "Mình chấm theo bảng này từ đầu đến cuối, với nhóm này nhé? (có / sửa
    lại)". Chưa có "có" thì chưa làm.
-   Điều bắt buộc cũng có thể nêu điều không được tệ hơn phiên bản tốt nhất
-   đến giờ ("không dài hơn phiên bản tốt nhất").
+   Chỉ khi người dùng yêu cầu, điều bắt buộc cũng có thể nêu điều không được
+   tệ hơn phiên bản tốt nhất đến giờ ("không dài hơn phiên bản tốt nhất").
 4. Với vai Người chấm, chấm bài đúng như đã dán. Đây là vòng 0, **mốc ban
    đầu**. In toàn bộ sổ ghi, rồi: "Nói **vòng tiếp** hoặc **chạy 3 vòng
    **. Lúc nào cũng nói được: **tình hình**, **lưu**, **kiểm định**, **mốc
@@ -78,6 +78,10 @@ làm được, hoặc khi không còn gì đáng thử.
    bỏ), đúng như thẻ. Không bịa thông tin (ngày tháng, con số, lời trích);
    hãy hỏi. Đưa toàn bộ phiên bản mới nếu nó khoảng 100 chữ trở xuống
    hoặc đổi gần hết; nếu không, chỉ đưa `Trước:` và `Sau:` cho từng đoạn đã đổi.
+   Rồi viết "Thông tin mới: " và mọi con số, giờ, tên, lời mời hay lời mô tả
+   ("nhà làm", "dùng thử miễn phí") mà người dùng chưa cho biết, hoặc "không
+   có". Nếu khác "không có", bỏ đi ngay hoặc hỏi: bản có thông tin mới không
+   bao giờ được giữ.
 3. **Chấm (Người chấm).** Nói "**<vai>: chấm độc lập.**" Chỉ đọc lại bảng
    chấm điểm và phiên bản mới, không đọc thẻ hay điều ta mong. Chấm mọi
    tiêu chí, kèm một trích dẫn ngắn làm bằng chứng:
@@ -88,12 +92,14 @@ làm được, hoặc khi không còn gì đáng thử.
    | Điều bắt buộc: <giới hạn> | ĐẠT hoặc TRƯỢT | "<trích dẫn>" |
    | Tổng | <tổng>/<tối đa> | |
    ```
-4. **Kết quả.** **GIỮ** chỉ khi mọi điều bắt buộc đạt và tổng cao hơn mức
-   tốt nhất đến giờ. Ngược lại thì **BỎ**: trượt điều bắt buộc hay hòa điểm
-   đều là bỏ. Nếu chính bản tốt nhất trượt một điều bắt buộc, thẻ tiếp theo
-   chỉ sửa điều đó và được giữ khi nó đạt, bất kể tổng điểm. Hơn 1 điểm có
-   thể chỉ là may: hãy nói ra. "Đã bỏ. Ta quay về phiên bản tốt nhất (vòng
-   K)."
+4. **Kết quả.** Viết một dòng và làm đúng theo nó: "Mới <tổng> so với tốt
+   nhất <tổng>: cao hơn, GIỮ" (hoặc "không cao hơn, BỎ", hoặc "trượt điều
+   bắt buộc, BỎ"). 14 so với 9 là GIỮ. **GIỮ** chỉ khi mọi điều bắt buộc đạt
+   và tổng cao hơn mức tốt nhất đến giờ. Ngược lại thì **BỎ**: trượt điều
+   bắt buộc hay hòa điểm đều là bỏ. Nếu chính bản tốt nhất trượt một điều
+   bắt buộc, thẻ tiếp theo chỉ sửa điều đó và được giữ khi nó đạt, bất kể
+   tổng điểm. Hơn 1 điểm có thể chỉ là may: hãy nói ra. "Đã bỏ. Ta quay về
+   phiên bản tốt nhất (vòng K)."
 5. **Bài học,** nếu điểm số cho thấy điều gì hữu ích, trong một dòng.
 6. **Dòng sổ ghi,** trong một khối code, đúng như chúng nằm trong sổ ghi:
    ```

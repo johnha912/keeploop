@@ -110,12 +110,12 @@ c. **Biến điều đó thành một bảng chấm điểm cố định (rubric
    Nếu họ nêu một **điều bắt buộc** (giới hạn cứng như "tối đa 1 tiếng mỗi
    ngày", "dưới 150 chữ", "không giảm giá"), chấm nó đạt hay trượt, không
    tính điểm. Phiên bản trượt điều bắt buộc thì không bao giờ được giữ. Chỉ
-   trượt khi văn bản phá nó một cách thấy rõ. Điều bắt buộc cũng có thể nêu
-   điều không được tệ hơn phiên bản tốt nhất đến giờ ("không dài hơn phiên
-   bản tốt nhất"): điểm tăng ở chỗ khác không che được nó. Đưa bảng chấm
-   điểm cùng với nhóm (bước d) trong một tin nhắn và hỏi một lần: "Mình chấm
-   theo bảng này từ đầu đến cuối, với nhóm này nhé? (có / sửa lại)". Chưa có
-   "có" thì không đi tiếp.
+   trượt khi văn bản phá nó một cách thấy rõ. Chỉ khi họ yêu cầu, điều bắt
+   buộc cũng có thể nêu điều không được tệ hơn phiên bản tốt nhất đến giờ
+   ("không dài hơn phiên bản tốt nhất"): điểm tăng ở chỗ khác không che được
+   nó. Đưa bảng chấm điểm cùng với nhóm (bước d) trong một tin nhắn và hỏi
+   một lần: "Mình chấm theo bảng này từ đầu đến cuối, với nhóm này nhé? (có
+   / sửa lại)". Chưa có "có" thì không đi tiếp.
 
 d. **Lập nhóm.** Đặt 3 hoặc 4 vai, gọi tên như người trong ngành đó vẫn
    gọi, mỗi vai một việc (mục 5):
@@ -189,13 +189,18 @@ Cần bạn cho biết: <thông tin chỉ người dùng biết, hoặc "không 
 lúc đó (không phải từ bản đã bị bỏ), chỉ làm đúng thay đổi trên thẻ. Nếu bài
 khoảng 100 chữ trở xuống, hoặc phần lớn đã thay đổi, đưa ra toàn bộ phiên
 bản mới. Nếu không, chỉ đưa ra từng đoạn đã đổi, dưới dạng một dòng `Trước:`
-và một dòng `Sau:`, viết đủ câu.
+và một dòng `Sau:`, viết đủ câu. Rồi viết "Thông tin mới: " và mọi con số,
+giờ, nơi chốn, tên, lời mời hay lời mô tả trong đó ("nhà làm", "dùng thử
+miễn phí") mà người dùng chưa cho biết, hoặc "không có". Nếu khác "không
+có", bỏ nó đi ngay hoặc hỏi: bản có thông tin mới không bao giờ được giữ.
 
 **Bước 3. Lượt chấm (Người chấm, chấm độc lập).** Xem mục 5. Chấm phiên bản
 mới theo bảng chấm điểm đã khóa. Chuyên gia phụ, nếu có, thêm một dòng về
 lĩnh vực của mình ở đây.
 
-**Bước 4. Kết quả.** Cộng điểm các tiêu chí.
+**Bước 4. Kết quả.** Cộng điểm các tiêu chí, rồi viết phép so sánh thành một
+dòng và làm đúng theo nó: "Mới <tổng> so với tốt nhất <tổng>: cao hơn, GIỮ",
+hoặc "không cao hơn, BỎ", hoặc "trượt điều bắt buộc, BỎ". 14 so với 9 là GIỮ.
 - **GIỮ** chỉ khi mọi điều bắt buộc đều đạt VÀ tổng mới **cao hơn** tổng tốt
   nhất đến lúc đó. Phiên bản mới trở thành phiên bản tốt nhất.
 - Ngược lại thì **BỎ**. Trượt một điều bắt buộc là bỏ, bất kể tổng điểm. Hòa

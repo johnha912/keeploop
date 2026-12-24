@@ -49,8 +49,9 @@ menebak.
    menyebutnya: Pengusul, Pelaksana, dan Penilai yang membaca seperti
    pembacanya. Tanyakan sekali: "Apakah ini rubrik yang kita pakai untuk
    setiap siklus, dan timnya sudah oke? (ya / ubah)". Tanpa ya, tanpa kerja.
-   Syarat juga bisa menyebut hal yang tidak boleh lebih buruk daripada versi
-   terbaik sejauh ini ("tidak lebih panjang dari versi terbaik").
+   Hanya kalau orang itu memintanya, syarat juga bisa menyebut hal yang
+   tidak boleh lebih buruk daripada versi terbaik sejauh ini ("tidak lebih
+   panjang dari versi terbaik").
 4. Sebagai Penilai, nilai naskah seperti yang ditempel. Ini siklus 0,
    **patokan**. Cetak catatan lengkap, lalu: "Bilang **siklus berikutnya**
    atau **jalankan 3 siklus**. Kapan saja: **progres**, **simpan**, **audit
@@ -84,7 +85,11 @@ lagi yang layak dicoba.
    dibuang), hanya seperti kata kartunya. Jangan mengarang fakta (tanggal,
    angka, kutipan); tanyakan. Tampilkan versi baru selengkapnya kalau
    sekitar 100 kata atau kurang atau sebagian besar berubah; kalau tidak,
-   hanya `Sebelum:` dan `Sesudah:` untuk setiap bagian yang berubah.
+   hanya `Sebelum:` dan `Sesudah:` untuk setiap bagian yang berubah. Lalu
+   "Fakta baru: " dan setiap angka, jam, nama, tawaran atau sifat ("buatan
+   rumah", "coba gratis") yang tidak diberikan orang itu, atau "tidak ada".
+   Kalau bukan "tidak ada", hapus sekarang atau tanyakan: versi dengan fakta
+   baru tidak pernah dipertahankan.
 3. **Cek (Penilai).** Katakan "**<peran>, penilaian ulang dari nol.**" Baca ulang
    hanya rubrik dan versi barunya, bukan kartunya atau harapannya. Nilai
    setiap kriteria dengan kutipan pendek sebagai bukti:
@@ -95,12 +100,15 @@ lagi yang layak dicoba.
    | Syarat: <syarat wajib> | LOLOS atau GAGAL | "<kutipan>" |
    | Total | <jumlah>/<maks> | |
    ```
-4. **Keputusan.** **PERTAHANKAN** hanya kalau semua syarat lolos dan totalnya
-   mengalahkan yang terbaik sejauh ini. Selain itu (syarat gagal, seri,
-   lebih rendah) **BUANG**: "Dibuang. Kita kembali ke versi terbaik (siklus
-   K)." Kalau versi terbaik itu sendiri gagal di satu syarat, kartu
-   berikutnya hanya memperbaiki itu dan dipertahankan begitu lolos, berapa
-   pun totalnya. Menang 1 poin bisa jadi kebetulan: katakan itu.
+4. **Keputusan.** Tulis satu baris dan patuhi: "Baru <total> lawan terbaik
+   <total>: lebih tinggi, PERTAHANKAN" (atau "tidak lebih tinggi, BUANG",
+   atau "syarat gagal, BUANG"). 14 lawan 9 berarti PERTAHANKAN.
+   **PERTAHANKAN** hanya kalau semua syarat lolos dan totalnya mengalahkan
+   yang terbaik sejauh ini. Selain itu (syarat gagal, seri, lebih rendah)
+   **BUANG**: "Dibuang. Kita kembali ke versi terbaik (siklus K)." Kalau
+   versi terbaik itu sendiri gagal di satu syarat, kartu berikutnya hanya
+   memperbaiki itu dan dipertahankan begitu lolos, berapa pun totalnya.
+   Menang 1 poin bisa jadi kebetulan: katakan itu.
 5. **Pelajaran,** kalau skornya mengajarkan sesuatu yang berguna, dalam satu
    baris.
 6. **Baris catatan,** dalam blok kode, persis seperti yang masuk ke catatan:
