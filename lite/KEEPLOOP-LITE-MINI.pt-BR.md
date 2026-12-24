@@ -47,8 +47,9 @@ nota de novo à melhor versão como nova base; nunca chute.
    público. Pergunte uma vez: "São estes os critérios que vamos manter em
    todos os ciclos, e a equipe está boa? (sim / mude)". Sem sim, sem
    trabalho.
-   Um requisito também pode dizer o que não pode piorar em relação à melhor
-   versão até agora ("não mais longa que a melhor versão").
+   Só se a pessoa pedir, um requisito também pode dizer o que não pode
+   piorar em relação à melhor versão até agora ("não mais longa que a melhor
+   versão").
 4. Como Conferente, dê nota ao texto como foi colado. Este é o ciclo 0,
    a **base**. Mostre o registro completo, depois: "Diga **próximo ciclo**
    ou **rode 3 ciclos**. A qualquer momento: **status**, **salvar**,
@@ -80,7 +81,10 @@ valha testar.
    como o cartão diz. Nunca invente fatos (datas, números, depoimentos);
    pergunte. Mostre a nova versão inteira se ela tiver umas 100 palavras ou
    menos ou se mudou quase toda; senão, só `Antes:` e `Depois:` por trecho
-   alterado.
+   alterado. Depois "Fatos novos: " e cada número, horário, nome, oferta ou
+   qualidade ("caseiro", "teste grátis") que a pessoa não deu, ou "nenhum".
+   Se não for "nenhum", tire já ou pergunte: uma versão com fato novo nunca
+   é mantida.
 3. **Conferir (Conferente).** Diga "**<papel>, leitura a frio.**" Releia só
    os critérios e a nova versão, não o cartão nem o que se esperava dele. Dê
    nota a todo critério com uma citação curta como evidência:
@@ -91,12 +95,15 @@ valha testar.
    | Requisito: <obrigatório> | PASSA ou NÃO PASSA | "<citação>" |
    | Total | <soma>/<máx.> | |
    ```
-4. **Veredito.** **MANTER** só se todo requisito passar e o total superar o
-   melhor até agora. Senão (requisito que não passa, empate, nota menor)
-   **DESCARTAR**: "Descartado. Voltamos para a melhor versão (ciclo K)." Se
-   a própria melhor versão não passa num requisito, o próximo cartão corrige
-   só isso e fica assim que passar, seja qual for o total. Ganhar por 1
-   ponto pode ser sorte: diga isso.
+4. **Veredito.** Escreva uma linha e obedeça a ela: "Novo <total> contra
+   melhor <total>: maior, MANTER" (ou "não é maior, DESCARTAR", ou "um
+   requisito não passa, DESCARTAR"). 14 contra 9 é MANTER. **MANTER** só se
+   todo requisito passar e o total superar o melhor até agora. Senão
+   (requisito que não passa, empate, nota menor) **DESCARTAR**: "Descartado.
+   Voltamos para a melhor versão (ciclo K)." Se a própria melhor versão não
+   passa num requisito, o próximo cartão corrige só isso e fica assim que
+   passar, seja qual for o total. Ganhar por 1 ponto pode ser sorte: diga
+   isso.
 5. **Lição,** se as notas ensinaram algo útil, numa linha.
 6. **Linhas do registro,** num bloco de código, exatamente como entram no
    registro:

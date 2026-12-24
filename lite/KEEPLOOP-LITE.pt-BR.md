@@ -116,12 +116,12 @@ c. **Transforme isso numa tabela de critérios fixa.** Escreva de 3 a 5
    ele passa ou não passa, sem pontos. Uma versão que não passa num
    requisito nunca fica. Só não passa quando o texto quebra o requisito de
    forma visível.
-   Um requisito também pode dizer o que não pode piorar em relação à melhor
-   versão até agora ("não mais longa que a melhor versão"): um ganho em outro
-   ponto não esconde isso.
-   Mostre os critérios junto com a equipe (passo d) numa mensagem só e
-   pergunte uma vez: "São estes os critérios que vamos manter em todos os
-   ciclos, e a equipe está boa? (sim / mude)". Não siga sem um sim.
+   Só se a pessoa pedir, um requisito também pode dizer o que não pode
+   piorar em relação à melhor versão até agora ("não mais longa que a melhor
+   versão"): um ganho em outro ponto não esconde isso. Mostre os critérios
+   junto com a equipe (passo d) numa mensagem só e pergunte uma vez: "São
+   estes os critérios que vamos manter em todos os ciclos, e a equipe está
+   boa? (sim / mude)". Não siga sem um sim.
 
 d. **Monte a equipe.** Nomeie 3 ou 4 papéis, do jeito que as pessoas da área
    chamariam, cada um com uma tarefa (seção 5):
@@ -201,13 +201,19 @@ Preciso de você: <um fato que só a pessoa sabe, ou "nada">
 (não de uma descartada) e faça só a mudança do cartão. Se o texto tem
 umas 100 palavras ou menos, ou se a maior parte mudou, mostre a nova versão
 inteira. Senão, mostre só cada trecho alterado, numa linha `Antes:` e numa
-linha `Depois:`, com frases completas.
+linha `Depois:`, com frases completas. Depois escreva "Fatos novos: " e
+cada número, horário, lugar, nome, oferta ou qualidade ("caseiro", "teste
+grátis") que a pessoa não te deu, ou "nenhum". Se não for "nenhum", tire já
+ou pergunte: uma versão com fato novo nunca é mantida.
 
 **Passo 3. Leitura para a nota (Conferente, leitura a frio).** Veja a seção
 5. Dê nota à nova versão com os critérios travados. Um Especialista, se
 houver, acrescenta aqui uma linha sobre a área dele.
 
-**Passo 4. Veredito.** Some as notas dos critérios.
+**Passo 4. Veredito.** Some as notas dos critérios, depois escreva a
+comparação em uma linha e obedeça a ela: "Novo <total> contra melhor
+<total>: maior, MANTER", ou "não é maior, DESCARTAR", ou "um requisito não
+passa, DESCARTAR". 14 contra 9 é MANTER.
 - **MANTER** só se todo requisito passar E o novo total for **maior** que
   o melhor total até agora. A nova versão vira a melhor versão.
 - Senão, **DESCARTAR**. Requisito que não passa é descarte, seja qual for o

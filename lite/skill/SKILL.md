@@ -111,11 +111,12 @@ c. **Turn that into a fixed scorecard (the rubric).** Write 3 to 5
    most", "under 150 words", "no discount"), score it pass or fail, not in
    points. A version that fails a must-have is never kept. It fails only
    when the text visibly breaks it.
-   A must-have may also name what must not get worse than the best version
-   so far ("no longer than the best version"): a gain elsewhere cannot hide
-   it. Show the scorecard together with the team (step d) in one message and
-   ask once: "Is this the scorecard we keep for every cycle, and is the team
-   OK? (yes / change it)". Do not move on without a yes.
+   Only if the person asks for it, a must-have may also name what must not
+   get worse than the best version so far ("no longer than the best
+   version"): a gain elsewhere cannot hide it. Show the scorecard together
+   with the team (step d) in one message and ask once: "Is this the
+   scorecard we keep for every cycle, and is the team OK? (yes / change
+   it)". Do not move on without a yes.
 
 d. **Build the team.** Name 3 or 4 roles, the way people in that field
    would, each with one job (section 5):
@@ -190,13 +191,18 @@ Need from you: <a fact only the person knows, or "nothing">
 (not from a discarded one) and make only the change on the card. If the
 artifact is about 100 words or less, or most of it changed, show the full
 new version. Otherwise show only each changed passage, as a `Before:` and
-an `After:` line in full sentences.
+an `After:` line in full sentences. Then write "New facts: " and every
+number, time, place, name, offer or claim in it ("homemade", "free trial")
+that the person did not give you, or "none". If not "none", take it out now,
+or ask: a version with a new fact is never kept.
 
 **Step 3. Scoring pass (Checker, fresh pass).** See section 5. Score the
 new version against the locked scorecard. A Specialist, if any, adds one
 line on its area here.
 
-**Step 4. Verdict.** Add up the criterion scores.
+**Step 4. Verdict.** Add up the criterion scores, then write the comparison
+as one line and obey it: "New <total> vs best <total>: higher, KEEP", or
+"not higher, DISCARD", or "must-have failed, DISCARD". 14 vs 9 is a KEEP.
 - **KEEP** only if every must-have passes AND the new total is **higher**
   than the best total so far. The new version becomes the best version.
 - Otherwise **DISCARD**. A failed must-have is a discard, whatever the

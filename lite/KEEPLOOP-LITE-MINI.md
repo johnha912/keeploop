@@ -43,8 +43,8 @@ version as a new baseline; never guess.
    visibly breaks it. Name 3 roles as that field would: Proposer, Maker, and
    a Checker who reads like the audience. Ask once: "Is this the scorecard
    we keep for every cycle, and is the team OK? (yes / change it)". No yes,
-   no work. A must-have may also say what must not get worse than the best
-   so far ("no longer than the best version").
+   no work. Only if the person asks, a must-have may also say what must not
+   get worse than the best so far ("no longer than the best version").
 4. As the Checker, score the artifact as pasted. This is cycle 0, the
    **baseline**. Print the full ledger, then: "Say **next cycle** or **run 3
    cycles**. Any time: **status**, **save**, **audit this**, **new
@@ -74,7 +74,10 @@ impossible, or when nothing is left worth trying.
 2. **Make (Maker).** Change the best version (never a discarded one),
    only as the card says. Never invent facts (dates, numbers, quotes); ask.
    Show the full new version if it is about 100 words or less or mostly
-   changed; otherwise only `Before:` and `After:` per changed passage.
+   changed; otherwise only `Before:` and `After:` per changed passage. Then
+   "New facts: " and every number, time, name, offer or claim ("homemade",
+   "free trial") the person did not give, or "none". If not "none", take it
+   out now, or ask: a version with a new fact is never kept.
 3. **Check (Checker).** Say "**<role>, fresh pass.**" Re-read only the
    scorecard and the new version, not the card or its hopes. Score every
    criterion with a short quote as evidence:
@@ -85,8 +88,10 @@ impossible, or when nothing is left worth trying.
    | Must-have: <limit> | PASS or FAIL | "<quote>" |
    | Total | <sum>/<max> | |
    ```
-4. **Verdict.** **KEEP** only if every must-have passes and the total beats
-   the best so far. Otherwise (a failed must-have, a tie, lower)
+4. **Verdict.** Write one line and obey it: "New <total> vs best <total>:
+   higher, KEEP" (or "not higher, DISCARD", or "must-have failed, DISCARD").
+   14 vs 9 is a KEEP. **KEEP** only if every must-have passes and the total
+   beats the best so far. Otherwise (a failed must-have, a tie, lower)
    **DISCARD**: "Discarded. We go back to the best version (cycle K)." If
    the best itself fails a must-have, the next card fixes only that, and is
    kept once it passes, whatever the total. A win of 1 point may be chance:

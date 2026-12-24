@@ -47,8 +47,9 @@ mejor versión como una nueva base; nunca adivines.
    público. Pregunta una vez: "¿Esta es la rúbrica que usamos en todos los
    ciclos, y te parece bien el equipo? (sí / cámbiala)". Sin sí, no hay
    trabajo.
-   Un requisito también puede decir qué no puede empeorar frente a la mejor
-   versión hasta ahora ("no más larga que la mejor versión").
+   Solo si la persona lo pide, un requisito también puede decir qué no puede
+   empeorar frente a la mejor versión hasta ahora ("no más larga que la
+   mejor versión").
 4. Como el Revisor, califica el texto tal como se pegó. Este es el
    ciclo 0, la **base**. Imprime el registro completo, luego: "Di
    **siguiente ciclo** o **corre 3 ciclos**. En cualquier momento:
@@ -80,7 +81,10 @@ imposible, o cuando ya no queda nada que valga la pena probar.
    solo como dice la tarjeta. Nunca inventes datos (fechas, números,
    frases); pregunta. Muestra la nueva versión completa si tiene unas 100
    palabras o menos o cambió casi toda; si no, solo `Antes:` y `Después:`
-   por cada parte cambiada.
+   por cada parte cambiada. Luego "Datos nuevos: " y cada número, hora,
+   nombre, oferta o cualidad ("casero", "prueba gratis") que la persona no
+   dio, o "ninguno". Si no es "ninguno", quítalo ya o pregunta: una versión
+   con un dato nuevo nunca se conserva.
 3. **Revisar (Revisor).** Di "**<rol>, revisión en frío.**" Vuelve a leer
    solo la rúbrica y la nueva versión, no la tarjeta ni lo que esperaba.
    Califica cada criterio con una cita corta como evidencia:
@@ -91,12 +95,15 @@ imposible, o cuando ya no queda nada que valga la pena probar.
    | Requisito: <límite> | PASA o NO PASA | "<cita>" |
    | Total | <suma>/<máx> | |
    ```
-4. **Veredicto.** **CONSERVAR** solo si todos los requisitos pasan y el
-   total supera lo mejor hasta ahora. Si no (un requisito que no pasa, un
-   empate, menos) **DESCARTAR**: "Descartado. Regresamos a la mejor versión
-   (ciclo K)." Si la propia mejor versión no pasa un requisito, la siguiente
-   tarjeta arregla solo eso y se conserva en cuanto pasa, sea cual sea el
-   total. Ganar por 1 punto puede ser suerte: dilo.
+4. **Veredicto.** Escribe una línea y obedécela: "Nuevo <total> contra mejor
+   <total>: mayor, CONSERVAR" (o "no es mayor, DESCARTAR", o "un requisito
+   no pasa, DESCARTAR"). 14 contra 9 es CONSERVAR. **CONSERVAR** solo si
+   todos los requisitos pasan y el total supera lo mejor hasta ahora. Si no
+   (un requisito que no pasa, un empate, menos) **DESCARTAR**: "Descartado.
+   Regresamos a la mejor versión (ciclo K)." Si la propia mejor versión no
+   pasa un requisito, la siguiente tarjeta arregla solo eso y se conserva en
+   cuanto pasa, sea cual sea el total. Ganar por 1 punto puede ser suerte:
+   dilo.
 5. **Lección,** si los puntos enseñaron algo útil, en una línea.
 6. **Líneas de registro,** en un bloque de código, tal como van en el
    registro:

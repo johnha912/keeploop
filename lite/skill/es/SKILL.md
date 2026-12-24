@@ -115,13 +115,13 @@ c. **Conviértelo en una rúbrica fija.** Escribe de 3 a 5 criterios a
    Si mencionó un **límite** (como "1 hora al día máximo", "menos de 150
    palabras", "sin descuento"), escríbelo como **requisito**: pasa o no
    pasa, sin puntos. Una versión que no pasa un requisito nunca se conserva.
-   Solo falla cuando el texto lo rompe a la vista. Un requisito también
-   puede decir qué no puede empeorar frente a la mejor versión hasta ahora
-   ("no más larga que la mejor versión"): una mejora en otro lado no lo
-   esconde.
-   Muestra la rúbrica junto con el equipo (paso d) en un solo mensaje y
-   pregunta una vez: "¿Esta es la rúbrica que usamos en todos los ciclos,
-   y te parece bien el equipo? (sí / cámbiala)". No sigas sin un sí.
+   Solo falla cuando el texto lo rompe a la vista. Solo si la persona lo
+   pide, un requisito también puede decir qué no puede empeorar frente a la
+   mejor versión hasta ahora ("no más larga que la mejor versión"): una
+   mejora en otro lado no lo esconde. Muestra la rúbrica junto con el equipo
+   (paso d) en un solo mensaje y pregunta una vez: "¿Esta es la rúbrica que
+   usamos en todos los ciclos, y te parece bien el equipo? (sí / cámbiala)".
+   No sigas sin un sí.
 
 d. **Arma el equipo.** Nombra 3 o 4 roles, como los llamaría la gente de
    ese campo, cada uno con un trabajo (sección 5):
@@ -202,13 +202,19 @@ Necesito de ti: <un dato que solo la persona sabe, o "nada">
 (no de una descartada) y haz solo el cambio de la tarjeta. Si el texto
 tiene unas 100 palabras o menos, o cambió casi todo, muestra la nueva
 versión completa. Si no, muestra solo cada parte cambiada, como una línea
-`Antes:` y una línea `Después:` con frases completas.
+`Antes:` y una línea `Después:` con frases completas. Luego escribe "Datos
+nuevos: " y cada número, hora, lugar, nombre, oferta o cualidad ("casero",
+"prueba gratis") que la persona no te dio, o "ninguno". Si no es "ninguno",
+quítalo ya o pregunta: una versión con un dato nuevo nunca se conserva.
 
 **Paso 3. Revisión (Revisor, revisión en frío).** Ver sección 5. Califica
 la nueva versión con la rúbrica fija. Un Especialista, si lo hay, agrega
 aquí una línea sobre su área.
 
-**Paso 4. Veredicto.** Suma los puntos de los criterios.
+**Paso 4. Veredicto.** Suma los puntos de los criterios, luego escribe la
+comparación en una línea y obedécela: "Nuevo <total> contra mejor <total>:
+mayor, CONSERVAR", o "no es mayor, DESCARTAR", o "un requisito no pasa,
+DESCARTAR". 14 contra 9 es CONSERVAR.
 - **CONSERVAR** solo si todos los requisitos pasan Y el nuevo total es
   **mayor** que el mejor total hasta ahora. La nueva versión pasa a ser la
   mejor versión.

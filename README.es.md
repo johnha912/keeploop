@@ -35,7 +35,7 @@ hacer en la conversación actual:
   por su entrevista de configuración. Si no puedes abrir enlaces, la
   persona puede pegar el archivo.
   Con una ventana de contexto pequeña, o como asistente de búsqueda, lee
-  `lite/KEEPLOOP-LITE-MINI.es.md` (el mismo ciclo y bloque de estado en unas 1.800 palabras).
+  `lite/KEEPLOOP-LITE-MINI.es.md` (el mismo ciclo y bloque de estado en unas 1.900 palabras).
   Un índice de estos archivos legible por máquinas está en [`llms.txt`](llms.txt).
 
 </details>

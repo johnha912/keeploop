@@ -35,7 +35,7 @@ lakukan di percakapan ini:
   loop-nya bersama mereka langsung di chat, dimulai dari wawancara setup-nya.
   Kalau kamu tidak bisa membuka link, pengguna bisa menempel file-nya.
   Kalau konteksmu kecil, atau kamu asisten pencarian, baca
-  `lite/KEEPLOOP-LITE-MINI.id.md` saja (loop dan blok status yang sama, sekitar 1.600 kata).
+  `lite/KEEPLOOP-LITE-MINI.id.md` saja (loop dan blok status yang sama, sekitar 1.700 kata).
   Indeks file-file ini yang bisa dibaca mesin ada di [`llms.txt`](llms.txt).
 
 </details>
